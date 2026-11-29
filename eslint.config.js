@@ -1,15 +1,4 @@
-// https://docs.expo.dev/guides/using-eslint/
-const expoConfig = require('eslint-config-expo/flat');
 const { defineConfig } = require('eslint/config');
+const expoConfig = require('eslint-config-expo/flat');
 
-module.exports = defineConfig([
-  expoConfig,
-  {
-    ignores: ['dist/*', 'supabase/functions/**', '.expo/*', 'node_modules/*'],
-  },
-  {
-    rules: {
-      'import/no-unresolved': 'off',
-    },
-  },
-]);
+module.exports = defineConfig([expoConfig, { ignores: ['dist/*', 'node_modules/*', '.expo/*'] }]);

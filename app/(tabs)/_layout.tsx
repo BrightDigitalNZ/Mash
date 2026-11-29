@@ -1,0 +1,30 @@
+import { Tabs } from 'expo-router';
+import { Text } from 'react-native';
+
+import { useTheme } from '@/components/ui';
+import { copy } from '@/lib/copy';
+import { fonts } from '@/theme';
+
+const GLYPHS: Record<string, string> = { intros: '⌂', matchmaker: '+', chats: '◠', me: '◯' };
+
+export default function TabsLayout() {
+  const { c } = useTheme();
+  return (
+    <Tabs
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarStyle: { backgroundColor: c.tabBar, borderTopColor: c.border, height: 64, paddingTop: 6 },
+        tabBarActiveTintColor: c.tabActive,
+        tabBarInactiveTintColor: c.tabInactive,
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, marginTop: 2 },
+        tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20, lineHeight: 24 }}>{GLYPHS[route.name] ?? '·'}</Text>,
+        sceneStyle: { backgroundColor: c.background },
+      })}
+    >
+      <Tabs.Screen name="intros" options={{ title: copy.tabs.intros, tabBarAccessibilityLabel: copy.tabs.intros }} />
+      <Tabs.Screen name="matchmaker" options={{ title: copy.tabs.vouch, tabBarAccessibilityLabel: copy.tabs.vouch }} />
+      <Tabs.Screen name="chats" options={{ title: copy.tabs.chats, tabBarAccessibilityLabel: copy.tabs.chats }} />
+      <Tabs.Screen name="me" options={{ title: copy.tabs.me, tabBarAccessibilityLabel: copy.tabs.me }} />
+    </Tabs>
+  );
+}

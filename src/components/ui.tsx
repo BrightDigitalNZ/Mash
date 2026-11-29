@@ -1,639 +1,365 @@
-// The component kit. Small on purpose. Every screen is built from these.
+// The component kit. Every screen builds from these so the look stays consistent and
+// the tokens in src/theme stay the one place colours live.
 
-import { Image } from 'expo-image';
-import React from 'react';
+import { Image, type ImageStyle } from 'expo-image';
+import { router } from 'expo-router';
+import { type ReactNode, useEffect, useState } from 'react';
 import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text as RNText,
-  TextInput,
-  View,
-  type PressableProps,
-  type RefreshControlProps,
-  type StyleProp,
-  type TextInputProps,
-  type TextStyle,
-  type ViewStyle,
+  ActivityIndicator, Animated, Platform, Pressable, ScrollView, StyleSheet, Switch,
+  Text as RNText, TextInput, type TextInputProps, type TextStyle, View, type ViewStyle,
 } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, palette, radius, spacing, type as typeScale } from '@/theme';
+import { copy } from '@/lib/copy';
+import { photo } from '@/data/photos';
+import { useScheme } from '@/services';
+import { brand, radius, schemes, spacing, TAP_TARGET, type Colors, type } from '@/theme';
 
-// --- layout -----------------------------------------------------------------
+export function useTheme() {
+  const scheme = useScheme();
+  return { c: schemes[scheme], scheme };
+}
 
-export function Screen({
-  children,
-  scroll = true,
-  padded = true,
-  style,
-  contentStyle,
-  dark = false,
-  edges,
-  refreshControl,
-}: {
-  children: React.ReactNode;
-  scroll?: boolean;
-  padded?: boolean;
-  style?: StyleProp<ViewStyle>;
-  contentStyle?: StyleProp<ViewStyle>;
-  dark?: boolean;
-  edges?: ('top' | 'bottom' | 'left' | 'right')[];
-  refreshControl?: React.ReactElement<RefreshControlProps>;
-}) {
-  const bg = dark ? colors.surfaceInverse : colors.background;
-  const inner = [padded && styles.padded, contentStyle];
+// --- text ---------------------------------------------------------------------
+
+type Variant = keyof typeof type;
+type TProps = { v?: Variant; color?: string; muted?: boolean; faint?: boolean; center?: boolean; style?: TextStyle | TextStyle[]; children: ReactNode; numberOfLines?: number; accessibilityRole?: 'header' | 'text' };
+
+export function T({ v = 'body', color, muted, faint, center, style, children, numberOfLines, accessibilityRole }: TProps) {
+  const { c } = useTheme();
+  const base = type[v] as TextStyle;
+  const colour = color ?? (faint ? c.textFaint : muted ? c.textMuted : v === 'display' || v === 'title' || v === 'heading' ? c.heading : c.text);
   return (
-    <SafeAreaView
-      style={[styles.flex, { backgroundColor: bg }, style]}
-      edges={edges ?? ['top', 'left', 'right']}
-    >
-      {scroll ? (
-        <ScrollView
-          contentContainerStyle={[styles.scrollContent, inner]}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          refreshControl={refreshControl}
-        >
-          {children}
-        </ScrollView>
-      ) : (
-        <View style={[styles.flex, inner]}>{children}</View>
-      )}
-    </SafeAreaView>
-  );
-}
-
-export function Stack({
-  children,
-  gap = spacing.md,
-  row = false,
-  align,
-  justify,
-  wrap = false,
-  style,
-}: {
-  children: React.ReactNode;
-  gap?: number;
-  row?: boolean;
-  align?: ViewStyle['alignItems'];
-  justify?: ViewStyle['justifyContent'];
-  wrap?: boolean;
-  style?: StyleProp<ViewStyle>;
-}) {
-  return (
-    <View
-      style={[
-        { gap, flexDirection: row ? 'row' : 'column', alignItems: align, justifyContent: justify },
-        wrap && { flexWrap: 'wrap' },
-        style,
-      ]}
-    >
-      {children}
-    </View>
-  );
-}
-
-export function Spacer({ size = spacing.lg }: { size?: number }) {
-  return <View style={{ height: size }} />;
-}
-
-export function Divider() {
-  return <View style={styles.divider} />;
-}
-
-/** Sticks a footer (usually a button) above the home indicator. */
-export function Footer({
-  children,
-  style,
-}: {
-  children: React.ReactNode;
-  style?: StyleProp<ViewStyle>;
-}) {
-  const insets = useSafeAreaInsets();
-  return (
-    <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }, style]}>
-      {children}
-    </View>
-  );
-}
-
-// --- text -------------------------------------------------------------------
-
-type TextVariant = keyof typeof typeScale;
-
-export function Text({
-  variant = 'body',
-  color = colors.text,
-  center = false,
-  style,
-  children,
-  ...rest
-}: {
-  variant?: TextVariant;
-  color?: string;
-  center?: boolean;
-  style?: StyleProp<TextStyle>;
-  children: React.ReactNode;
-} & Omit<React.ComponentProps<typeof RNText>, 'style' | 'children'>) {
-  return (
-    <RNText
-      style={[typeScale[variant], { color }, center && { textAlign: 'center' }, style]}
-      {...rest}
-    >
+    <RNText style={[base, { color: colour }, center && { textAlign: 'center' }, style]} numberOfLines={numberOfLines} accessibilityRole={accessibilityRole ?? (v === 'display' || v === 'title' ? 'header' : undefined)}>
       {children}
     </RNText>
   );
 }
 
-export const Display = (p: Omit<React.ComponentProps<typeof Text>, 'variant'>) => (
-  <Text variant="display" {...p} />
-);
-export const Title = (p: Omit<React.ComponentProps<typeof Text>, 'variant'>) => (
-  <Text variant="title" {...p} />
-);
-export const Heading = (p: Omit<React.ComponentProps<typeof Text>, 'variant'>) => (
-  <Text variant="heading" {...p} />
-);
-export const Body = (p: Omit<React.ComponentProps<typeof Text>, 'variant'>) => (
-  <Text variant="body" {...p} />
-);
-export const Caption = (
-  p: Omit<React.ComponentProps<typeof Text>, 'variant' | 'color'> & { color?: string },
-) => <Text variant="caption" color={p.color ?? colors.textMuted} {...p} />;
-export const Label = (
-  p: Omit<React.ComponentProps<typeof Text>, 'variant' | 'color'> & { color?: string },
-) => (
-  <Text
-    variant="label"
-    color={p.color ?? colors.textMuted}
-    {...p}
-    style={[{ textTransform: 'uppercase' }, p.style]}
-  />
-);
-
-/** A vouch, word for word, under the voucher's first name. */
-export function Quote({
-  text,
-  by,
-  style,
-}: {
-  text: string;
-  by?: string;
-  style?: StyleProp<ViewStyle>;
-}) {
+export function Wordmark({ size = 40, color }: { size?: number; color?: string }) {
+  const { c } = useTheme();
   return (
-    <View style={[styles.quote, style]}>
-      <Text variant="quote" color={colors.textInverse}>
-        {'“'}
-        {text}
-        {'”'}
-      </Text>
-      {by ? (
-        <Caption style={{ marginTop: spacing.xs }} color="rgba(255,255,255,0.75)">
-          {by}
-        </Caption>
+    <RNText style={[type.wordmark, { fontSize: size, lineHeight: size * 1.05, color: color ?? c.heading }]} accessibilityRole="header" accessibilityLabel="Crux">
+      {copy.wordmark}
+    </RNText>
+  );
+}
+
+export function Tagline({ color }: { color?: string }) {
+  const { c } = useTheme();
+  return <RNText style={[type.tagline, { color: color ?? c.textMuted }]}>{copy.tagline}</RNText>;
+}
+
+// --- layout -------------------------------------------------------------------
+
+type ScreenProps = {
+  children: ReactNode;
+  footer?: ReactNode;
+  scroll?: boolean;
+  back?: boolean | (() => void);
+  step?: string;
+  padded?: boolean;
+  topRight?: ReactNode;
+  contentStyle?: ViewStyle;
+};
+
+export function Screen({ children, footer, scroll = true, back, step, padded = true, topRight, contentStyle }: ScreenProps) {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const pad = padded ? spacing.xl : 0;
+  const body = (
+    <View style={[{ flexGrow: 1, paddingHorizontal: pad, paddingBottom: spacing.xl }, contentStyle]}>{children}</View>
+  );
+  return (
+    <View style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top }}>
+      {(back || step || topRight) && (
+        <View style={styles.header}>
+          <View style={{ width: TAP_TARGET }}>{back ? <BackChevron onPress={typeof back === 'function' ? back : undefined} /> : null}</View>
+          <T v="captionStrong" muted>{step ?? ''}</T>
+          <View style={{ width: TAP_TARGET, alignItems: 'flex-end' }}>{topRight}</View>
+        </View>
+      )}
+      {scroll ? (
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          {body}
+        </ScrollView>
+      ) : (
+        body
+      )}
+      {footer ? (
+        <View style={{ paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: Math.max(insets.bottom, spacing.lg), gap: spacing.sm }}>{footer}</View>
       ) : null}
     </View>
   );
 }
 
-// --- controls ---------------------------------------------------------------
+export function BackChevron({ onPress, color }: { onPress?: () => void; color?: string }) {
+  const { c } = useTheme();
+  return (
+    <Pressable onPress={onPress ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))} accessibilityRole="button" accessibilityLabel={copy.back} hitSlop={8} style={({ pressed }) => [styles.chev, { backgroundColor: c.card, opacity: pressed ? 0.7 : 1 }]}>
+      <RNText style={{ color: color ?? c.text, fontSize: 20, lineHeight: 22, marginLeft: -2 }}>‹</RNText>
+    </Pressable>
+  );
+}
 
-type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger' | 'inverse';
+export function Stack({ gap = spacing.md, children, style }: { gap?: number; children: ReactNode; style?: ViewStyle }) {
+  return <View style={[{ gap }, style]}>{children}</View>;
+}
+export function Row({ gap = spacing.sm, children, style, wrap }: { gap?: number; children: ReactNode; style?: ViewStyle; wrap?: boolean }) {
+  return <View style={[{ flexDirection: 'row', alignItems: 'center', gap, flexWrap: wrap ? 'wrap' : 'nowrap' }, style]}>{children}</View>;
+}
+export function Spacer({ h = spacing.lg }: { h?: number }) {
+  return <View style={{ height: h }} />;
+}
 
-export function Button({
-  title,
-  onPress,
-  variant = 'primary',
-  loading = false,
-  disabled = false,
-  full = true,
-  small = false,
-  style,
-  accessibilityLabel,
-}: {
-  title: string;
-  onPress?: () => void;
-  variant?: ButtonVariant;
-  loading?: boolean;
-  disabled?: boolean;
-  full?: boolean;
-  small?: boolean;
-  style?: StyleProp<ViewStyle>;
-  accessibilityLabel?: string;
-}) {
-  const palette: Record<ButtonVariant, { bg: string; fg: string; border?: string }> = {
-    primary: { bg: colors.primary, fg: colors.textInverse },
-    secondary: { bg: 'transparent', fg: colors.primary, border: colors.primary },
-    ghost: { bg: 'transparent', fg: colors.primary },
-    accent: { bg: colors.accent, fg: colors.textInverse },
-    danger: { bg: 'transparent', fg: colors.danger, border: colors.danger },
-    // white outline for dark screens
-    inverse: { bg: 'transparent', fg: colors.textInverse, border: colors.textInverse },
-  };
-  const p = palette[variant];
-  const isDisabled = disabled || loading;
+export function Card({ children, style, onPress, accessibilityLabel }: { children: ReactNode; style?: ViewStyle; onPress?: () => void; accessibilityLabel?: string }) {
+  const { c } = useTheme();
+  const s = [styles.card, { backgroundColor: c.card }, style];
+  if (onPress) {
+    return (
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={({ pressed }) => [s, pressed && { opacity: 0.85 }]}>
+        {children}
+      </Pressable>
+    );
+  }
+  return <View style={s}>{children}</View>;
+}
+
+// --- buttons --------------------------------------------------------------------
+
+type ButtonProps = { label: string; onPress: () => void; variant?: 'primary' | 'secondary' | 'ghost' | 'danger'; disabled?: boolean; loading?: boolean; small?: boolean; accessibilityLabel?: string; style?: ViewStyle };
+
+export function Button({ label, onPress, variant = 'primary', disabled, loading, small, accessibilityLabel, style }: ButtonProps) {
+  const { c } = useTheme();
+  const bg = variant === 'primary' ? c.primaryBg : variant === 'danger' ? 'transparent' : 'transparent';
+  const fg = variant === 'primary' ? c.primaryText : variant === 'danger' ? c.danger : c.secondaryText;
+  const border = variant === 'secondary' ? c.secondaryBorder : variant === 'danger' ? c.danger : 'transparent';
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
-      accessibilityState={{ disabled: isDisabled }}
       onPress={onPress}
-      disabled={isDisabled}
+      disabled={disabled || loading}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [
         styles.button,
         small && styles.buttonSmall,
-        {
-          backgroundColor: p.bg,
-          borderColor: p.border ?? 'transparent',
-          borderWidth: p.border ? 1.5 : 0,
-        },
-        !full && { alignSelf: 'flex-start' },
-        pressed && { opacity: 0.85 },
-        isDisabled && { opacity: 0.5 },
+        { backgroundColor: bg, borderColor: border, borderWidth: variant === 'primary' || variant === 'ghost' ? 0 : 1.5, opacity: disabled ? 0.45 : pressed ? 0.8 : 1 },
         style,
       ]}
     >
-      {loading ? (
-        <ActivityIndicator color={p.fg} />
-      ) : (
-        <RNText
-          style={[
-            typeScale.bodyStrong,
-            small && { fontSize: 15 },
-            { color: p.fg, fontFamily: fonts.bold },
-          ]}
-        >
-          {title}
-        </RNText>
-      )}
+      {loading ? <ActivityIndicator color={fg} /> : <RNText style={[type.button, small && { fontSize: 14, lineHeight: 18 }, { color: fg }]}>{label}</RNText>}
     </Pressable>
   );
 }
 
-export function Chip({
-  label,
-  selected = false,
-  onPress,
-  style,
-}: {
-  label: string;
-  selected?: boolean;
-  onPress?: () => void;
-  style?: StyleProp<ViewStyle>;
-}) {
+export function TextLink({ label, onPress, muted }: { label: string; onPress: () => void; muted?: boolean }) {
+  const { c } = useTheme();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.chip,
-        selected && styles.chipSelected,
-        pressed && { opacity: 0.8 },
-        style,
-      ]}
-    >
-      <RNText
-        style={[
-          typeScale.caption,
-          { color: selected ? colors.textInverse : colors.text, fontFamily: fonts.bold },
-        ]}
-      >
-        {label}
-      </RNText>
+    <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={label} hitSlop={8} style={({ pressed }) => [{ minHeight: TAP_TARGET, justifyContent: 'center', alignSelf: 'center', opacity: pressed ? 0.6 : 1 }]}>
+      <RNText style={[type.bodyMedium, { color: muted ? c.textMuted : c.text, textDecorationLine: 'underline' }]}>{label}</RNText>
     </Pressable>
   );
 }
 
-export function Field({
-  label,
-  hint,
-  error,
-  style,
-  ...input
-}: {
-  label?: string;
-  hint?: string;
-  error?: string | null;
-  style?: StyleProp<ViewStyle>;
-} & TextInputProps) {
+// Round icon buttons under an intro card ("Not for me" / "Say hi"). Always buttons, never swipes.
+export function RoundButton({ glyph, label, onPress, accent, size = 60 }: { glyph: string; label: string; onPress: () => void; accent?: boolean; size?: number }) {
+  const { c } = useTheme();
   return (
-    <View style={[{ gap: spacing.xs }, style]}>
-      {label ? <Label>{label}</Label> : null}
+    <View style={{ alignItems: 'center', gap: 6 }}>
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.card, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 }]}>
+        <RNText style={{ fontSize: size * 0.4, lineHeight: size * 0.48, color: accent ? c.accent : c.text }}>{glyph}</RNText>
+      </Pressable>
+      <T v="captionStrong" muted>{label}</T>
+    </View>
+  );
+}
+
+// --- chips and pills --------------------------------------------------------------
+
+export function Chip({ label, selected, onPress, accessibilityLabel }: { label: string; selected?: boolean; onPress?: () => void; accessibilityLabel?: string }) {
+  const { c } = useTheme();
+  const inner = (
+    <RNText style={[type.captionStrong, { color: selected ? c.primaryText : c.text }]}>{label}</RNText>
+  );
+  const s = [styles.chip, { backgroundColor: selected ? c.primaryBg : c.card, borderColor: selected ? c.primaryBg : c.border }];
+  if (!onPress) return <View style={s}>{inner}</View>;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!selected }} accessibilityLabel={accessibilityLabel ?? label} style={({ pressed }) => [s, pressed && { opacity: 0.75 }]}>
+      {inner}
+    </Pressable>
+  );
+}
+
+export function Pill({ label, small }: { label: string; small?: boolean }) {
+  const { c } = useTheme();
+  return (
+    <View style={[styles.pill, { backgroundColor: c.accent }, small && { paddingVertical: 3, paddingHorizontal: 9 }]}>
+      <RNText style={[small ? type.label : type.captionStrong, { color: c.accentText, letterSpacing: small ? 0.4 : 0 }]}>{label}</RNText>
+    </View>
+  );
+}
+
+export function Tick({ children }: { children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <Row gap={spacing.md} style={{ alignItems: 'flex-start' }}>
+      <RNText style={{ color: c.success, fontSize: 16, lineHeight: 23 }}>✓</RNText>
+      <T style={{ flex: 1 }}>{children}</T>
+    </Row>
+  );
+}
+
+// --- inputs ------------------------------------------------------------------------
+
+export function Field({ label, hint, style, ...rest }: TextInputProps & { label: string; hint?: string }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ gap: 6 }}>
+      <T v="captionStrong" muted>{label}</T>
       <TextInput
-        placeholderTextColor={colors.textMuted}
-        style={[
-          styles.input,
-          input.multiline && styles.inputMultiline,
-          error && { borderColor: colors.danger },
-        ]}
-        {...input}
+        placeholderTextColor={c.textFaint}
+        accessibilityLabel={label}
+        {...rest}
+        style={[styles.input, { backgroundColor: c.field, color: c.text, borderColor: c.border }, rest.editable === false && { opacity: 0.7 }, rest.multiline && { minHeight: 110, textAlignVertical: 'top', paddingTop: 14 }, style]}
       />
-      {error ? (
-        <Caption color={colors.danger}>{error}</Caption>
-      ) : hint ? (
-        <Caption>{hint}</Caption>
-      ) : null}
+      {hint ? <T v="caption" faint>{hint}</T> : null}
     </View>
   );
 }
 
-// --- surfaces ---------------------------------------------------------------
-
-export function Card({
-  children,
-  onPress,
-  style,
-  tone = 'surface',
-  ...rest
-}: {
-  children: React.ReactNode;
-  onPress?: () => void;
-  style?: StyleProp<ViewStyle>;
-  tone?: 'surface' | 'alt' | 'highlight' | 'inverse' | 'success';
-} & Omit<PressableProps, 'style' | 'children' | 'onPress'>) {
-  const bg = {
-    surface: colors.surface,
-    alt: colors.surfaceAlt,
-    highlight: colors.highlight,
-    inverse: colors.surfaceInverse,
-    success: colors.successSoft,
-  }[tone];
-  const content = <View style={[styles.card, { backgroundColor: bg }, style]}>{children}</View>;
-  if (!onPress) return content;
+export function Toggle({ label, note, value, onValueChange }: { label: string; note?: string; value: boolean; onValueChange: (v: boolean) => void }) {
+  const { c } = useTheme();
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => pressed && { opacity: 0.9 }}
-      {...rest}
-    >
-      {content}
-    </Pressable>
+    <Card>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <T v="bodyStrong" style={{ flex: 1 }}>{label}</T>
+        <Switch value={value} onValueChange={onValueChange} accessibilityLabel={label} trackColor={{ true: c.accent, false: c.border }} thumbColor={Platform.OS === 'android' ? (value ? brand.olive : brand.bone) : undefined} />
+      </Row>
+      {note ? <T v="caption" muted style={{ marginTop: 6 }}>{note}</T> : null}
+    </Card>
   );
 }
 
-export function Avatar({
-  uri,
-  name,
-  size = 48,
-  ring = false,
-  style,
-}: {
-  uri?: string | null;
-  name?: string;
-  size?: number;
-  ring?: boolean;
-  style?: StyleProp<ViewStyle>;
-}) {
-  const initial = (name ?? '?').trim().charAt(0).toUpperCase();
-  return (
-    <View
-      style={[
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          overflow: 'hidden',
-          backgroundColor: palette.ink300,
-        },
-        ring && { borderWidth: 3, borderColor: colors.accent },
-        style,
-      ]}
-      accessibilityLabel={name ? `${name}'s photo` : 'Photo'}
-    >
-      {uri ? (
-        <Image
-          source={{ uri }}
-          style={{ width: '100%', height: '100%' }}
-          contentFit="cover"
-          transition={150}
-        />
-      ) : (
-        <View style={styles.center}>
-          <RNText
-            style={{ fontSize: size * 0.42, fontFamily: fonts.extrabold, color: colors.primary }}
-          >
-            {initial}
-          </RNText>
-        </View>
-      )}
-    </View>
-  );
+// --- small bits ----------------------------------------------------------------------
+
+export function Sim({ children }: { children: ReactNode }) {
+  return <T v="caption" faint>{children}</T>;
 }
 
-/** Overlapping faces: the circle at a glance. */
-export function FaceRow({
-  people,
-  size = 40,
-  max = 6,
-}: {
-  people: { id: string; first_name: string; photo_url: string | null }[];
-  size?: number;
-  max?: number;
-}) {
-  const shown = people.slice(0, max);
-  const extra = people.length - shown.length;
+export function Dots({ count, index }: { count: number; index: number }) {
+  const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-      {shown.map((p, i) => (
-        <View
-          key={p.id}
-          style={{ marginLeft: i === 0 ? 0 : -size * 0.3, zIndex: shown.length - i }}
-        >
-          <Avatar
-            uri={p.photo_url}
-            name={p.first_name}
-            size={size}
-            style={{ borderWidth: 2, borderColor: colors.background }}
-          />
-        </View>
+    <Row gap={6} style={{ justifyContent: 'center' }}>
+      {Array.from({ length: count }).map((_, i) => (
+        <View key={i} style={{ width: i === index ? 18 : 6, height: 6, borderRadius: 3, backgroundColor: i === index ? c.text : c.border }} />
       ))}
-      {extra > 0 ? (
-        <Caption style={{ marginLeft: spacing.sm }} color={colors.textSecondary}>
-          +{extra}
-        </Caption>
-      ) : null}
+    </Row>
+  );
+}
+
+export function Progress({ value }: { value: number }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ height: 6, borderRadius: 3, backgroundColor: c.border, overflow: 'hidden' }} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: 100, now: Math.round(value * 100) }}>
+      <View style={{ width: `${Math.min(100, Math.max(0, value * 100))}%`, height: 6, backgroundColor: c.accent }} />
     </View>
   );
 }
 
-export function ListRow({
-  title,
-  subtitle,
-  left,
-  right,
-  onPress,
-  style,
-}: {
-  title: string;
-  subtitle?: string;
-  left?: React.ReactNode;
-  right?: React.ReactNode;
-  onPress?: () => void;
-  style?: StyleProp<ViewStyle>;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole={onPress ? 'button' : undefined}
-      style={({ pressed }) => [styles.listRow, pressed && { opacity: 0.8 }, style]}
-    >
-      {left}
-      <View style={{ flex: 1, gap: 2 }}>
-        <Body>{title}</Body>
-        {subtitle ? <Caption>{subtitle}</Caption> : null}
+export function Photo({ id, style, radiusValue = radius.xl, label }: { id: string; style?: ImageStyle; radiusValue?: number; label?: string }) {
+  return <Image source={photo(id)} style={[{ width: '100%', aspectRatio: 4 / 5, borderRadius: radiusValue }, style]} contentFit="cover" transition={150} accessibilityLabel={label ?? ''} accessible={!!label} />;
+}
+
+export function Avatar({ id, size = 48, initial }: { id?: string; size?: number; initial?: string }) {
+  const { c } = useTheme();
+  if (!id) {
+    return (
+      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+        <RNText style={[type.bodyStrong, { color: c.accentText, fontSize: size * 0.4 }]}>{initial ?? '?'}</RNText>
       </View>
-      {right}
-    </Pressable>
+    );
+  }
+  return <Image source={photo(id)} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" />;
+}
+
+export function VouchCard({ name, how, line, pinned, children }: { name: string; how?: string; line: string; pinned?: boolean; children?: ReactNode }) {
+  return (
+    <Card>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Pill label={`Vouched by ${name}`} small />
+        {pinned ? <T v="label" muted>PINNED</T> : null}
+      </Row>
+      <T v="quote" style={{ marginTop: 10 }}>“{line}”</T>
+      {how ? <T v="caption" muted style={{ marginTop: 6 }}>{how}</T> : null}
+      {children}
+    </Card>
   );
 }
 
-/** Honest progress: "Your circle is 3 people. Matches unlock at 10." */
-export function Progress({
-  value,
-  max,
-  style,
-}: {
-  value: number;
-  max: number;
-  style?: StyleProp<ViewStyle>;
-}) {
-  const pct = Math.max(0, Math.min(1, max === 0 ? 0 : value / max));
+// Overlays are positioned inside the screen rather than using a native Modal, so they stay
+// inside the phone frame on desktop and render the same on web and native.
+export function Overlay({ visible, onDismiss, children }: { visible: boolean; onDismiss?: () => void; children: ReactNode }) {
+  const { c } = useTheme();
+  if (!visible) return null;
   return (
-    <View
-      style={[styles.progressTrack, style]}
-      accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max, now: value }}
-    >
-      <View style={[styles.progressFill, { width: `${pct * 100}%` }]} />
+    <FadeIn style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 50 }}>
+      <Pressable style={[styles.sheetBackdrop, { backgroundColor: c.overlay }]} onPress={onDismiss} accessibilityRole={onDismiss ? 'button' : undefined} accessibilityLabel={onDismiss ? 'Close' : undefined}>
+        <Pressable style={{ width: '100%', maxWidth: 340 }} onPress={() => {}} accessible={false}>{children}</Pressable>
+      </Pressable>
+    </FadeIn>
+  );
+}
+
+export function Sheet({ visible, title, body, cta, onClose }: { visible: boolean; title: string; body?: string; cta: string; onClose: () => void }) {
+  const { c } = useTheme();
+  return (
+    <Overlay visible={visible}>
+      <View style={[styles.sheet, { backgroundColor: c.card }]} accessibilityViewIsModal>
+        <T v="heading">{title}</T>
+        {body ? <T muted style={{ marginTop: 8 }}>{body}</T> : null}
+        <View style={{ height: spacing.lg }} />
+        <Button label={cta} onPress={onClose} />
+      </View>
+    </Overlay>
+  );
+}
+
+export function FadeIn({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: ViewStyle }) {
+  const [op] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    Animated.timing(op, { toValue: 1, duration: 260, delay, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [op, delay]);
+  return <Animated.View style={[{ opacity: op }, style]}>{children}</Animated.View>;
+}
+
+export function PrototypeLabel() {
+  const { c } = useTheme();
+  return (
+    <View style={{ paddingVertical: 4, paddingHorizontal: 8, alignItems: 'center', backgroundColor: c.card }} accessibilityRole="text">
+      <RNText style={[type.label, { color: c.textMuted, letterSpacing: 0.4, fontSize: 10, textAlign: 'center' }]}>{copy.prototypeLabel}</RNText>
     </View>
   );
 }
 
-// --- states -----------------------------------------------------------------
-
-export function Loading({ label }: { label?: string }) {
-  return (
-    <View style={[styles.center, { padding: spacing.xxl, gap: spacing.md }]}>
-      <ActivityIndicator color={colors.primary} />
-      {label ? <Caption>{label}</Caption> : null}
-    </View>
-  );
+export function Divider() {
+  const { c } = useTheme();
+  return <View style={{ height: 1, backgroundColor: c.border, marginVertical: spacing.sm }} />;
 }
 
-export function ErrorView({ message, onRetry }: { message: string; onRetry?: () => void }) {
-  return (
-    <View style={[styles.center, { padding: spacing.xxl, gap: spacing.md }]}>
-      <Body center color={colors.textSecondary}>
-        {message}
-      </Body>
-      {onRetry ? (
-        <Button title="Try again" variant="secondary" full={false} onPress={onRetry} />
-      ) : null}
-    </View>
-  );
+export function useColors(): Colors {
+  return useTheme().c;
 }
-
-export function Empty({
-  title,
-  body,
-  action,
-}: {
-  title: string;
-  body?: string;
-  action?: { title: string; onPress: () => void };
-}) {
-  return (
-    <View style={{ padding: spacing.xl, gap: spacing.md, alignItems: 'center' }}>
-      <Heading center>{title}</Heading>
-      {body ? (
-        <Body center color={colors.textSecondary}>
-          {body}
-        </Body>
-      ) : null}
-      {action ? (
-        <Button title={action.title} variant="secondary" full={false} onPress={action.onPress} />
-      ) : null}
-    </View>
-  );
-}
-
-// --- styles -----------------------------------------------------------------
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  padded: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg, paddingBottom: spacing.xxl },
-  scrollContent: { flexGrow: 1 },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.border,
-    marginVertical: spacing.md,
-  },
-  footer: {
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.md,
-    backgroundColor: colors.background,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-    gap: spacing.sm,
-  },
-  quote: {
-    backgroundColor: colors.accent,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  button: {
-    minHeight: 52,
-    paddingHorizontal: spacing.xl,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonSmall: { minHeight: 40, paddingHorizontal: spacing.lg },
-  chip: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radius.pill,
-    backgroundColor: colors.background,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-  },
-  chipSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-  input: {
-    ...typeScale.body,
-    color: colors.text,
-    backgroundColor: colors.background,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-    minHeight: 52,
-  },
-  inputMultiline: { minHeight: 110, textAlignVertical: 'top', paddingTop: spacing.md },
-  card: {
-    borderRadius: radius.md,
-    padding: spacing.lg,
-    gap: spacing.sm,
-  },
-  listRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.md,
-  },
-  progressTrack: {
-    height: 6,
-    borderRadius: radius.pill,
-    backgroundColor: palette.plum100,
-    overflow: 'hidden',
-  },
-  progressFill: { height: '100%', backgroundColor: colors.accent, borderRadius: radius.pill },
+  header: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
+  chev: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  card: { borderRadius: radius.lg, padding: spacing.lg },
+  button: { minHeight: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
+  buttonSmall: { minHeight: TAP_TARGET, paddingHorizontal: spacing.lg, alignSelf: 'flex-start' },
+  chip: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, justifyContent: 'center' },
+  pill: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: 12 },
+  input: { minHeight: 52, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: 14, fontFamily: 'Figtree_400Regular', fontSize: 16 },
+  sheetBackdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+  sheet: { width: '100%', borderRadius: radius.xl, padding: spacing.xl },
 });

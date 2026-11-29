@@ -1,0 +1,50 @@
+// I4. Membership. Shown at the first "Say hi". No payment is taken.
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+
+import { MEMBERSHIP_MONTHS, PRICE_LABEL, PRICE_PER_WEEK_LABEL } from '../config';
+import { Button, Card, Screen, Sheet, Stack, T, Tick, Wordmark } from '@/components/ui';
+import { copy } from '@/lib/copy';
+import { services, useMembership } from '@/services';
+
+export default function Membership() {
+  const { introId } = useLocalSearchParams<{ introId?: string }>();
+  const membership = useMembership();
+  const [sheet, setSheet] = useState(false);
+
+  const proceed = () => {
+    if (!introId) { router.back(); return; }
+    const { match } = services.intros.sayHi(introId);
+    if (match) router.replace(`/match/${match.id}`);
+    else router.replace('/(tabs)/intros');
+  };
+
+  useEffect(() => {
+    if (membership.status === 'paid') proceed();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (membership.status === 'paid' && !sheet) return null;
+
+  return (
+    <Screen
+      back
+      footer={
+        <>
+          <Button label={copy.membership.pay(PRICE_LABEL)} onPress={async () => { await services.billing.pay(); setSheet(true); }} />
+          <Button label={copy.membership.notNow} variant="ghost" onPress={() => { services.billing.notNow(); router.back(); }} />
+        </>
+      }
+    >
+      <Stack gap={16}>
+        <Wordmark size={28} />
+        <T v="title">{copy.membership.title}</T>
+        <Card>
+          <T v="display">{PRICE_LABEL}</T>
+          <T muted style={{ marginTop: 4 }}>{copy.membership.price(PRICE_LABEL, MEMBERSHIP_MONTHS, PRICE_PER_WEEK_LABEL)}</T>
+        </Card>
+        <Stack gap={10}>{copy.membership.ticks.map((t) => <Tick key={t}>{t}</Tick>)}</Stack>
+      </Stack>
+      <Sheet visible={sheet} title={copy.membership.simTitle} body={copy.membership.simBody} cta={copy.membership.simCta} onClose={() => { setSheet(false); proceed(); }} />
+    </Screen>
+  );
+}

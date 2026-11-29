@@ -1,199 +1,279 @@
-// The voice, in one place. "The friend who knows someone." Second person, present tense,
-// short sentences, plain words. No em dashes, no emoji, no competitor names, no ages.
-// Screens read lines from here rather than inventing their own, so the voice stays one voice.
-//
-// Source: Mash Brief 2, Brand and Rules, 12 October 2026, section 5 (tone of voice),
-// sections 3 and 4 (the rules shown at onboarding).
+// Every line of on-screen copy. Plain, warm, short. A friend talking, not a brand.
+// Never names another dating app. No exclamation marks in buttons.
 
 export const copy = {
-  app: 'Mash',
-  tagline: 'A dating app where your friends do the matching.',
-  oneLine: 'No strangers, no swiping, just people someone you know has vouched for.',
+  wordmark: 'crux',
+  tagline: 'VOUCHED FOR. NOT SWIPED.',
+  prototypeLabel: 'Prototype. Demo data. Nothing you type leaves your phone.',
 
-  onboarding: {
-    pickMashmaker: 'Pick a friend who knows you and knows people. We’ll ask them. They can say no.',
-    optIn: 'Being on Mash and being matched are two different yeses. This is the second one.',
-    contacts: 'Your contacts are hashed on your phone. We never see your address book.',
+  welcome: {
+    single: "I'm single",
+    friend: 'Set up a friend',
+    what: 'What is Crux?',
+    cards: [
+      { title: 'Every intro comes with a reference.', body: 'A friend vouches for every person you meet. You see who vouched and what they said.' },
+      { title: 'Pre-vetted by people you trust.', body: 'Nobody gets in without a vouch. No strangers, no swiping.' },
+      { title: 'Fewer intros, better ones.', body: 'Three a week. A friend already thinks you would click.' },
+    ],
   },
 
-  batch: {
-    /** "Sam's picked 3 Catches for you. Here's why." */
-    arrival: (mashmaker: string, n: number) =>
-      `${mashmaker}’s picked ${n} ${n === 1 ? 'Catch' : 'Catches'} for you. Here’s why.`,
-    oneMore: (mashmaker: string) => `One more in ${mashmaker}’s batch for you.`,
-    waiting: (mashmaker: string) =>
-      `${mashmaker} is putting a batch together. You’ll know when it’s ready.`,
-    none: 'Nothing yet. When one of your Mashmakers picks someone, it lands here.',
+  start: {
+    title: "Let's get you started",
+    note: 'Crux is 18+ only. Every member is verified and vouched for.',
+    sim: 'In the real app we send a code to your phone.',
+    mobile: 'Mobile number',
+    dob: 'Date of birth',
+    cta: 'Continue',
   },
 
-  accept: {
-    bothYes: 'You both said yes. Say hello.',
-    waiting: (name: string) => `${name} hasn’t answered yet.`,
+  selfie: {
+    title: 'Quick selfie check',
+    body: 'We match it to your photos so everyone is who they say they are.',
+    sim: 'In the real app this checks you match your photos. The selfie is never shown and is deleted after the check.',
+    cta: 'Take selfie',
+    done: 'Looks like you',
+    next: 'Continue',
   },
 
-  decline: {
-    didNotGoAhead: 'This one didn’t go ahead.',
-    timedOut: 'This one timed out.',
+  profile: {
+    title: 'Show who you are',
+    firstName: 'First name',
+    city: 'City',
+    gender: 'I am a',
+    wants: 'Who do you want to meet',
+    photos: 'Pick three photos',
+    photosSim: 'Demo photos. In the real app you choose from your own.',
+    cta: 'Next',
   },
 
-  outcome: {
-    prompt: 'How did it go?',
-    options: { metAgain: 'Met, going again', notForMe: 'Not for me', skip: 'Skip' },
-    shareAsk: (mashmaker: string) => `What should ${mashmaker} know?`,
+  dealBreakers: {
+    title: 'Only answer what matters to you.',
+    body: 'You can only filter on things you have answered yourself.',
+    skip: 'Skip',
+    cta: 'Next',
   },
 
-  leave: (name: string) => `${name} has left Mash. Thanks for being their Mashmaker.`,
-
-  plus: {
-    pitch: 'Want the Machine to check them out first? $19.95 a month. Cancel any time.',
-    what: 'The Machine checks that the person is who they say they are: consistency, public signals, nothing else.',
-    limitation:
-      'This checks consistency and public signals. It cannot tell you what someone is like.',
-    trial: (days: number) =>
-      days === 1 ? '1 day left on your free 21 days.' : `${days} days left on your free 21 days.`,
-    trialStartsAtFirstBatch: 'Your free 21 days start with your first batch, not today.',
+  more: {
+    title: 'Add more about you',
+    body: 'All optional. Add what you like, skip the rest.',
+    open: 'Add more about you',
+    cta: 'Next: get vouched',
   },
 
-  safety: {
-    money:
-      'Someone you’re talking to asked for money. That’s not how this works. Report them here. Your Mashmaker won’t be told unless you want them to be.',
-    reportGoesToUs: 'This goes to us, not your Mashmaker. You choose what they learn.',
-    blocked: 'Done. They can’t see you and won’t be put forward for you again.',
+  vouches: {
+    title: 'Get vouched',
+    body: "Ask 2 friends who know you well. They write a line on why you're great.",
+    share: 'Share your vouch link',
+    shareText: "Hey! I'm trying Crux, a dating app where friends vouch for each other. Would you vouch for me? Takes a minute.",
+    ask: 'Ask',
+    asked: 'Asked',
+    vouched: 'Vouched',
+    cta: 'Review vouches',
+    sim: 'In the demo, a vouch arrives a moment after you ask.',
   },
 
-  errors: {
-    didNotSend: 'That didn’t send. Try again.',
-    didNotSave: 'That didn’t save. Try again.',
-    didNotLoad: 'That didn’t load. Check your connection and try again.',
+  approve: {
+    title: 'Approve your vouches',
+    body: 'Nothing shows on your profile until you say so.',
+    approve: 'Approve',
+    change: 'Ask for a change',
+    decline: 'Decline',
+    pin: 'Pin to profile',
+    pinned: 'Pinned',
+    unpin: 'Unpin',
+    pinNote: 'Pin up to two. Pinned vouches show first.',
+    vouchedBy: (names: string[]) => (names.length ? `Vouched by ${joinNames(names)}` : 'No vouches yet'),
+    cta: 'Continue',
+    waiting: 'Waiting on your friends',
+    changeSent: (name: string) => `We asked ${name} to try again.`,
   },
 
-  empty: {
-    contacts: 'No one in your contacts right now. When someone joins, we’ll tell you.',
-    nominatable: (name: string) =>
-      `No one in your contacts right now for ${name}. When someone joins, we’ll tell you.`,
-    mashes: 'No one yet. When you and someone both say yes, you’ll talk here.',
-    record: 'Nothing yet. The people you introduce will show up here, and only here.',
-    catches:
-      'Nobody has asked you yet. When a friend picks you as their Mashmaker, they’ll show up here.',
-    mashmakers: 'No Mashmakers yet. Pick a friend who knows you and knows people.',
+  blurb: {
+    title: 'Your friends have spoken',
+    label: 'Drafted by AI from what your friends said',
+    consent: 'Crux uses AI to draft this from your vouches and photos. You approve every word.',
+    consentCta: 'OK, show me',
+    tones: { warm: 'Warm', funny: 'Funny', straight: 'Straight' } as const,
+    use: 'Use this',
+    edit: 'Edit',
+    own: 'Write my own',
+    save: 'Save',
+    sim: 'In the demo the draft comes from a template, not a live AI call.',
   },
 
-  consent: {
-    ask: (mashmaker: string, catchName: string) =>
-      `${mashmaker} would like to show you to ${catchName}. Okay?`,
-    explain: 'Say yes and they see your profile and the note. Say no and nobody is told why.',
+  live: {
+    title: "You're live",
+    body: '2 friends vouched for you. Your first intros are ready.',
+    cta: 'See my intros',
   },
 
-  marketing: {
-    invite: 'Bring the friend who keeps saying “I know someone”.',
+  m1: {
+    title: 'Vouch for a friend',
+    body: "Tell their future date why they're worth meeting.",
+    firstName: 'Their first name',
+    how: 'How you know them',
+    vouch: 'Your vouch',
+    starters: ['The thing about them is', 'Call them when', 'They are the friend who', 'Nobody is better at'],
+    note: 'Your first name will show on their profile. Vouching is always free and unlimited.',
+    cta: 'Send the invite',
+    shareText: "I just vouched for you on Crux. It's a dating app where friends set friends up. Have a look:",
   },
-} as const;
 
-/** Shown once at onboarding. Must be accepted. Their words, unchanged. */
-export const MASHMAKER_RULES = {
-  intro: 'You are doing something good here. These rules keep it that way.',
-  rules: [
-    {
-      title: 'Only your own people.',
-      body: 'You can only introduce people you actually know. No strangers, no friends of friends you have never met, no one you found rather than know.',
-    },
-    {
-      title: 'Ask before you nominate.',
-      body: 'If someone is not on Mash yet, invite them and let them decide. If they are on Mash, they will be asked before anyone sees them. Never put someone forward who has not said yes.',
-    },
-    {
-      title: 'Say why.',
-      body: 'Every introduction comes with your note. Make it about the two people, not about you. “You both hate small talk and both ran the half this year” is a note. “Trust me” is not.',
-    },
-    {
-      title: 'Fewer, better.',
-      body: 'You get a few nominations per friend at a time. Use them like a real introduction at dinner: carefully, for people you think could work.',
-    },
-    {
-      title: 'Be honest about who they are.',
-      body: 'Your friend’s good name is on this. If you would not vouch for someone to their face, do not vouch for them here. If you learn something after the fact, pull the nomination. Nobody will be told why.',
-    },
-    {
-      title: 'What you see stays with you.',
-      body: 'You will know who was introduced and whether it went ahead. You will not know how the date went unless your friend tells you. Do not ask the other person, share profiles, screenshot, or put it in the group chat.',
-    },
-    {
-      title: 'Respect the no.',
-      body: 'Your friend can decline anyone without a reason. The other person can decline your friend. Neither owes you an explanation, and you do not get to argue it.',
-    },
-    {
-      title: 'You are an introducer, not a guarantor.',
-      body: 'Mash checks that people are real and their photos are current. You are vouching that you know them and think they should meet. That is all anyone is asking of you.',
-    },
-    {
-      title: 'Mind your motives.',
-      body: 'Do not nominate people to see what happens, to find out if someone is single, or to settle anything. If you are curious rather than helpful, stop.',
-    },
-    { title: 'Keep it kind.', body: 'You are the friend who knows someone. Be that friend.' },
-  ],
-  outro: 'Break these and you lose the role. Your friend keeps everything else.',
-} as const;
+  m2: {
+    title: (name: string) => `${name} vouched for you`,
+    body: "They think you'd be great to meet. Here's what they said.",
+    accept: 'Accept and join',
+    notNow: 'Not now',
+    note: 'Accept to join Crux. Your vouch will be waiting for your approval.',
+  },
 
-export const CATCH_RULES = {
-  intro: 'Someone is about to put their good name on you. These rules are how you look after it.',
-  rules: [
-    {
-      title: 'Be who you say you are.',
-      body: 'Current photos, real age, honest about what you want. We check, and so does your friend. If your photos are from another decade, nobody is being set up, they are being misled.',
-    },
-    {
-      title: 'One profile. The real one.',
-      body: 'No second accounts, no alternate versions of you for different circles.',
-    },
-    {
-      title: 'Choose your Mashmakers well.',
-      body: 'Pick friends who know you and know people. They will be asked, and they can say no. You can have more than one. You can remove one any time, and they will not be told why.',
-    },
-    {
-      title: 'Treat every introduction as a favour.',
-      body: 'Someone thought about you and picked a person for you. Look properly. Say yes or no within a few days. Leaving an intro open indefinitely is a no with worse manners.',
-    },
-    {
-      title: 'No means no, and no reason is owed.',
-      body: 'You can pass on anyone. Anyone can pass on you. Nobody gets an explanation and nobody gets to ask for one.',
-    },
-    {
-      title: 'Show up like an adult.',
-      body: 'If you accept an intro, reply. If you make a plan, keep it or cancel properly. If it is not working, say so kindly and early. Ghosting is the one thing a friend’s introduction was supposed to end.',
-    },
-    {
-      title: 'Keep what you learn.',
-      body: 'You will see who introduced you and why, and that someone is real with current photos. Do not share profiles, screenshots, notes or conversations with anyone, inside or outside Mash.',
-    },
-    {
-      title: 'Your Mashmaker is not your messenger.',
-      body: 'Do not use them to find out why someone passed, to carry messages, or to get a second chance. Say it to the other person, or let it go.',
-    },
-    {
-      title: 'Money, pressure and moving fast are red flags. Report them.',
-      body: 'Nobody you meet on Mash should ask for money, push you off the app in the first conversation, or pressure you for anything. The report goes to us, not your Mashmaker, and you choose what your Mashmaker learns.',
-    },
-    {
-      title: 'Tell us how it went, lightly.',
-      body: '“Met, going again” or “not for me” is all we need. It helps your Mashmaker and the Machine pick better. Anything beyond that is yours.',
-    },
-    {
-      title: 'When you find someone, leave.',
-      body: 'That is the point. One tap and you are gone from every Mashmaker and every open intro. Your Mashmakers get a thank-you, not the details.',
-    },
-  ],
-  outro:
-    'Break these and you are off Mash. Your Mashmakers are told you need a new introduction, not why.',
-} as const;
+  m3: {
+    title: 'People you vouched for',
+    empty: "You haven't vouched for anyone yet.",
+    status: { invited: 'Invited', joined: 'Joined', live: 'Live' } as const,
+    cta: 'Vouch for another friend',
+    note: "You'll never see who your friends are introduced to.",
+  },
 
-/** The public commitments, shown in Settings under "What we promise". Brief 1, section 8. */
-export const PROMISES = [
-  'Contacts are hashed on your phone. We never see your address book.',
-  'Nobody outside your circle can see you. There is no search.',
-  'No one is scored, ranked or rated.',
-  'Your Mashmaker sees what you let them see, and the default is almost nothing.',
-  'Verification images are deleted within 7 days.',
-  'Due diligence checks who someone is, not what they are like, and is only shown to the person who asked.',
-  'Deleting your account deletes your data within 30 days. We say what we keep and why.',
-  'Humans only read conversations when the safety system flags them or the law requires it, and every access is logged.',
-] as const;
+  m4: {
+    title: 'A pairing for you',
+    body: (a: string, b: string) => `We think ${a} and ${b} could work. You know both. Agree?`,
+    yes: 'Yes, introduce them',
+    no: 'Not these two',
+    sim: 'In the real app, Crux suggests pairs from people you have vouched for.',
+  },
+
+  m5: {
+    title: 'Your vouch worked',
+    body: (a: string, b: string) => `${a} and ${b} went on a date. They both said it was great.`,
+    cta: 'Vouch for another friend',
+    done: 'Done',
+  },
+
+  intros: {
+    heading: (n: number) => `${n} new intros this week`,
+    sub: 'The odds are stacked in your favour.',
+    notForMe: 'Not for me',
+    sayHi: 'Say hi',
+    empty: "That's this week's intros. More arrive Monday.",
+    seeProfile: 'See full profile',
+    locked: 'Your intros arrive once two friends have vouched for you.',
+    lockedCta: 'Get vouched',
+  },
+
+  profileView: {
+    mutual: (n: number) => (n === 1 ? '1 mutual friend' : `${n} mutual friends`),
+    sayHiTo: (name: string) => `Say hi to ${name}`,
+  },
+
+  pass: {
+    title: (name: string) => `Know someone who would suit ${name}?`,
+    body: 'Passing on is free. They see the same card you did.',
+    passOn: (name: string, gender: string) => `Pass ${pronoun(gender)} on`,
+    noThanks: 'No thanks',
+    shareText: (name: string) => `I just saw ${name} on Crux and thought of you. Someone vouched for ${pronoun(gender(name))}. Have a look:`,
+  },
+
+  membership: {
+    title: 'Crux membership',
+    price: (price: string, months: number, week: string) =>
+      `${price} once. ${months} months. No monthly fee. About ${week} a week.`,
+    ticks: ['Say hi to every intro', 'Pause any time you are dating someone', 'Vouching stays free for your friends'],
+    pay: (price: string) => `Pay ${price} once`,
+    notNow: 'Not now',
+    simTitle: 'This is a prototype.',
+    simBody: 'No payment was taken.',
+    simCta: 'Continue',
+  },
+
+  match: {
+    title: 'You both said hi',
+    body: (a: string, b: string, via: string) => `${a} and ${b}, connected through ${via}.`,
+    tell: (via: string) => `Let ${via} know you matched?`,
+    tellNote: (via: string, gender: string) =>
+      `${subject(gender)} only hears if you both agree. ${subject(gender)} never sees your chats.`,
+    chat: 'Start chatting',
+    back: 'Back to intros',
+  },
+
+  chat: {
+    via: (via: string) => `Via ${via}`,
+    placeholder: 'Say something',
+    plan: 'Plan a date',
+    planSub: 'Suggest a time and place',
+    sim: 'Replies are scripted in the demo.',
+  },
+
+  plan: {
+    title: (name: string) => `Drinks with ${name}`,
+    day: 'Day',
+    time: 'Time',
+    venue: 'Venue',
+    share: 'Share plan with a friend',
+    shareNote: (friend: string) => `${friend} will see where and when. Nothing else.`,
+    cta: (name: string) => `Send to ${name}`,
+    sent: (name: string) => `Sent to ${name}.`,
+    afterTitle: 'Plan sent',
+    afterBody: 'In the real app, Crux checks in with you after the date.',
+    afterCta: 'Skip ahead to after the date',
+  },
+
+  feedback: {
+    title: (day: string) => `How was ${day}?`,
+    note: 'Only Crux sees this.',
+    options: {
+      loved: 'Loved it, seeing them again',
+      nice: 'Nice, not a match',
+      wrong: "Something wasn't right",
+    } as const,
+    cta: 'Done',
+  },
+
+  end: {
+    title: "That's the prototype.",
+    body: 'Two minutes of your opinion would help us a lot.',
+    cta: 'Tell us what you think',
+    later: 'Keep looking around',
+    noSurvey: 'The survey link is not set yet.',
+  },
+
+  me: {
+    title: 'Me',
+    viewAs: 'How others see you',
+    edit: 'Edit profile',
+    card: 'Shareable card',
+    cardNote: 'When this is on, someone who passes on your intro can send your card to a friend.',
+    membership: 'Membership',
+    free: 'Free. Your first intros are free to view.',
+    paid: (price: string) => `Member. ${price} paid once.`,
+    theme: 'Dark mode',
+    reset: 'Reset demo',
+    resetConfirm: 'Clear everything and start again?',
+    survey: 'Tell us what you think',
+    notSetUp: "You haven't set up a profile yet.",
+    setUp: "I'm single",
+  },
+
+  tabs: { intros: 'Intros', vouch: 'Vouch', chats: 'Chats', me: 'Me' },
+  chats: { title: 'Chats', empty: 'When you both say hi, the chat opens here.' },
+  back: 'Back',
+  cancel: 'Cancel',
+  share: { copied: 'Copied. Paste it into a message.', title: 'Share' },
+};
+
+export function joinNames(names: string[]) {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+export function pronoun(g: string) {
+  return g === 'woman' ? 'her' : g === 'man' ? 'him' : 'them';
+}
+export function subject(g: string) {
+  return g === 'woman' ? 'She' : g === 'man' ? 'He' : 'They';
+}
+// The demo matchmakers' genders, for pronouns in copy.
+const MATCHMAKER_GENDER: Record<string, string> = { Priya: 'woman', Tom: 'man', Sam: 'man', Jess: 'woman' };
+export function gender(name: string) {
+  return MATCHMAKER_GENDER[name] ?? 'non-binary';
+}

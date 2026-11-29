@@ -1,0 +1,75 @@
+// Screens import from here only. Swap `mockServices` for a real implementation of
+// `Services` to connect a backend; the hooks keep working as long as the store is fed.
+
+import { useMemo } from 'react';
+
+import { MIN_VOUCHES } from '../../config';
+import { SINGLES } from '@/data/demo';
+import { useStore } from '@/store';
+import type { Match, Person } from '@/types';
+import { mockServices } from './mock';
+import type { Services } from './types';
+
+export const services: Services = mockServices;
+export type { Services } from './types';
+
+// --- read hooks ---------------------------------------------------------------
+
+export const useScheme = () => useStore((s) => s.scheme);
+export const useYou = () => useStore((s) => s.you);
+export const useDraft = () => useStore((s) => s.draft);
+export const useVouches = () => useStore((s) => s.vouches);
+export const useAsked = () => useStore((s) => s.asked);
+export const useIntros = () => useStore((s) => s.intros);
+export const useMatches = () => useStore((s) => s.matches);
+export const useMembership = () => useStore((s) => s.membership);
+export const useVouchedFriends = () => useStore((s) => s.vouchedFriends);
+export const usePairingDecision = () => useStore((s) => s.pairingDecision);
+export const useBlurbConsented = () => useStore((s) => s.blurbConsented);
+export const useInvitedBy = () => useStore((s) => s.invitedBy);
+export const useDoor = () => useStore((s) => s.door);
+export const useSelfieChecked = () => useStore((s) => s.selfieChecked);
+export const useFeedback = () => useStore((s) => s.feedback);
+export const usePlans = () => useStore((s) => s.plans);
+
+export const useApprovedVouches = () => {
+  const vouches = useVouches();
+  return useMemo(() => vouches.filter((v) => v.status === 'approved'), [vouches]);
+};
+export const useIsLive = () => {
+  const you = useYou();
+  const approved = useApprovedVouches();
+  return !!you && approved.length >= MIN_VOUCHES;
+};
+export const useMessages = (matchId: string) => {
+  const all = useStore((s) => s.messages);
+  return useMemo(() => all.filter((m) => m.matchId === matchId), [all, matchId]);
+};
+export const usePerson = (id: string | undefined): Person | undefined => {
+  const you = useYou();
+  if (!id) return undefined;
+  if (id === 'you') return you ?? undefined;
+  return SINGLES.find((p) => p.id === id);
+};
+export const useMatch = (matchId: string | undefined) => {
+  const matches = useMatches();
+  const intros = useIntros();
+  const match: Match | undefined = matches.find((m) => m.id === matchId);
+  const intro = intros.find((i) => i.id === match?.introId);
+  const person = usePerson(intro?.personId);
+  return { match, intro, person };
+};
+
+export function setScheme(scheme: 'dark' | 'light') {
+  useStore.getState().patch({ scheme });
+}
+export function markEndCardShown() {
+  useStore.getState().patch({ endCardShown: true });
+}
+export function markOpened() {
+  const s = useStore.getState();
+  if (!s.firstOpenedAt) s.patch({ firstOpenedAt: new Date().toISOString() });
+}
+export function setDoor(door: 'single' | 'friend') {
+  useStore.getState().patch({ door });
+}
