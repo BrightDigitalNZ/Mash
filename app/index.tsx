@@ -29,7 +29,7 @@ export default function Welcome() {
         <View style={{ alignItems: 'center', gap: 6, marginBottom: spacing.lg }}>
           <Wordmark size={56} />
           <Tagline />
-          <Text style={[type.hand, { color: c.text, textAlign: 'center', marginTop: 8, maxWidth: 310 }]}>{copy.oneLine}</Text>
+          <Text style={[type.accent, { color: c.text, textAlign: 'center', marginTop: 10, maxWidth: 300 }]}>{copy.oneLine}</Text>
         </View>
         <Button label={copy.welcome.single} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/hook'); }} />
         <Button label={copy.welcome.friend} variant="secondary" onPress={() => { setDoor('friend'); router.push('/introduce'); }} />
@@ -41,6 +41,6 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  hero: { flex: 1, minHeight: 220, overflow: 'hidden', backgroundColor: brand.oliveDeep },
-  sound: { position: 'absolute', right: 14, minHeight: 36, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: 'rgba(24,33,14,0.62)', alignItems: 'center', justifyContent: 'center' },
+  hero: { flex: 1, minHeight: 220, overflow: 'hidden', backgroundColor: brand.black },
+  sound: { position: 'absolute', right: 14, minHeight: 36, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: 'rgba(15,16,14,0.62)', alignItems: 'center', justifyContent: 'center' },
 });

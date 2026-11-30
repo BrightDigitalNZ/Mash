@@ -35,7 +35,7 @@ export function HeroVideo({ muted }: { muted: boolean; style?: ViewStyle }) {
       disablePictureInPicture
       tabIndex={-1}
       aria-hidden
-      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', backgroundColor: brand.oliveDeep }}
+      style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', backgroundColor: brand.black }}
     />
   );
 }

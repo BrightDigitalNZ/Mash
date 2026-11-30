@@ -43,7 +43,8 @@ export default function Replies() {
                 </View>
                 {isKept ? <T v="captionStrong" color={c.success}>{copy.replies.kept} ✓</T> : isHidden ? <T v="captionStrong" muted>{copy.replies.hidden}</T> : null}
               </Row>
-              <T v="quote" style={{ marginTop: 12 }}>“{v.line}”</T>
+              <T v="label" color={c.accent} style={{ marginTop: 14 }}>{copy.replies.label(v.matchmakerFirstName).toUpperCase()}</T>
+              <T v="quote" style={{ marginTop: 6 }}>“{v.line}”</T>
               {!isHidden ? <T v="captionStrong" color={c.accent} style={{ marginTop: 10 }}>{isKept && n > 0 ? copy.replies.intros(n) : copy.replies.introsPending}</T> : null}
               <Row style={{ marginTop: 14 }}>
                 {!isKept ? <Button label={copy.replies.keep} small onPress={() => services.vouch.approve(v.id)} accessibilityLabel={`Keep what ${v.matchmakerFirstName} wrote`} /> : null}

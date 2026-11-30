@@ -130,15 +130,14 @@ const vouch: VouchService = {
     }, 1500);
     return f;
   },
-  acceptInvite(matchmakerFirstName: string) {
-    const mm = MATCHMAKERS.find((m) => m.firstName === matchmakerFirstName) ?? MATCHMAKERS[1];
-    const tpl = VOUCHES_FOR_YOU[mm.id];
+  acceptInvite({ from, howTheyKnow, line }) {
+    const name = from.trim() || 'A friend';
     patch((s) => {
-      if (s.vouches.some((v) => v.matchmakerFirstName === tpl.matchmakerFirstName)) return { invitedBy: mm.firstName, door: 'single' };
-      const v: Vouch = { id: `vy-${mm.id}`, aboutPersonId: YOU_ID, status: 'pending', pinned: false, ...tpl };
-      return { vouches: [...s.vouches, v], asked: [...new Set([...s.asked, mm.id])], invitedBy: mm.firstName, door: 'single' };
+      if (s.vouches.some((v) => v.matchmakerFirstName === name)) return { invitedBy: name, door: 'single' };
+      const v: Vouch = { id: `vy-inv-${name.toLowerCase()}`, aboutPersonId: YOU_ID, status: 'pending', pinned: false, matchmakerFirstName: name, howTheyKnow, line: line.slice(0, 150) };
+      const known = MATCHMAKERS.find((x) => x.firstName === name);
+      return { vouches: [...s.vouches, v], asked: known ? [...new Set([...s.asked, known.id])] : s.asked, invitedBy: name, door: 'single' };
     });
-    if (!get().firstOpenedAt) patch({ firstOpenedAt: new Date().toISOString() });
   },
   answerPairing(agree) {
     patch({ pairingDecision: agree ? 'yes' : 'no' });

@@ -37,7 +37,7 @@ npm run lint
 npm run build:web
 ```
 
-Writes `dist/`. `scripts/postbuild-web.mjs` moves library assets out of any `node_modules` folder (static hosts do not upload folders with that name, which once left the live site without its font), checks the six font files are in the build, adds `robots.txt`, writes `<meta name="robots" content="noindex">` into `index.html`, and lists any URL found in the bundle so you can confirm nothing is fetched from a third party. `vercel.json` adds an `X-Robots-Tag` header and rewrites every path to `index.html` so links such as `/introduce` and `/invite` open directly.
+Writes `dist/`. The web build is a single JavaScript file (`asyncRoutes` is off in `app.json`), so a page that is already open never needs a script that a later deploy has replaced. `scripts/postbuild-web.mjs` also adds a guard that reloads the page once if a script ever fails to load. It moves library assets out of any `node_modules` folder (static hosts do not upload folders with that name, which once left the live site without its font), checks the six font files are in the build, adds `robots.txt`, writes `<meta name="robots" content="noindex">` into `index.html`, and lists any URL found in the bundle so you can confirm nothing is fetched from a third party. `vercel.json` adds an `X-Robots-Tag` header and rewrites every path to `index.html` so links such as `/introduce` and `/invite` open directly.
 
 The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel project `crux-prototype`. To redeploy, build and then run `npx vercel deploy --prod` from a folder holding the contents of `dist/` plus `vercel.json`, or import the repository in Vercel (framework: Other); `vercel.json` already sets the build command and output directory.
 
@@ -101,8 +101,11 @@ app/                    Expo Router screens
   plan/[id].tsx         I7
   feedback/[id].tsx     I8
   end.tsx               end card
-  introduce.tsx         The friend's side: a line about the single, then who they should meet.
-                        A single's link opens it as /introduce?for=Name; /vouch redirects here
+  introduce.tsx         The friend's side: a line about the single, who they should meet (filtered to
+                        who the single wants), then a message to each person from the friend's own
+                        phone. A single's link opens it as /introduce?for=Name&g=..&w=..
+  meet.tsx              The pick's side: someone a friend thinks they'd be great with. They make a
+                        free profile first, then see the single and say yes or no
   invite.tsx            M2 what your friend sees (the invite link opens this)
   pairing.tsx           M4
   worked.tsx            M5
@@ -135,10 +138,12 @@ Made on 30 November 2026 after the founders tried the first version and found th
 - **Simulated address book.** A mock permission prompt, then made-up contacts with people already on Crux listed first. Nothing is read from the device. The real app would use the phone's contacts permission.
 - **No weekly limit, no cap on friends.** `INTROS_PER_WEEK` is gone. Each friend who replies brings intros (`INTROS_PER_FRIEND`, with a floor of `MIN_INTROS`), and asking more friends later adds more. `MIN_VOUCHES` (two) is only the minimum to start.
 - **Text never covers a face.** Every intro card has the photo on top and the words below it.
-- **A handwritten accent.** The line under the tagline is set in Caveat. Everything else stays Figtree.
+- **An italic accent.** The line under the tagline is set in Instrument Serif Italic. Everything else stays Figtree.
+- **Black, olive and blush.** The dark-mode background is near black (`brand.black`), with olive cards and blush accents. The founders found olive on olive too green.
 - Deal-breakers and extras (S3a, S3b) moved behind Edit profile on the Me tab. The blurb (S6) shows one draft with "Try another" and "Edit". The "You're live" screen (S7) is gone.
 - **First intro free, the rest when you join.** The brief asked for payment at the first "Say hi", with all first intros free to view. The founders changed this twice. A single could read a name and the friend's name, then ask that friend for the intro directly and skip the fee, so names were moved behind the fee. Then they chose to give one intro away, so a tester sees the whole thing work once. Now the first intro is shown in full and the tester can say hi, match and chat for free. Every other intro shows only the friend's line, the age and the city, with the name, the face and the friend's name hidden, and "See who they are" leads to the membership screen. Profile links for locked intros redirect there too.
-- **Picks are asked first.** On the friend's side, the copy says each pick is asked before anyone is shown to anyone, and it costs them nothing to look. The pick's own screens (the heads-up, the free look, their own path to joining) are not built yet.
+- **Picks are asked first, and everyone makes a profile.** Each pick gets a message from the friend saying who the line is about. Opening it shows the line and a blurred photo. The pick makes their own profile (always free) before seeing the single, so both people control how they are shown. Then yes or no, with buttons. A no leads to "ask your own friends", where their first intro is free too.
+- **Him, her, them.** Copy about a known person uses their pronoun. "They" is only for someone non-binary or when the gender is not known, and where a friend's gender is unknown the copy uses their name instead.
 - **Photos are optional.** The tester is shown by their initial until they pick demo photos in Edit profile.
 - **A full week for everyone.** If too few demo people fit both ways, the week is filled with people who match what the tester asked for.
 - **Still true:** the single approves everything, yes and no are buttons, nothing leaves the device.

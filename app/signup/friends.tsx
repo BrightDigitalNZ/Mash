@@ -23,7 +23,7 @@ export default function AskFriends() {
   const [message, setMessage] = useState('');
   const [toast, setToast] = useState<string | null>(null);
 
-  const link = PROTOTYPE_URL ? `${PROTOTYPE_URL}/introduce?for=${encodeURIComponent(d.firstName.trim() || 'me')}` : '(link to the prototype)';
+  const link = PROTOTYPE_URL ? `${PROTOTYPE_URL}/introduce?for=${encodeURIComponent(d.firstName.trim() || 'me')}&g=${d.gender ?? ''}&w=${d.wantsToMeet ?? ''}` : '(link to the prototype)';
   const enough = asked.length >= MIN_VOUCHES;
 
   const open = (id: string, name: string) => {

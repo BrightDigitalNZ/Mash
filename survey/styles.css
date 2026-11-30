@@ -7,8 +7,8 @@
 
 :root {
   --olive: #2a3c1e;
-  --olive-deep: #18210e;
-  --olive-field: #253319;
+  --olive-deep: #0f100e; /* the page background: near black, as in the app */
+  --olive-field: #2a3c1e;
   --bone: #f2ede4;
   --blush: #ffb8c9;
   --bone-bright: #fbf9f5;

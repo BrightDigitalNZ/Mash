@@ -4,6 +4,7 @@
 import { Platform } from 'react-native';
 
 export const brand = {
+  black: '#0F100E', // dark-mode screen background. Black, olive and blush together
   olive: '#2A3C1E',
   oliveDeep: '#18210E',
   oliveField: '#253319',
@@ -40,10 +41,10 @@ export type Colors = {
 };
 
 export const dark: Colors = {
-  background: brand.oliveDeep,
-  card: brand.oliveField,
-  field: brand.oliveField,
-  border: 'rgba(242,237,228,0.16)',
+  background: brand.black,
+  card: brand.olive,
+  field: '#1A2413',
+  border: 'rgba(242,237,228,0.2)',
   text: brand.boneBright,
   textMuted: 'rgba(251,249,245,0.86)',
   textFaint: 'rgba(251,249,245,0.7)',
@@ -56,8 +57,8 @@ export const dark: Colors = {
   accentText: brand.olive,
   success: '#9BD08A',
   danger: '#F28B82',
-  overlay: 'rgba(24,33,14,0.86)',
-  tabBar: brand.oliveField,
+  overlay: 'rgba(15,16,14,0.84)',
+  tabBar: '#161A12',
   tabActive: brand.bone,
   tabInactive: 'rgba(251,249,245,0.68)',
 };
@@ -99,15 +100,15 @@ export const fonts = {
   bold: family('Figtree_700Bold'),
   extrabold: family('Figtree_800ExtraBold'),
   black: family('Figtree_900Black'),
-  // Handwritten accent (Caveat), used sparingly: the line under the tagline.
-  hand: Platform.OS === 'web' ? "Caveat_600SemiBold, 'Segoe Script', 'Bradley Hand', cursive" : 'Caveat_600SemiBold',
+  // An elegant italic accent (Instrument Serif), used sparingly: the line under the tagline.
+  accent: Platform.OS === 'web' ? "InstrumentSerif_400Regular_Italic, Georgia, 'Times New Roman', serif" : 'InstrumentSerif_400Regular_Italic',
 } as const;
 
 // Sized to match the survey site: 17 point body, nothing smaller than 12.
 export const type = {
   wordmark: { fontFamily: fonts.black, letterSpacing: -2 },
   tagline: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 3.2, lineHeight: 16 },
-  hand: { fontFamily: fonts.hand, fontSize: 27, lineHeight: 30 },
+  accent: { fontFamily: fonts.accent, fontSize: 23, lineHeight: 28, fontStyle: 'italic' as const },
   display: { fontFamily: fonts.extrabold, fontSize: 34, lineHeight: 38, letterSpacing: -0.8 },
   title: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, letterSpacing: -0.6 },
   heading: { fontFamily: fonts.extrabold, fontSize: 22, lineHeight: 27, letterSpacing: -0.3 },

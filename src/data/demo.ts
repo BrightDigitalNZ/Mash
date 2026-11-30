@@ -18,7 +18,11 @@ export const MATCHMAKERS = [
 ];
 
 // The friend's own single friends, for "who should they meet?" on the friend's side.
-export const FRIEND_PICKS = ['Leo', 'Mia', 'Jack', 'Ruby', 'Dan', 'Zoe', 'Mateo', 'Nina'];
+export const FRIEND_PICKS: { name: string; gender: Gender }[] = [
+  { name: 'Leo', gender: 'man' }, { name: 'Mia', gender: 'woman' }, { name: 'Jack', gender: 'man' },
+  { name: 'Ruby', gender: 'woman' }, { name: 'Dan', gender: 'man' }, { name: 'Zoe', gender: 'woman' },
+  { name: 'Mateo', gender: 'man' }, { name: 'Nina', gender: 'woman' }, { name: 'Jordan', gender: 'non-binary' },
+];
 
 // Vouches for the tester's own demo profile, keyed by matchmaker id. They arrive when asked.
 export const VOUCHES_FOR_YOU: Record<string, Omit<Vouch, 'id' | 'aboutPersonId' | 'status' | 'pinned'>> = {

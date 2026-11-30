@@ -1,42 +1,49 @@
-// The friend's side. Two things, in order: a line about the single, then who they should
-// meet. Reached from the welcome screen ("Introduce a friend"), the Friends tab, and the
-// link a single sends (/introduce?for=Name), in which case the name is already known.
+// The friend's side. In order: a line about the single, who they should meet, then a
+// clear message to each person, sent from the friend's own phone. Reached from the
+// welcome screen, the Friends tab, and the link a single sends
+// (/introduce?for=Name&g=man&w=men), in which case the basics are already known.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { PROTOTYPE_URL } from '../config';
-import { Button, Chip, Field, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
+import { GENDERS, WANTS } from '@/components/BasicsFields';
+import { Button, Card, Chip, Field, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
 import { FRIEND_PICKS } from '@/data/demo';
 import { copy } from '@/lib/copy';
 import { shareText } from '@/lib/share';
 import { services, useYou } from '@/services';
 import { radius } from '@/theme';
+import type { Gender, WantsToMeet } from '@/types';
+
+const isGender = (v?: string): v is Gender => v === 'woman' || v === 'man' || v === 'non-binary';
+const isWants = (v?: string): v is WantsToMeet => v === 'women' || v === 'men' || v === 'everyone';
 
 export default function IntroduceFriend() {
   const { c } = useTheme();
   const you = useYou();
-  const params = useLocalSearchParams<{ for?: string }>();
+  const params = useLocalSearchParams<{ for?: string; g?: string; w?: string }>();
   const askedBy = (params.for ?? '').trim().slice(0, 20);
-  const [step, setStep] = useState<'line' | 'picks' | 'done'>('line');
+  const [step, setStep] = useState<'line' | 'picks' | 'tell' | 'done'>('line');
+  const [me, setMe] = useState(you?.firstName ?? '');
   const [firstName, setFirstName] = useState(askedBy);
+  const [gender, setGender] = useState<Gender | null>(isGender(params.g) ? params.g : null);
+  const [wants, setWants] = useState<WantsToMeet | null>(isWants(params.w) ? params.w : null);
   const [how, setHow] = useState('');
   const [line, setLine] = useState('');
   const [picks, setPicks] = useState<string[]>([]);
+  const [sent, setSent] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
-  const name = firstName.trim();
-  const ok = name.length > 0 && how.trim().length > 0 && line.trim().length >= 10;
 
-  const finish = async (chosen: string[]) => {
-    services.vouch.vouchForFriend({ firstName: name, howTheyKnow: how, line, picks: chosen });
-    setPicks(chosen);
-    // Someone who was asked just sends their reply. Someone introducing a friend unprompted
-    // sends that friend an invite through their own messages.
-    if (!askedBy) {
-      const link = PROTOTYPE_URL ? `${PROTOTYPE_URL}/invite?from=${encodeURIComponent(you?.firstName ?? 'A friend')}` : '(link to the prototype)';
-      const r = await shareText(`${copy.m1.shareText(line.trim())} ${link}`);
-      if (r === 'copied') setToast(copy.share.copied);
-    }
+  const name = firstName.trim();
+  const g = gender ?? undefined;
+  const myName = me.trim();
+  const text = line.trim();
+  const needBasics = !askedBy || !isGender(params.g) || !isWants(params.w);
+  const ok = name.length > 0 && myName.length > 0 && how.trim().length > 0 && text.length >= 10 && !!gender && !!wants;
+
+  const save = () => {
+    services.vouch.vouchForFriend({ firstName: name, howTheyKnow: how, line: text, picks });
     setStep('done');
   };
 
@@ -45,7 +52,40 @@ export default function IntroduceFriend() {
       <Screen footer={<Button label={copy.m1.doneCta} onPress={() => router.replace('/(tabs)/matchmaker')} />}>
         <Stack gap={18}>
           <T v="title">{copy.m1.doneTitle}</T>
-          <Stack gap={12}>{copy.m1.doneSteps(name, picks.length).map((s) => <Tick key={s}>{s}</Tick>)}</Stack>
+          <Stack gap={12}>{copy.m1.doneSteps(name, g, picks.length).map((s) => <Tick key={s}>{s}</Tick>)}</Stack>
+        </Stack>
+      </Screen>
+    );
+  }
+
+  if (step === 'tell') {
+    const q = encodeURIComponent;
+    const base = PROTOTYPE_URL || '(link to the prototype)';
+    const messages = [
+      ...(!askedBy ? [{ id: '__single', label: copy.m1.toSingleLabel(name, g), words: copy.m1.toSingle(name, text), link: `${base}/invite?from=${q(myName)}&how=${q(how.trim())}&line=${q(text)}` }] : []),
+      ...picks.map((p) => ({ id: p, label: copy.m1.toPickLabel(p, name), words: copy.m1.toPick(p, name, g, text), link: `${base}/meet?name=${q(name)}&from=${q(myName)}&g=${gender}&line=${q(text)}` })),
+    ];
+    const send = async (id: string, body: string) => {
+      const r = await shareText(body);
+      if (r === 'copied') setToast(copy.share.copied);
+      if (r === 'unavailable') setToast(copy.share.unavailable);
+      if (r === 'shared' || r === 'copied') setSent((x) => (x.includes(id) ? x : [...x, id]));
+    };
+    return (
+      <Screen back={() => setStep('picks')} step="3 of 3" footer={<Button label={copy.m1.finish} onPress={save} />}>
+        <Stack gap={16}>
+          <T v="title">{copy.m1.tellTitle}</T>
+          <T muted>{copy.m1.tellBody}</T>
+          {messages.map((m) => (
+            <Card key={m.id}>
+              <T v="captionStrong" color={c.accent}>{m.label}</T>
+              <T style={{ marginTop: 8 }}>{m.words}</T>
+              <T v="caption" faint style={{ marginTop: 4 }}>{copy.m1.linkNote}</T>
+              <Row style={{ marginTop: 12 }}>
+                {sent.includes(m.id) ? <T v="captionStrong" color={c.success}>{copy.m1.sent} ✓</T> : <Button label={copy.m1.send} small onPress={() => send(m.id, `${m.words} ${m.link}`)} accessibilityLabel={m.label} />}
+              </Row>
+            </Card>
+          ))}
           {toast ? <T v="caption" color={c.accent}>{toast}</T> : null}
         </Stack>
       </Screen>
@@ -53,27 +93,39 @@ export default function IntroduceFriend() {
   }
 
   if (step === 'picks') {
+    const list = FRIEND_PICKS.filter((p) => wants === 'everyone' || (wants === 'men' && p.gender === 'man') || (wants === 'women' && p.gender === 'woman'));
     const toggle = (p: string) => setPicks((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p]));
+    // With nobody to tell (asked by link, no picks), go straight to done.
+    const next = (chosen: string[]) => {
+      setPicks(chosen);
+      if (askedBy && chosen.length === 0) {
+        services.vouch.vouchForFriend({ firstName: name, howTheyKnow: how, line: text, picks: [] });
+        setStep('done');
+      } else {
+        setStep('tell');
+      }
+    };
     return (
       <Screen
         back={() => setStep('line')}
-        step="2 of 2"
+        step="2 of 3"
         footer={
           <>
-            <Button label={askedBy ? copy.m1.ctaFor : copy.m1.cta} disabled={picks.length === 0} onPress={() => finish(picks)} />
-            <Button label={copy.m1.skipPicks} variant="ghost" onPress={() => finish([])} />
+            <Button label={copy.m1.picksNext} disabled={picks.length === 0} onPress={() => next(picks)} />
+            <Button label={copy.m1.skipPicks} variant="ghost" onPress={() => next([])} />
           </>
         }
       >
         <Stack gap={16}>
           <T v="title">{copy.m1.picksTitle(name)}</T>
-          <T muted>{copy.m1.picksBody(name)}</T>
+          <T muted>{copy.m1.picksBody(name, g)}</T>
+          <T v="captionStrong" color={c.accent}>{copy.m1.picksFilter(name, wants ?? 'everyone')}</T>
           <Stack gap={8}>
-            {FRIEND_PICKS.map((p) => {
-              const on = picks.includes(p);
+            {list.map((p) => {
+              const on = picks.includes(p.name);
               return (
-                <Pressable key={p} onPress={() => toggle(p)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={p} style={({ pressed }) => [{ minHeight: 56, borderRadius: radius.md, borderWidth: 1.5, borderColor: on ? c.primaryBg : c.border, backgroundColor: on ? c.primaryBg : c.card, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', opacity: pressed ? 0.8 : 1 }]}>
-                  <T v="bodyMedium" color={on ? c.primaryText : c.text}>{p}</T>
+                <Pressable key={p.name} onPress={() => toggle(p.name)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={p.name} style={({ pressed }) => [{ minHeight: 56, borderRadius: radius.md, borderWidth: 1.5, borderColor: on ? c.primaryBg : c.border, backgroundColor: on ? c.primaryBg : c.card, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', opacity: pressed ? 0.8 : 1 }]}>
+                  <T v="bodyMedium" color={on ? c.primaryText : c.text}>{p.name}</T>
                   <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: on ? c.primaryText : c.secondaryBorder, alignItems: 'center', justifyContent: 'center' }}>
                     {on ? <T v="captionStrong" color={c.primaryText}>✓</T> : null}
                   </View>
@@ -88,15 +140,28 @@ export default function IntroduceFriend() {
   }
 
   return (
-    <Screen back step="1 of 2" footer={<Button label={copy.m1.next} disabled={!ok} onPress={() => setStep('picks')} />}>
+    <Screen back step="1 of 3" footer={<Button label={copy.m1.next(g)} disabled={!ok} onPress={() => setStep('picks')} />}>
       <Stack gap={16}>
         <T v="title">{askedBy ? copy.m1.titleFor(askedBy) : copy.m1.title}</T>
-        <T muted>{askedBy ? copy.m1.bodyFor(askedBy) : copy.m1.body}</T>
+        <T muted>{askedBy ? copy.m1.bodyFor(askedBy, g) : copy.m1.body}</T>
+        {!you ? <Field label={copy.m1.yourName} value={me} onChangeText={setMe} autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
         {!askedBy ? <Field label={copy.m1.firstName} value={firstName} onChangeText={setFirstName} placeholder="Mia" autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
-        <Field label={copy.m1.how} value={how} onChangeText={setHow} placeholder="Uni friends, 8 years" maxLength={40} />
-        <Row wrap>{copy.m1.starters.map((s) => <Chip key={s} label={s} onPress={() => setLine((l) => (l.trim() ? l : `${s} `))} />)}</Row>
-        <Field label={askedBy ? copy.m1.lineFor(askedBy) : copy.m1.line} value={line} onChangeText={(t) => setLine(t.slice(0, 150))} placeholder="Kind, sharp, terrible at mini golf. The friend everyone calls first." multiline maxLength={150} hint={`${line.length} of 150`} />
-        <T v="caption" faint>{copy.m1.note}</T>
+        {needBasics ? (
+          <>
+            <Stack gap={8}>
+              <T v="captionStrong" muted>{copy.m1.isA(name)}</T>
+              <Row wrap>{GENDERS.map((x) => <Chip key={x.v} label={x.l} selected={gender === x.v} onPress={() => setGender(x.v)} />)}</Row>
+            </Stack>
+            <Stack gap={8}>
+              <T v="captionStrong" muted>{copy.m1.wants(name)}</T>
+              <Row wrap>{WANTS.map((x) => <Chip key={x.v} label={x.l} selected={wants === x.v} onPress={() => { setWants(x.v); setPicks([]); }} />)}</Row>
+            </Stack>
+          </>
+        ) : null}
+        <Field label={copy.m1.how(g)} value={how} onChangeText={setHow} placeholder="Uni friends, 8 years" maxLength={40} />
+        <Row wrap>{copy.m1.starters(g).map((s) => <Chip key={s} label={s} onPress={() => setLine((l) => (l.trim() ? l : `${s} `))} />)}</Row>
+        <Field label={copy.m1.line(name)} value={line} onChangeText={(t) => setLine(t.slice(0, 150))} placeholder="Kind, sharp, terrible at mini golf. The friend everyone calls first." multiline maxLength={150} hint={`${line.length} of 150`} />
+        <T v="caption" faint>{copy.m1.note(g)}</T>
       </Stack>
     </Screen>
   );

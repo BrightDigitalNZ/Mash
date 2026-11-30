@@ -40,8 +40,8 @@ export interface VouchService {
   pin(vouchId: string, pinned: boolean): void;
   /** M1: the tester vouches for a friend. */
   vouchForFriend(input: { firstName: string; howTheyKnow: string; line: string; picks: string[] }): VouchedFriend;
-  /** M2: accept an invite that carried a vouch from `matchmakerFirstName`. */
-  acceptInvite(matchmakerFirstName: string): void;
+  /** M2: accept an invite. The friend's line waits for the single to keep or hide it. */
+  acceptInvite(invite: { from: string; howTheyKnow: string; line: string }): void;
   /** M4: the matchmaker's answer to a suggested pairing. */
   answerPairing(agree: boolean): void;
   vouchesFor(personId: string): Vouch[];

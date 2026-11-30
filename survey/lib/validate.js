@@ -47,6 +47,9 @@ function validate(body) {
       }
     }
   }
+  // The sheet's script writes fixed columns, so the name answer travels at the front of the
+  // comments column. The Summary tab counts it from there.
+  if (out.q12) out.q11 = safeText(`Name: ${out.q12}${out.q11 ? ` | ${out.q11.trim()}` : ''}`, TEXT_MAX + 40);
   return { ok: true, answers: out };
 }
 

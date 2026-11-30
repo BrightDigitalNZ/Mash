@@ -22,15 +22,36 @@ html = html
   .replace(
     '</head>',
     `  <meta name="robots" content="noindex, nofollow, noarchive" />
-    <meta name="theme-color" content="#18210E" />
+    <meta name="theme-color" content="#0F100E" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Crux" />
     <style>
-      html, body, #root { background: #18210E; }
+      html, body, #root { background: #0F100E; }
       body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
       input, textarea { outline: none; }
     </style>
+    <script>
+      // If the site is updated while someone has it open, an old page can ask for a
+      // script that no longer exists. Reload once to pick up the new version.
+      (function () {
+        function recover() {
+          try {
+            if (sessionStorage.getItem('crux-reloaded')) return;
+            sessionStorage.setItem('crux-reloaded', '1');
+          } catch (e) { return; }
+          location.reload();
+        }
+        window.addEventListener('error', function (e) {
+          var m = String((e && e.message) || '');
+          var t = e && e.target;
+          if ((t && t.tagName === 'SCRIPT') || /Unexpected token '<'|unknown module|Loading chunk/i.test(m)) recover();
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          if (/unknown module|Loading chunk|Failed to fetch dynamically/i.test(String(e && e.reason))) recover();
+        });
+      })();
+    </script>
   </head>`,
   );
 if (!html.includes('name="robots" content="noindex')) {
@@ -59,7 +80,7 @@ if (strays.length) {
 }
 const fontsInBuild = fs.readdirSync(path.join(dir, 'assets'), { recursive: true }).filter((f) => String(f).endsWith('.ttf'));
 if (fontsInBuild.length < 7) {
-  console.error(`Expected seven font files in the build (six Figtree, one Caveat), found ${fontsInBuild.length}.`);
+  console.error(`Expected seven font files in the build (six Figtree, one Instrument Serif), found ${fontsInBuild.length}.`);
   process.exit(1);
 }
 

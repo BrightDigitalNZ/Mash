@@ -1,21 +1,21 @@
-// M2. What your friend sees. Opened from the invite link, or as a preview right after M1.
+// M2. What an introduced single sees when a friend's invite arrives. The link carries the
+// friend's name and line; opened without them, it plays a demo invite from Priya.
 import { router, useLocalSearchParams } from 'expo-router';
 
-import { Button, Screen, Sim, Stack, T, VouchCard, Wordmark } from '@/components/ui';
+import { Button, Card, Pill, Screen, Stack, T, Wordmark } from '@/components/ui';
 import { VOUCHES_FOR_YOU } from '@/data/demo';
 import { copy } from '@/lib/copy';
 import { services } from '@/services';
 
 export default function Invite() {
-  const p = useLocalSearchParams<{ from?: string; name?: string; how?: string; line?: string; preview?: string }>();
-  const preview = p.preview === '1';
-  const from = preview ? (p.from ?? 'Priya') : 'Priya';
-  const line = preview && p.line ? p.line : VOUCHES_FOR_YOU.priya.line;
-  const how = preview && p.how ? p.how : VOUCHES_FOR_YOU.priya.howTheyKnow;
+  const p = useLocalSearchParams<{ from?: string; how?: string; line?: string }>();
+  const real = !!p.line && !!p.from;
+  const from = (real ? p.from! : 'Priya').slice(0, 20);
+  const line = (real ? p.line! : VOUCHES_FOR_YOU.priya.line).slice(0, 150);
+  const how = (real ? p.how ?? '' : VOUCHES_FOR_YOU.priya.howTheyKnow).slice(0, 40);
 
   const accept = () => {
-    if (preview) { router.replace('/(tabs)/matchmaker'); return; }
-    services.vouch.acceptInvite('Priya');
+    services.vouch.acceptInvite({ from, howTheyKnow: how, line });
     router.replace('/signup/about');
   };
 
@@ -23,18 +23,21 @@ export default function Invite() {
     <Screen
       footer={
         <>
-          <Button label={preview ? copy.m2.previewDone : copy.m2.accept} onPress={accept} />
-          {!preview ? <Button label={copy.m2.notNow} variant="ghost" onPress={() => router.replace('/')} /> : null}
+          <Button label={copy.m2.accept} onPress={accept} />
+          <Button label={copy.m2.notNow} variant="ghost" onPress={() => router.replace('/')} />
         </>
       }
     >
       <Stack gap={16}>
         <Wordmark size={32} />
-        {preview ? <Sim>{copy.m2.preview(p.name || 'your friend')}</Sim> : null}
         <T v="title">{copy.m2.title(from)}</T>
-        <T muted>{copy.m2.body}</T>
-        <VouchCard name={from} how={how} line={line} />
-        <T v="caption" faint>{copy.m2.note}</T>
+        <T muted>{copy.m2.body(from)}</T>
+        <Card>
+          <Pill label={copy.m2.label(from)} small />
+          <T v="quote" style={{ marginTop: 10 }}>“{line}”</T>
+          {how ? <T v="caption" muted style={{ marginTop: 6 }}>{how}</T> : null}
+        </Card>
+        <T v="caption" faint>{copy.m2.note(from)}</T>
       </Stack>
     </Screen>
   );

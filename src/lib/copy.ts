@@ -92,7 +92,8 @@ export const copy = {
 
   replies: {
     title: 'Your friends came through',
-    body: "Here's what each one wrote. Nothing shows on your profile until you keep it.",
+    body: "Here's what each one wrote about you. Nothing shows on your profile until you keep it.",
+    label: (name: string) => `What ${name} wrote about you`,
     keep: 'Keep',
     hide: 'Hide',
     kept: 'On your profile',
@@ -143,42 +144,79 @@ export const copy = {
     cta: 'Save',
   },
 
+  // The friend's side. Copy is written for the person being introduced: "him" or "her"
+  // when we know, "them" only for someone non-binary or when we do not know yet.
   m1: {
     title: 'Introduce a friend',
     titleFor: (name: string) => `${name} asked you for an intro`,
     body: "Tell their future date why they're worth meeting.",
-    bodyFor: (name: string) => `Two things: a line about ${name}, then anyone you think they'd click with.`,
+    bodyFor: (name: string, g?: string) => `Two things: a line about ${name}, then anyone you think ${pro(g).subj}'d click with.`,
+    yourName: 'Your first name',
     firstName: 'Their first name',
-    how: 'How you know them',
-    line: 'Your line about them',
-    lineFor: (name: string) => `Your line about ${name}`,
-    starters: ['The thing about them is', 'Call them when', 'They are the friend who', 'Nobody is better at'],
-    note: 'Your first name will show on their profile. Introducing friends stays free forever.',
-    next: 'Next: who should they meet?',
+    isA: (name: string) => `${name || 'Your friend'} is a`,
+    wants: (name: string) => `${name || 'Your friend'} wants to meet`,
+    how: (g?: string) => `How you know ${pro(g).obj}`,
+    line: (name: string) => `Your line about ${name || 'them'}`,
+    starters: (g?: string) => [`The thing about ${pro(g).obj} is`, `Call ${pro(g).obj} when`, `${pro(g).Is} the friend who`, 'Nobody is better at'],
+    note: (g?: string) => `Your first name will show on ${pro(g).poss} profile. Introducing friends stays free forever.`,
+    next: (g?: string) => `Next: who should ${pro(g).subj} meet?`,
     picksTitle: (name: string) => `Who should ${name} meet?`,
-    picksBody: (name: string) => `Pick any single friends you think ${name} would click with. We ask each of them first, and ${name} only meets the ones who say yes. It costs them nothing to look.`,
+    picksBody: (name: string, g?: string) => `Pick any single friends you think ${pro(g).subj}'d click with. Each one is asked first, and ${name} only meets the ones who say yes. It costs them nothing to look.`,
+    picksFilter: (name: string, wants: string) => (wants === 'everyone' ? `${name} is open to meeting anyone, so everyone is listed.` : `Only ${wants} are listed, because that is who ${name} wants to meet.`),
     picksSim: 'Made-up contacts for the demo. In the real app these come from your address book.',
-    cta: 'Send the invite',
-    ctaFor: 'Send',
+    picksNext: 'Next',
     skipPicks: 'Skip for now',
-    shareText: (line: string) => `I just introduced you on Crux, a dating app where friends introduce friends. Here's what I wrote: "${line}" Have a look:`,
+    tellTitle: 'Let them know',
+    tellBody: 'Each message goes from your own phone, so it arrives from you, not from an app.',
+    toSingleLabel: (name: string, g?: string) => `To ${name}, so ${pro(g).subj} can OK what you wrote`,
+    toSingle: (name: string, line: string) => `Hey ${name}! I've introduced you on Crux, a dating app where friends introduce friends. Here's what I said about you: "${line}" It only goes on your profile if you OK it. Have a look:`,
+    toPickLabel: (pick: string, name: string) => `To ${pick}, about ${name}`,
+    toPick: (pick: string, name: string, g: string | undefined, line: string) => `Hey ${pick}! I think you and my friend ${name} would be great together. Here's what I wrote about ${pro(g).obj}: "${line}" Have a look at ${pro(g).obj} on Crux. It's free and takes a minute:`,
+    send: 'Send',
+    sent: 'Sent',
+    linkNote: 'Plus a link that opens Crux.',
+    finish: 'Done',
     doneTitle: 'Done. Nice one.',
-    doneSteps: (name: string, n: number) => [
+    doneSteps: (name: string, g: string | undefined, n: number) => [
       `${name} sees your line and decides whether to keep it.`,
-      n > 0 ? `Your ${n === 1 ? 'pick gets' : `${n} picks get`} a heads-up that you have someone in mind. ${name} is only shown to the ones who say they're interested.` : `You can introduce ${name} to people any time from the Friends tab.`,
+      n > 0 ? `Your ${n === 1 ? 'pick makes' : `${n} picks each make`} a free profile before seeing ${name}. ${name} only meets the ones who say they're interested.` : `You can introduce ${name} to people any time from the Friends tab.`,
       "If two of them hit it off, you'll hear about it. Only if they both agree.",
     ],
     doneCta: "See friends I've introduced",
   },
 
+  // What the introduced single sees when a friend's invite arrives.
   m2: {
-    title: (name: string) => `${name} introduced you`,
-    body: "They think you'd be great to meet. Here's what they said.",
+    title: (from: string) => `${from} introduced you on Crux`,
+    body: (from: string) => `Here's what ${from} said about you.`,
+    label: (from: string) => `What ${from} wrote about you`,
     accept: 'Accept and join',
     notNow: 'Not now',
-    note: 'Accept to join Crux. Their line waits for your OK before anyone sees it.',
-    preview: (name: string) => `This is what ${name} will see when they open your invite.`,
-    previewDone: 'Done',
+    note: (from: string) => `Accept to join Crux. Nobody sees what ${from} wrote until you OK it.`,
+  },
+
+  // What a pick sees: someone their friend thinks they would be great with. They make
+  // their own profile first, so both people are in control of how they are shown.
+  meet: {
+    title: (from: string) => `${from} thinks you'd be great with someone`,
+    lineLabel: (from: string, name: string) => `What ${from} wrote about ${name}`,
+    locked: (name: string) => `Make your profile to see ${name}`,
+    teaser: (name: string, g?: string) => `It's free and takes a minute. ${name} only sees you if you say you're interested, and ${pro(g).subj} made ${pro(g).poss} profile the same way.`,
+    cta: 'Create my profile',
+    profileTitle: 'First, you',
+    profileBody: (name: string) => `Everyone on Crux makes a profile, so you choose how you're shown and ${name} is looking at a real person too. It's always free.`,
+    profileSim: 'In the real app you add your photos and verify your number here.',
+    profileCta: (name: string) => `Show me ${name}`,
+    reveal: (name: string) => `Meet ${name}`,
+    photoSim: 'Demo photo. In the real app this is their own.',
+    yes: "I'm interested",
+    no: 'Not for me',
+    yesTitle: (name: string) => `Nice. ${name} will hear you're keen.`,
+    yesBody: (g?: string) => `If ${pro(g).subj} says hi too, you two can chat. This one's on us.`,
+    noTitle: 'No problem.',
+    noBody: (name: string) => `${name} won't be told why. Want someone who is your type? Ask your own friends. Your first intro from them is free too.`,
+    ask: 'Ask my friends',
+    explore: 'Look around Crux',
   },
 
   m3: {
@@ -250,7 +288,7 @@ export const copy = {
   membership: {
     title: 'Crux membership',
     price: (price: string, months: number, week: string) => `${price} once. ${months} months. No monthly fee. About ${week} a week.`,
-    ticks: ['See every intro your friends have for you, and say hi to any of them', "No monthly fee to remind you you're single", 'Go at your own pace. Take a break, come back', 'Introducing friends stays free forever'],
+    ticks: ['See every intro your friends have for you, and say hi to any of them', "No monthly fee to remind you you're single", 'Go at your own pace', 'Introducing friends stays free forever'],
     pay: (price: string) => `Pay ${price} once`,
     notNow: 'Not now',
     simTitle: 'This is a prototype.',
@@ -292,7 +330,7 @@ export const copy = {
   feedback: {
     title: (day: string) => `How was ${day}?`,
     note: 'Only Crux sees this.',
-    options: { loved: 'Loved it, seeing them again', nice: 'Nice, not a match', wrong: "Something wasn't right" } as const,
+    options: (g?: string) => ({ loved: `Loved it, seeing ${pro(g).obj} again`, nice: 'Nice, not a match', wrong: "Something wasn't right" }),
   },
 
   end: {
@@ -330,6 +368,14 @@ export const copy = {
 export function joinNames(names: string[]) {
   if (names.length <= 1) return names.join('');
   return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+// Pronouns for copy about a specific person. "They" only when someone is non-binary or
+// we do not know.
+export function pro(g?: string) {
+  if (g === 'woman') return { subj: 'she', obj: 'her', poss: 'her', Subj: 'She', Poss: 'Her', Is: "She's" };
+  if (g === 'man') return { subj: 'he', obj: 'him', poss: 'his', Subj: 'He', Poss: 'His', Is: "He's" };
+  return { subj: 'they', obj: 'them', poss: 'their', Subj: 'They', Poss: 'Their', Is: "They're" };
 }
 
 export function pronoun(g: string) {

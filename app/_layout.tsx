@@ -24,7 +24,7 @@ const FONT_FILES = {
   Figtree_700Bold: require('../assets/fonts/Figtree_700Bold.ttf'),
   Figtree_800ExtraBold: require('../assets/fonts/Figtree_800ExtraBold.ttf'),
   Figtree_900Black: require('../assets/fonts/Figtree_900Black.ttf'),
-  Caveat_600SemiBold: require('../assets/fonts/Caveat_600SemiBold.ttf'),
+  InstrumentSerif_400Regular_Italic: require('../assets/fonts/InstrumentSerif_400Regular_Italic.ttf'),
 };
 
 const subscribeHydration = (cb: () => void) => useStore.persist.onFinishHydration(cb);
@@ -42,7 +42,7 @@ export default function RootLayout() {
     }
   }, [ready]);
 
-  if (!ready) return <View style={{ flex: 1, backgroundColor: brand.oliveDeep }} />;
+  if (!ready) return <View style={{ flex: 1, backgroundColor: brand.black }} />;
 
   return (
     <SafeAreaProvider>
@@ -71,7 +71,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   }
   const h = Math.min(PHONE_HEIGHT, height - 48);
   return (
-    <View style={[styles.desk, { backgroundColor: scheme === 'dark' ? '#0E1409' : '#DDD6C8' }]}>
+    <View style={[styles.desk, { backgroundColor: scheme === 'dark' ? '#000000' : '#DDD6C8' }]}>
       <View style={[styles.phone, { width: PHONE_WIDTH, height: h, backgroundColor: c.background }]}>
         <View style={{ flex: 1 }}>{children}</View>
         <PrototypeLabel />
@@ -91,7 +91,8 @@ function EndCardTimer() {
     const ms = Math.max(1000, due - Date.now());
     const t = setTimeout(() => {
       if (useStore.getState().endCardShown) return;
-      if (pathname === '/end') return;
+      // Only on one of the four tabs, so it never cuts into sign-up or an introduction.
+      if (!['/intros', '/matchmaker', '/chats', '/me'].includes(pathname)) return;
       router.push('/end');
     }, ms);
     return () => clearTimeout(t);
@@ -101,5 +102,5 @@ function EndCardTimer() {
 
 const styles = StyleSheet.create({
   desk: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  phone: { borderRadius: 44, overflow: 'hidden', borderWidth: 10, borderColor: '#111', maxHeight: PHONE_HEIGHT },
+  phone: { borderRadius: 44, overflow: 'hidden', borderWidth: 10, borderColor: '#23251F', maxHeight: PHONE_HEIGHT },
 });

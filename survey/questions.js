@@ -101,6 +101,13 @@
       placeholder: 'Be blunt',
     },
     {
+      // Added 30 November 2026. Stored at the front of the comments column as "Name: ...".
+      id: 'q12',
+      type: 'choice',
+      title: 'What do you think of the name Crux for a dating app?',
+      options: [{ label: 'Love it' }, { label: 'Like it' }, { label: 'Not sure' }, { label: "Don't like it" }],
+    },
+    {
       id: 'q10',
       type: 'choice',
       title: 'Would you like to be a founding member when Crux launches?',

@@ -8,9 +8,10 @@ import type { DateFeedback } from '@/types';
 
 export default function Feedback() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { match } = useMatch(id);
+  const { match, person } = useMatch(id);
   const plan = usePlans().find((p) => p.matchId === id);
   if (!match) return null;
+  const options = copy.feedback.options(person?.gender);
   const answer = (a: DateFeedback) => {
     services.chat.feedback(match.id, a);
     router.replace('/end');
@@ -22,9 +23,9 @@ export default function Feedback() {
         <T v="title">{copy.feedback.title(plan?.day ?? 'it')}</T>
         <T v="caption" muted>{copy.feedback.note}</T>
         <Stack gap={10} style={{ marginTop: 8 }}>
-          <Button label={copy.feedback.options.loved} variant="secondary" onPress={() => answer('loved')} />
-          <Button label={copy.feedback.options.nice} variant="secondary" onPress={() => answer('nice')} />
-          <Button label={copy.feedback.options.wrong} variant="secondary" onPress={() => answer('wrong')} />
+          <Button label={options.loved} variant="secondary" onPress={() => answer('loved')} />
+          <Button label={options.nice} variant="secondary" onPress={() => answer('nice')} />
+          <Button label={options.wrong} variant="secondary" onPress={() => answer('wrong')} />
         </Stack>
       </Stack>
     </Screen>
