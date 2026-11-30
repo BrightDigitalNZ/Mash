@@ -218,13 +218,14 @@ export function Tick({ children }: { children: ReactNode }) {
 
 // --- inputs ------------------------------------------------------------------------
 
-export function Field({ label, hint, style, ...rest }: TextInputProps & { label: string; hint?: string }) {
+export function Field({ label, hint, between, style, ...rest }: TextInputProps & { label: string; hint?: string; between?: ReactNode }) {
   const { c } = useTheme();
   return (
     <View style={{ gap: 6 }}>
       <T v="captionStrong" muted>{label}</T>
+      {between}
       <TextInput
-        placeholderTextColor={c.textFaint}
+        placeholderTextColor={c.placeholder}
         accessibilityLabel={label}
         {...(rest.multiline ? {} : { returnKeyType: 'done' as const, enterKeyHint: 'done' as const })}
         {...rest}

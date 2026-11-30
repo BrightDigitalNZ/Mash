@@ -56,7 +56,7 @@ export default function Chat() {
         ) : null}
       </ScrollView>
       <Row gap={8} style={{ paddingHorizontal: spacing.lg, paddingTop: 8, paddingBottom: Math.max(insets.bottom, spacing.md) }}>
-        <TextInput value={text} onChangeText={setText} onSubmitEditing={send} placeholder={copy.chat.placeholder} placeholderTextColor={c.textFaint} accessibilityLabel={copy.chat.placeholder} returnKeyType="send" style={{ flex: 1, minHeight: 48, borderRadius: radius.pill, backgroundColor: c.field, color: c.text, paddingHorizontal: 16, fontFamily: fonts.regular, fontSize: 17, borderWidth: 1, borderColor: c.border }} />
+        <TextInput value={text} onChangeText={setText} onSubmitEditing={send} placeholder={copy.chat.placeholder} placeholderTextColor={c.placeholder} accessibilityLabel={copy.chat.placeholder} returnKeyType="send" style={{ flex: 1, minHeight: 48, borderRadius: radius.pill, backgroundColor: c.field, color: c.text, paddingHorizontal: 16, fontFamily: fonts.regular, fontSize: 17, borderWidth: 1, borderColor: c.border }} />
         <Pressable onPress={send} accessibilityRole="button" accessibilityLabel="Send" style={({ pressed }) => [{ width: 48, height: TAP_TARGET + 4, borderRadius: 24, backgroundColor: c.primaryBg, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 }]}>
           <Text style={{ color: c.primaryText, fontSize: 18 }}>➤</Text>
         </Pressable>

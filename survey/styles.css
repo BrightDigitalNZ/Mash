@@ -133,7 +133,7 @@ input[type='text'], input[type='email'], textarea {
 }
 .input-wrap.has-prefix input { padding-left: 46px; }
 textarea { min-height: 168px; resize: vertical; margin-top: 22px; line-height: 1.4; display: block; }
-input::placeholder, textarea::placeholder { color: var(--text-faint); }
+input::placeholder, textarea::placeholder { color: rgba(251, 249, 245, 0.38); }
 .error { color: var(--danger); font-size: 14.5px; font-weight: 600; margin-top: 12px; }
 .error:empty { display: none; }
 

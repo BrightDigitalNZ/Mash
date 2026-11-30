@@ -25,6 +25,7 @@ export type Colors = {
   text: string;
   textMuted: string;
   textFaint: string;
+  placeholder: string; // example text inside an empty box. Much dimmer than typed text
   heading: string;
   primaryBg: string;
   primaryText: string;
@@ -48,6 +49,7 @@ export const dark: Colors = {
   text: brand.boneBright,
   textMuted: 'rgba(251,249,245,0.86)',
   textFaint: 'rgba(251,249,245,0.7)',
+  placeholder: 'rgba(251,249,245,0.38)',
   heading: brand.boneBright,
   primaryBg: brand.bone,
   primaryText: brand.olive,
@@ -71,6 +73,7 @@ export const light: Colors = {
   text: brand.ink,
   textMuted: 'rgba(26,26,26,0.8)',
   textFaint: 'rgba(26,26,26,0.64)',
+  placeholder: 'rgba(26,26,26,0.4)',
   heading: brand.olive,
   primaryBg: brand.olive,
   primaryText: brand.bone,

@@ -53,12 +53,7 @@ export const copy = {
     iAm: "I'm a",
     wants: "I'd like to meet",
     cta: 'Next',
-    verifyTitle: 'Two quick checks in the real app',
-    verify: [
-      'We text a code to your mobile, so every member is a real person. Crux is 18+ only.',
-      'You take one selfie, so we can confirm your profile photos are really you. Nobody ever sees it, and it is deleted straight after the check.',
-    ],
-    verifySim: 'Skipped in this prototype.',
+    incomplete: 'Fill in all three to continue.',
   },
 
   friends: {
@@ -170,6 +165,8 @@ export const copy = {
     picksSim: 'Made-up contacts for the demo. In the real app these come from your address book.',
     picksNext: 'Next',
     skipPicks: 'Skip for now',
+    startersHint: 'Stuck? Tap a starter, then finish the sentence.',
+    incomplete: 'Fill in every box above to continue.',
     tellTitle: 'Let them know',
     tellBody: 'Each message goes from your own phone, so it arrives from you, not from an app.',
     toSingleLabel: (name: string, g?: string) => `To ${name}, so ${pro(g).subj} can OK what you wrote`,
@@ -209,7 +206,7 @@ export const copy = {
     cta: 'Create my profile',
     profileTitle: 'First, you',
     profileBody: (name: string) => `Everyone on Crux makes a profile, so you choose how you're shown and ${name} is looking at a real person too. It's always free.`,
-    profileSim: 'In the real app you add your photos and verify your number here.',
+    profileSim: 'In the real app you add your photos here.',
     profileCta: (name: string) => `Show me ${name}`,
     reveal: (name: string) => `Meet ${name}`,
     photoSim: 'Demo photo. In the real app this is their own.',

@@ -110,7 +110,7 @@ export default function AskFriends() {
                 value={search}
                 onChangeText={setSearch}
                 placeholder={copy.friends.search}
-                placeholderTextColor={c.textFaint}
+                placeholderTextColor={c.placeholder}
                 accessibilityLabel={copy.friends.search}
                 autoCorrect={false}
                 enterKeyHint="search"

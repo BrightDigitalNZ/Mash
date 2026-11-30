@@ -13,7 +13,7 @@
     id: 'q10_email',
     kind: 'email',
     label: 'My email is',
-    placeholder: 'you@example.com',
+    placeholder: 'e.g. you@example.com',
     error: 'Add an email address so we can reach you.',
   };
 
@@ -80,7 +80,7 @@
             kind: 'amount',
             label: 'The most I would pay is',
             prefix: 'A$',
-            placeholder: '50',
+            placeholder: 'e.g. 50',
             error: 'Add the most you would pay, in dollars.',
           },
         },

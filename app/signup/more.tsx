@@ -92,13 +92,13 @@ export default function More() {
 
             {group === 'Everything else' && (
               <Stack>
-                <Field label="Education" value={e.education ?? ''} onChangeText={(t) => setE({ ...e, education: t })} placeholder="Where you studied" />
-                <Field label="Pets" value={e.pets ?? ''} onChangeText={(t) => setE({ ...e, pets: t })} placeholder="A dog called Biscuit" />
-                <Field label="Languages" value={(e.languages ?? []).join(', ')} onChangeText={(t) => setE({ ...e, languages: t.split(',').map((s) => s.trim()).filter(Boolean) })} placeholder="English, Mandarin" />
+                <Field label="Education" value={e.education ?? ''} onChangeText={(t) => setE({ ...e, education: t })} placeholder="e.g. UNSW" />
+                <Field label="Pets" value={e.pets ?? ''} onChangeText={(t) => setE({ ...e, pets: t })} placeholder="e.g. A dog called Biscuit" />
+                <Field label="Languages" value={(e.languages ?? []).join(', ')} onChangeText={(t) => setE({ ...e, languages: t.split(',').map((s) => s.trim()).filter(Boolean) })} placeholder="e.g. English, Mandarin" />
                 <Field label="Religion" value={e.religion ?? ''} onChangeText={(t) => setE({ ...e, religion: t })} />
                 <Field label="Politics" value={e.politics ?? ''} onChangeText={(t) => setE({ ...e, politics: t })} />
                 <Field label="Star sign" value={e.starSign ?? ''} onChangeText={(t) => setE({ ...e, starSign: t })} />
-                <Field label="Music" value={e.music ?? ''} onChangeText={(t) => setE({ ...e, music: t })} placeholder="Anything with a horn section" />
+                <Field label="Music" value={e.music ?? ''} onChangeText={(t) => setE({ ...e, music: t })} placeholder="e.g. Anything with a horn section" />
               </Stack>
             )}
         </>

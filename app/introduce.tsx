@@ -145,7 +145,7 @@ export default function IntroduceFriend() {
         <T v="title">{askedBy ? copy.m1.titleFor(askedBy) : copy.m1.title}</T>
         <T muted>{askedBy ? copy.m1.bodyFor(askedBy, g) : copy.m1.body}</T>
         {!you ? <Field label={copy.m1.yourName} value={me} onChangeText={setMe} autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
-        {!askedBy ? <Field label={copy.m1.firstName} value={firstName} onChangeText={setFirstName} placeholder="Mia" autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
+        {!askedBy ? <Field label={copy.m1.firstName} value={firstName} onChangeText={setFirstName} placeholder="e.g. Mia" autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
         {needBasics ? (
           <>
             <Stack gap={8}>
@@ -158,10 +158,27 @@ export default function IntroduceFriend() {
             </Stack>
           </>
         ) : null}
-        <Field label={copy.m1.how(g)} value={how} onChangeText={setHow} placeholder="Uni friends, 8 years" maxLength={40} />
-        <Row wrap>{copy.m1.starters(g).map((s) => <Chip key={s} label={s} onPress={() => setLine((l) => (l.trim() ? l : `${s} `))} />)}</Row>
-        <Field label={copy.m1.line(name)} value={line} onChangeText={(t) => setLine(t.slice(0, 150))} placeholder="Kind, sharp, terrible at mini golf. The friend everyone calls first." multiline maxLength={150} hint={`${line.length} of 150`} />
+        <Field label={copy.m1.how(g)} value={how} onChangeText={setHow} placeholder="e.g. Uni friends, 8 years" maxLength={40} />
+        {/* The starters live inside the same box as the line they start, so the link is obvious. */}
+        <Card>
+          <Field
+            label={copy.m1.line(name)}
+            value={line}
+            onChangeText={(t) => setLine(t.slice(0, 150))}
+            placeholder="e.g. Kind, sharp, terrible at mini golf. The friend everyone calls first."
+            multiline
+            maxLength={150}
+            hint={`${line.length} of 150`}
+            between={
+              <View style={{ gap: 8, marginBottom: 4 }}>
+                <T v="caption" faint>{copy.m1.startersHint}</T>
+                <Row wrap>{copy.m1.starters(g).map((s) => <Chip key={s} label={`+ ${s}`} accessibilityLabel={s} onPress={() => setLine((l) => (l.trim() ? l : `${s} `))} />)}</Row>
+              </View>
+            }
+          />
+        </Card>
         <T v="caption" faint>{copy.m1.note(g)}</T>
+        {!ok ? <T v="caption" color={c.accent}>{copy.m1.incomplete}</T> : null}
       </Stack>
     </Screen>
   );
