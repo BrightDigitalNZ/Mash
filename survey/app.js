@@ -117,7 +117,7 @@
       h('div', { class: 'foot' }, [
         h('button', { class: 'btn', type: 'button', text: Object.keys(state.answers).length ? 'Carry on' : 'Start', onclick: function () { go(firstUnanswered()); } }),
         h('a', { class: 'btn ghost', href: PROTOTYPE_URL, target: '_blank', rel: 'noopener', text: "Haven't tried the prototype yet? Open it first" }),
-        h('p', { class: 'small', text: 'Your answers go to the four Crux founders and nobody else. We do not ask for your name.' }),
+        h('p', { class: 'small', text: 'Your answers go to the Crux team and nobody else. We do not ask for your name.' }),
       ]),
     ]);
   }
@@ -271,7 +271,7 @@
       h('div', { class: 'body' }, [
         h('div', { class: 'tick', 'aria-hidden': 'true', text: '✓' }),
         h('h1', { tabindex: '-1', text: "Thanks heaps, that's everything :)" }),
-        h('p', { class: 'note', style: 'font-size:18px', text: 'Your answers are with the founders. They will read every one.' }),
+        h('p', { class: 'note', style: 'font-size:18px', text: 'Your answers are with the team. Thanks so much for sharing your thoughts.' }),
       ]),
       h('div', { class: 'foot' }, [
         h('a', { class: 'btn secondary', href: PROTOTYPE_URL, text: 'Back to the prototype' }),

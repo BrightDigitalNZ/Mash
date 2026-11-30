@@ -12,15 +12,16 @@ import { brand } from '@/theme';
 const SRC = Asset.fromModule(require('../../assets/video/intro.mp4')).uri;
 const POSTER = Asset.fromModule(require('../../assets/photos/hero.jpg')).uri;
 
-export function HeroVideo({ muted }: { muted: boolean; style?: ViewStyle }) {
+export function HeroVideo({ muted, playing }: { muted: boolean; playing: boolean; style?: ViewStyle }) {
   const ref = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    v.muted = muted;
-    if (v.paused) v.play().catch(() => {});
-  }, [muted]);
+    v.muted = muted || !playing;
+    if (!playing) v.pause();
+    else if (v.paused) v.play().catch(() => {});
+  }, [muted, playing]);
 
   return (
     <video
@@ -29,7 +30,7 @@ export function HeroVideo({ muted }: { muted: boolean; style?: ViewStyle }) {
       poster={POSTER}
       autoPlay
       loop
-      muted={muted}
+      muted={muted || !playing}
       playsInline
       preload="auto"
       disablePictureInPicture

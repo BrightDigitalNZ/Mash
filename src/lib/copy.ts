@@ -8,7 +8,7 @@ export const copy = {
   wordmark: 'crux',
   tagline: 'INTRODUCED. NOT SWIPED.',
   prototypeLabel: 'Prototype. Demo data. Nothing you type leaves your phone.',
-  feedbackBanner: 'Ready to give feedback? It takes two minutes',
+  feedbackBanner: 'Give feedback any time. It takes two minutes',
 
   welcome: {
     single: "I'm single",

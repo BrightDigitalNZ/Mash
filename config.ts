@@ -19,9 +19,6 @@ export const SURVEY_URL = 'https://crux-survey.vercel.app';
 // sheet text. Empty until deployed.
 export const PROTOTYPE_URL = 'https://crux-prototype-eta.vercel.app';
 
-// After this many minutes a small banner appears at the bottom of every screen, linking to
-// the survey. It never interrupts: the tester taps it when they are ready.
-export const FEEDBACK_BANNER_AFTER_MINUTES = 5;
 
 // Demo timings, in milliseconds.
 export const SELFIE_CHECK_MS = 1000;

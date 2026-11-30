@@ -55,11 +55,10 @@ The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel pr
 | `MIN_INTROS` | 3 | Fewest intros shown once two friends have replied |
 | `SURVEY_URL` | https://crux-survey.vercel.app | The survey. The end card and the Me tab link here |
 | `PROTOTYPE_URL` | https://crux-prototype-eta.vercel.app | Public URL of the web build, used in the share sheet text |
-| `FEEDBACK_BANNER_AFTER_MINUTES` | 5 | When the pink "Ready to give feedback?" banner appears at the bottom of every screen |
 
 Brand colours and type are in `src/theme/index.ts`. Every line of copy is in `src/lib/copy.ts`. The typeface is loaded in one place, `app/_layout.tsx`, from the files in `assets/fonts/`.
 
-The opening film on the welcome screen is `assets/video/intro.mp4` (H.264, 480 x 854, about 1.6 MB). It plays muted on a loop with a sound button. Replace the file to change it, and replace `assets/photos/hero.jpg` with its first frame, which shows before the film starts. The web version is `src/components/HeroVideo.web.tsx`; iOS and Android use `src/components/HeroVideo.tsx`.
+The opening film on the welcome screen is `assets/video/intro.mp4` (H.264, 480 x 854, about 1.6 MB). It plays muted on a loop with a sound button, and only while the welcome screen is in front. Replace the file to change it, and replace `assets/photos/hero.jpg` with its first frame, which shows before the film starts. The web version is `src/components/HeroVideo.web.tsx`; iOS and Android use `src/components/HeroVideo.tsx`.
 
 ## Photos
 
@@ -137,7 +136,7 @@ Made on 30 November 2026 after the founders tried the first version and found th
 - **Asking and hearing back are separate.** "Ask" opens an editable draft message to that friend. Nothing is sent in the prototype, and no reply appears on that screen. "Skip ahead to their replies" stands in for the wait, and the replies screen has Keep and Hide.
 - **Simulated address book.** A mock permission prompt, then made-up contacts with people already on Crux listed first. Nothing is read from the device. The real app would use the phone's contacts permission.
 - **No weekly limit, no cap on friends.** `INTROS_PER_WEEK` is gone. Each friend who replies brings intros (`INTROS_PER_FRIEND`, with a floor of `MIN_INTROS`), and asking more friends later adds more. `MIN_VOUCHES` (two) is only the minimum to start.
-- **The keyboard gets out of the way.** A tap on anything that is not a text box closes it, one-line fields show "done", and while someone is typing the bottom button scrolls with the page instead of sitting above the keyboard.
+- **The keyboard gets out of the way.** A tap on anything that is not a text box closes it, one-line fields show "done", and while someone is typing the bottom button scrolls with the page instead of sitting above the keyboard. The app also shrinks to the space above the keyboard and scrolls the active box into the middle of it, so the box being typed in is never underneath (`src/lib/keyboard.ts`).
 - **Text never covers a face.** Every intro card has the photo on top and the words below it.
 - **No line under the tagline.** The welcome screen is the logo, "Introduced. Not swiped." and the two buttons. The founders tried a descriptive line there in two typefaces and decided the tagline says it all.
 - **Black, olive and blush.** The dark-mode background is near black (`brand.black`), with olive cards and blush accents. The founders found olive on olive too green.
@@ -158,7 +157,8 @@ Made on 30 November 2026 after the founders tried the first version and found th
 - The first intro is free and shown in full. The rest arrive locked: the friend's line, no name, no face. "See who they are" opens membership (I4). "Pay" records the tap, shows "This is a prototype. No payment was taken." and reveals the intros. "Not now" records the tap and goes back to the locked cards.
 - Every intro in the demo matches when the tester says hi, so the match, chat, plan and feedback screens can be reached from any card.
 - Chat replies are scripted per person with a short delay.
-- After five minutes a small pink banner appears at the bottom of every screen: "Ready to give feedback? It takes two minutes". It opens the survey, so only the prototype link needs sending. The full end card still follows the date feedback screen (I8).
+- A small pink banner sits at the bottom of every screen from the start: "Give feedback any time. It takes two minutes". It opens the survey, so only the prototype link needs sending, and someone who stops early can still answer. The full end card still follows the date feedback screen (I8).
+- The opening film and its music play only on the welcome screen. Leaving it pauses and mutes them.
 - Introducing a friend is two steps (a line, then picks), a short "what happens next", then the Friends tab (M3). A pairing card (M4) appears there, and agreeing leads to M5.
 - Opening `/invite` directly plays the real M2: Priya's line is waiting for the tester to keep or hide.
 

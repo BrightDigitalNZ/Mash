@@ -2,14 +2,14 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { FEEDBACK_BANNER_AFTER_MINUTES, SURVEY_URL } from '../config';
+import { SURVEY_URL } from '../config';
 import { PrototypeLabel, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
-import { installTapToDismiss, useKeyboardOpen } from '@/lib/keyboard';
+import { installKeepFieldVisible, installTapToDismiss, useKeyboardOpen } from '@/lib/keyboard';
 import { markOpened } from '@/services';
 import { useStore } from '@/store';
 import { PHONE_HEIGHT, PHONE_WIDTH, brand, type } from '@/theme';
@@ -37,6 +37,7 @@ export default function RootLayout() {
   const ready = hydrated && (fontsLoaded || !!fontError);
 
   useEffect(() => installTapToDismiss(), []);
+  useEffect(() => installKeepFieldVisible(), []);
 
   useEffect(() => {
     if (ready) {
@@ -84,20 +85,12 @@ function Frame({ children }: { children: React.ReactNode }) {
   );
 }
 
-// A small banner that appears once someone has had a few minutes with the prototype. It
-// sits at the bottom of every screen and opens the survey, so only one link ever needs
-// sending. It never interrupts, and it steps aside while the keyboard is up.
+// A small banner at the bottom of every screen, from the first one, that opens the
+// survey. Testers can give feedback whenever they like, including if they stop early, and
+// only one link ever needs sending. It steps aside while the keyboard is up.
 function FeedbackBanner() {
-  const firstOpenedAt = useStore((s) => s.firstOpenedAt);
   const typing = useKeyboardOpen();
-  const [due, setDue] = useState(false);
-  useEffect(() => {
-    if (!firstOpenedAt) return;
-    const ms = new Date(firstOpenedAt).getTime() + FEEDBACK_BANNER_AFTER_MINUTES * 60_000 - Date.now();
-    const t = setTimeout(() => setDue(true), Math.max(0, ms));
-    return () => { clearTimeout(t); setDue(false); };
-  }, [firstOpenedAt]);
-  if (!due || typing || !SURVEY_URL) return null;
+  if (typing || !SURVEY_URL) return null;
   return (
     <Pressable onPress={() => Linking.openURL(SURVEY_URL).catch(() => {})} accessibilityRole="link" accessibilityLabel={copy.feedbackBanner} style={({ pressed }) => [styles.banner, { opacity: pressed ? 0.85 : 1 }]}>
       <Text style={[type.captionStrong, { color: brand.olive }]}>{copy.feedbackBanner}  →</Text>

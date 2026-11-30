@@ -1,6 +1,6 @@
 // S0. Welcome. The opening film plays as soon as the app opens.
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,11 +15,24 @@ export default function Welcome() {
   const insets = useSafeAreaInsets();
   const you = useYou();
   const [muted, setMuted] = useState(true);
+  const [inFront, setInFront] = useState(true);
+
+  // The film and its music belong to this screen only. Leaving it stops both, and coming
+  // back starts the film again with the sound off.
+  useFocusEffect(
+    useCallback(() => {
+      setInFront(true);
+      return () => {
+        setInFront(false);
+        setMuted(true);
+      };
+    }, []),
+  );
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <View style={styles.hero}>
-        <HeroVideo muted={muted} style={StyleSheet.absoluteFill} />
+        <HeroVideo muted={muted} playing={inFront} style={StyleSheet.absoluteFill} />
         <FadeToBackground height={230} />
         <Pressable onPress={() => setMuted((m) => !m)} accessibilityRole="button" accessibilityLabel={muted ? copy.welcome.soundOn : copy.welcome.soundOff} hitSlop={8} style={({ pressed }) => [styles.sound, { top: insets.top + 12, opacity: pressed ? 0.7 : 1 }]}>
           <Text style={[type.captionStrong, { color: brand.boneBright, fontSize: 13, lineHeight: 17 }]}>{muted ? copy.welcome.soundOn : copy.welcome.soundOff}</Text>
