@@ -8,6 +8,7 @@ export const copy = {
   wordmark: 'crux',
   tagline: 'INTRODUCED. NOT SWIPED.',
   prototypeLabel: 'Prototype. Demo data. Nothing you type leaves your phone.',
+  feedbackBanner: 'Ready to give feedback? It takes two minutes',
 
   welcome: {
     single: "I'm single",
@@ -63,14 +64,18 @@ export const copy = {
   friends: {
     title: 'Ask your friends',
     body: "Each one writes a line about you and introduces you to people they think you'd click with. Ask as many as you like. Two gets you started.",
-    permTitle: 'Allow Crux to see your contacts?',
+    permTitle: '“Crux” would like to access your contacts',
     permBody: "It's the quickest way to pick who to ask. We show you who's already on Crux, and we never message anyone without you.",
     permSim: "Prototype: nothing is read from your phone. You'll see made-up contacts.",
     permAllow: 'Allow',
-    permDeny: 'Not now',
+    permDeny: "Don't allow",
     onCrux: 'Already on Crux',
     contacts: 'Your contacts',
-    contactsSim: 'Made-up contacts for the demo. In the real app these come from your address book.',
+    search: 'Search contacts',
+    onCruxTag: 'On Crux',
+    liveTitle: 'When Crux is live',
+    live: ['Your own contacts appear here, after you allow it once.', 'Friends already on Crux are listed first.', 'Each friend gets your message as a text from you.', 'We never message anyone without you.'],
+    contactsSim: 'These contacts are made up for the prototype.',
     noContacts: "No problem. Send your link to friends yourself, or allow contacts to pick from a list.",
     showContacts: 'Use demo contacts',
     ask: 'Ask',
@@ -250,7 +255,8 @@ export const copy = {
     heading: (n: number) => (n === 1 ? '1 intro from your friends' : `${n} intros from your friends`),
     sub: 'No rush. Go at your own pace.',
     freeSub: 'Your first one is on us. Join to see the rest.',
-    freeMore: (n: number) => (n === 1 ? 'Your friends have 1 more for you.' : `Your friends have ${n} more for you.`),
+    // Names the friends who have more waiting: "Tom has 2 more for you, Priya has 1."
+    freeMore: (byFriend: { name: string; n: number }[]) => `${byFriend.map((f, i) => (i === 0 ? `${f.name} has ${f.n} more for you` : `${f.name} has ${f.n}`)).join(', ')}.`,
     notForMe: 'Not for me',
     sayHi: 'Say hi',
     empty: "That's everyone for now.",
@@ -264,7 +270,7 @@ export const copy = {
     paywallHeading: (n: number) => (n === 1 ? '1 intro is waiting for you' : `${n} intros are waiting for you`),
     paywallSub: "Here's what a friend says about each. Join to see who they are.",
     paywallChip: 'Name and face unlock when you join',
-    paywallPill: 'Introduced by a friend',
+    paywallPill: (friend: string) => `${friend} has someone for you`,
     paywallCta: 'See who they are',
   },
 
@@ -286,7 +292,7 @@ export const copy = {
 
   membership: {
     title: 'Crux membership',
-    price: (price: string, months: number, week: string) => `${price} once. ${months} months. No monthly fee. About ${week} a week.`,
+    price: (price: string) => `${price} once. No monthly fee. Yours until you've found your person.`,
     ticks: ['See every intro your friends have for you, and say hi to any of them', "No monthly fee to remind you you're single", 'Go at your own pace', 'Introducing friends stays free forever'],
     pay: (price: string) => `Pay ${price} once`,
     notNow: 'Not now',

@@ -1,6 +1,6 @@
 // I1. This week's intros. A pager of cards with dots. Yes and no are buttons.
 // The first intro is free, so a tester sees the whole thing work once. Until they join, every
-// other card shows only the friend's line: no name, no face, and no name for the friend.
+// other card shows the line and which friend it came through, but no name and no face.
 // Before two friends have introduced the tester there is nobody to show: Crux is curated,
 // so the tab explains that with the made-up example card.
 import { router } from 'expo-router';
@@ -43,7 +43,9 @@ export default function Intros() {
   const open = intros.filter((i) => i.status === 'new' || i.status === 'saidHi');
   const freeId = intros[0]?.id;
   const locked = (id: string) => !paid && id !== freeId;
-  const lockedCount = open.filter((i) => locked(i.id)).length;
+  const lockedOpen = open.filter((i) => locked(i.id));
+  const lockedCount = lockedOpen.length;
+  const byFriend = [...new Set(lockedOpen.map((i) => i.viaMatchmaker))].map((name) => ({ name, n: lockedOpen.filter((i) => i.viaMatchmaker === name).length }));
   const current = open[Math.min(index, open.length - 1)];
   const sayHi = (introId: string) => {
     const { match } = services.intros.sayHi(introId);
@@ -76,7 +78,7 @@ export default function Intros() {
         </>
       ) : null}
       {!paid && lockedCount > 0 && current && !locked(current.id) ? (
-        <T v="captionStrong" center muted style={{ marginTop: spacing.lg, paddingHorizontal: spacing.xl }}>{copy.intros.freeMore(lockedCount)}</T>
+        <T v="captionStrong" center muted style={{ marginTop: spacing.lg, paddingHorizontal: spacing.xl }}>{copy.intros.freeMore(byFriend)}</T>
       ) : null}
       {paid || !open.length ? (
         <View style={{ paddingHorizontal: spacing.xl, marginTop: spacing.xl }}>

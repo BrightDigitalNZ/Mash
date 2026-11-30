@@ -6,15 +6,23 @@ export const YOU_ID = 'you';
 
 // The tester's made-up address book. In the real app this comes from the phone's contacts,
 // with permission, and people already on Crux are listed first.
-export const MATCHMAKERS = [
-  { id: 'tom', firstName: 'Tom', gender: 'man' as Gender, onCrux: true },
-  { id: 'priya', firstName: 'Priya', gender: 'woman' as Gender, onCrux: true },
-  { id: 'sam', firstName: 'Sam', gender: 'man' as Gender, onCrux: true },
-  { id: 'jess', firstName: 'Jess', gender: 'woman' as Gender, onCrux: false },
-  { id: 'aroha', firstName: 'Aroha', gender: 'woman' as Gender, onCrux: false },
-  { id: 'ben', firstName: 'Ben', gender: 'man' as Gender, onCrux: false },
-  { id: 'chloe', firstName: 'Chloe', gender: 'woman' as Gender, onCrux: false },
-  { id: 'dev', firstName: 'Dev', gender: 'man' as Gender, onCrux: false },
+export const MATCHMAKERS: { id: string; firstName: string; lastName: string; gender: Gender; onCrux: boolean }[] = [
+  { id: 'tom', firstName: 'Tom', lastName: 'Fraser', gender: 'man', onCrux: true },
+  { id: 'priya', firstName: 'Priya', lastName: 'Nair', gender: 'woman', onCrux: true },
+  { id: 'sam', firstName: 'Sam', lastName: 'Okafor', gender: 'man', onCrux: true },
+  { id: 'aroha', firstName: 'Aroha', lastName: 'Tane', gender: 'woman', onCrux: false },
+  { id: 'ben', firstName: 'Ben', lastName: 'Whitlock', gender: 'man', onCrux: false },
+  { id: 'chloe', firstName: 'Chloe', lastName: 'Marsh', gender: 'woman', onCrux: false },
+  { id: 'dev', firstName: 'Dev', lastName: 'Sharma', gender: 'man', onCrux: false },
+  { id: 'ella', firstName: 'Ella', lastName: 'Brandt', gender: 'woman', onCrux: false },
+  { id: 'finn', firstName: 'Finn', lastName: 'Gallagher', gender: 'man', onCrux: false },
+  { id: 'grace', firstName: 'Grace', lastName: 'Liu', gender: 'woman', onCrux: false },
+  { id: 'hemi', firstName: 'Hemi', lastName: 'Walker', gender: 'man', onCrux: false },
+  { id: 'isla', firstName: 'Isla', lastName: 'Novak', gender: 'woman', onCrux: false },
+  { id: 'jess', firstName: 'Jess', lastName: 'Carter', gender: 'woman', onCrux: false },
+  { id: 'kai', firstName: 'Kai', lastName: 'Morgan', gender: 'man', onCrux: false },
+  { id: 'liv', firstName: 'Liv', lastName: 'Andersen', gender: 'woman', onCrux: false },
+  { id: 'mason', firstName: 'Mason', lastName: 'Reid', gender: 'man', onCrux: false },
 ];
 
 // The friend's own single friends, for "who should they meet?" on the friend's side.
@@ -34,6 +42,14 @@ export const VOUCHES_FOR_YOU: Record<string, Omit<Vouch, 'id' | 'aboutPersonId' 
   ben: { matchmakerFirstName: 'Ben', howTheyKnow: 'Touch rugby, 4 years', line: 'First to laugh, last to judge.' },
   chloe: { matchmakerFirstName: 'Chloe', howTheyKnow: 'Old flatmate', line: 'Left soup at my door when I was sick. Twice.' },
   dev: { matchmakerFirstName: 'Dev', howTheyKnow: 'Work, 5 years', line: 'Says the honest thing, kindly.' },
+  ella: { matchmakerFirstName: 'Ella', howTheyKnow: 'Book club, 3 years', line: 'Reads the room as well as she reads novels.' },
+  finn: { matchmakerFirstName: 'Finn', howTheyKnow: 'Surf mates', line: 'Up for anything, and brings the coffee.' },
+  grace: { matchmakerFirstName: 'Grace', howTheyKnow: 'Neighbours, 4 years', line: 'Waters my plants and never mentions the dead ones.' },
+  hemi: { matchmakerFirstName: 'Hemi', howTheyKnow: 'Cousins', line: 'Family favourite, and that is a crowded field.' },
+  isla: { matchmakerFirstName: 'Isla', howTheyKnow: 'Travelled together', line: 'Calm in an airport queue. Says it all.' },
+  kai: { matchmakerFirstName: 'Kai', howTheyKnow: 'Gym, 2 years', line: 'Turns up at 6am and is somehow cheerful about it.' },
+  liv: { matchmakerFirstName: 'Liv', howTheyKnow: 'Uni flat', line: 'Made a terrible flat feel like home.' },
+  mason: { matchmakerFirstName: 'Mason', howTheyKnow: 'Old workmate', line: 'The one colleague I kept after leaving.' },
 };
 
 export const SINGLES: Person[] = [

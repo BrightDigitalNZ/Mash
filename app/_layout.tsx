@@ -1,16 +1,18 @@
 import { useFonts } from 'expo-font';
-import { Stack, router, usePathname } from 'expo-router';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useSyncExternalStore } from 'react';
-import { Platform, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { END_CARD_AFTER_MINUTES } from '../config';
+import { FEEDBACK_BANNER_AFTER_MINUTES, SURVEY_URL } from '../config';
 import { PrototypeLabel, useTheme } from '@/components/ui';
+import { copy } from '@/lib/copy';
+import { installTapToDismiss, useKeyboardOpen } from '@/lib/keyboard';
 import { markOpened } from '@/services';
 import { useStore } from '@/store';
-import { PHONE_HEIGHT, PHONE_WIDTH, brand } from '@/theme';
+import { PHONE_HEIGHT, PHONE_WIDTH, brand, type } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -34,6 +36,8 @@ export default function RootLayout() {
 
   const ready = hydrated && (fontsLoaded || !!fontError);
 
+  useEffect(() => installTapToDismiss(), []);
+
   useEffect(() => {
     if (ready) {
       markOpened();
@@ -46,7 +50,6 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <Frame>
-        <EndCardTimer />
         <Stack screenOptions={{ headerShown: false, animation: 'fade', animationDuration: 180, contentStyle: { backgroundColor: 'transparent' } }} />
       </Frame>
     </SafeAreaProvider>
@@ -64,6 +67,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       <View style={{ flex: 1, backgroundColor: c.background }}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <View style={{ flex: 1 }}>{children}</View>
+        <FeedbackBanner />
         <PrototypeLabel />
       </View>
     );
@@ -73,33 +77,36 @@ function Frame({ children }: { children: React.ReactNode }) {
     <View style={[styles.desk, { backgroundColor: scheme === 'dark' ? '#000000' : '#DDD6C8' }]}>
       <View style={[styles.phone, { width: PHONE_WIDTH, height: h, backgroundColor: c.background }]}>
         <View style={{ flex: 1 }}>{children}</View>
+        <FeedbackBanner />
         <PrototypeLabel />
       </View>
     </View>
   );
 }
 
-// The end card appears after I8 or after a set number of minutes of use, once.
-function EndCardTimer() {
-  const pathname = usePathname();
+// A small banner that appears once someone has had a few minutes with the prototype. It
+// sits at the bottom of every screen and opens the survey, so only one link ever needs
+// sending. It never interrupts, and it steps aside while the keyboard is up.
+function FeedbackBanner() {
   const firstOpenedAt = useStore((s) => s.firstOpenedAt);
-  const endCardShown = useStore((s) => s.endCardShown);
+  const typing = useKeyboardOpen();
+  const [due, setDue] = useState(false);
   useEffect(() => {
-    if (!firstOpenedAt || endCardShown) return;
-    const due = new Date(firstOpenedAt).getTime() + END_CARD_AFTER_MINUTES * 60_000;
-    const ms = Math.max(1000, due - Date.now());
-    const t = setTimeout(() => {
-      if (useStore.getState().endCardShown) return;
-      // Only on one of the four tabs, so it never cuts into sign-up or an introduction.
-      if (!['/intros', '/matchmaker', '/chats', '/me'].includes(pathname)) return;
-      router.push('/end');
-    }, ms);
-    return () => clearTimeout(t);
-  }, [firstOpenedAt, endCardShown, pathname]);
-  return null;
+    if (!firstOpenedAt) return;
+    const ms = new Date(firstOpenedAt).getTime() + FEEDBACK_BANNER_AFTER_MINUTES * 60_000 - Date.now();
+    const t = setTimeout(() => setDue(true), Math.max(0, ms));
+    return () => { clearTimeout(t); setDue(false); };
+  }, [firstOpenedAt]);
+  if (!due || typing || !SURVEY_URL) return null;
+  return (
+    <Pressable onPress={() => Linking.openURL(SURVEY_URL).catch(() => {})} accessibilityRole="link" accessibilityLabel={copy.feedbackBanner} style={({ pressed }) => [styles.banner, { opacity: pressed ? 0.85 : 1 }]}>
+      <Text style={[type.captionStrong, { color: brand.olive }]}>{copy.feedbackBanner}  →</Text>
+    </Pressable>
+  );
 }
 
 const styles = StyleSheet.create({
   desk: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  banner: { minHeight: 44, backgroundColor: brand.blush, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16 },
   phone: { borderRadius: 44, overflow: 'hidden', borderWidth: 10, borderColor: '#23251F', maxHeight: PHONE_HEIGHT },
 });

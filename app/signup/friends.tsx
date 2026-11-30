@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { TextInput, View } from 'react-native';
 
 import { MIN_VOUCHES, PROTOTYPE_URL } from '../../config';
-import { Avatar, Button, Card, Overlay, Row, Screen, Sim, Stack, T, useTheme } from '@/components/ui';
+import { Avatar, Button, Card, Overlay, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
 import { MATCHMAKERS } from '@/data/demo';
 import { copy } from '@/lib/copy';
 import { shareText } from '@/lib/share';
@@ -22,6 +22,7 @@ export default function AskFriends() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
   const link = PROTOTYPE_URL ? `${PROTOTYPE_URL}/introduce?for=${encodeURIComponent(d.firstName.trim() || 'me')}&g=${d.gender ?? ''}&w=${d.wantsToMeet ?? ''}` : '(link to the prototype)';
   const enough = asked.length >= MIN_VOUCHES;
@@ -51,9 +52,12 @@ export default function AskFriends() {
     return (
       <View key={m.id} style={isOpen ? { backgroundColor: c.card, borderRadius: radius.lg, padding: 12 } : undefined}>
         <Row style={{ justifyContent: 'space-between', minHeight: 52 }}>
-          <Row gap={12}>
+          <Row gap={12} style={{ flex: 1 }}>
             <Avatar initial={m.firstName[0]} size={40} />
-            <T v="bodyMedium">{m.firstName}</T>
+            <View style={{ flex: 1 }}>
+              <T v="bodyMedium" numberOfLines={1}>{m.firstName} {m.lastName}</T>
+              {m.onCrux ? <T v="caption" color={c.accent}>{copy.friends.onCruxTag}</T> : null}
+            </View>
           </Row>
           {replied ? <T v="captionStrong" color={c.success}>{copy.friends.replied} ✓</T>
             : isAsked ? <T v="captionStrong" color={c.success}>{copy.friends.asked} ✓</T>
@@ -78,8 +82,13 @@ export default function AskFriends() {
     );
   };
 
-  const onCrux = MATCHMAKERS.filter((m) => m.onCrux);
-  const others = MATCHMAKERS.filter((m) => !m.onCrux);
+  // Like a phone's address book: people already on Crux first, then everyone else A to Z,
+  // with a search box.
+  const term = search.trim().toLowerCase();
+  const found = MATCHMAKERS.filter((m) => !term || `${m.firstName} ${m.lastName}`.toLowerCase().includes(term));
+  const onCrux = found.filter((m) => m.onCrux);
+  const others = found.filter((m) => !m.onCrux).sort((a, b) => a.firstName.localeCompare(b.firstName));
+  const letters = [...new Set(others.map((m) => m.firstName[0]))];
 
   return (
     <View style={{ flex: 1 }}>
@@ -97,15 +106,34 @@ export default function AskFriends() {
 
           {allowed ? (
             <>
-              <Stack gap={6}>
-                <T v="label" color={c.accent}>{copy.friends.onCrux.toUpperCase()}</T>
-                {onCrux.map(row)}
-              </Stack>
-              <Stack gap={6}>
-                <T v="label" muted>{copy.friends.contacts.toUpperCase()}</T>
-                {others.map(row)}
-              </Stack>
-              <Sim>{copy.friends.contactsSim}</Sim>
+              <TextInput
+                value={search}
+                onChangeText={setSearch}
+                placeholder={copy.friends.search}
+                placeholderTextColor={c.textFaint}
+                accessibilityLabel={copy.friends.search}
+                autoCorrect={false}
+                enterKeyHint="search"
+                style={{ minHeight: 46, borderRadius: radius.pill, backgroundColor: c.field, borderWidth: 1.5, borderColor: c.border, color: c.text, paddingHorizontal: 18, fontFamily: fonts.regular, fontSize: 16 }}
+              />
+              {onCrux.length ? (
+                <Stack gap={4}>
+                  <T v="label" color={c.accent}>{copy.friends.onCrux.toUpperCase()}</T>
+                  {onCrux.map(row)}
+                </Stack>
+              ) : null}
+              {letters.map((letter) => (
+                <Stack key={letter} gap={4}>
+                  <T v="label" muted style={{ borderBottomWidth: 1, borderBottomColor: c.border, paddingBottom: 4 }}>{letter}</T>
+                  {others.filter((m) => m.firstName[0] === letter).map(row)}
+                </Stack>
+              ))}
+              <Card>
+                <T v="bodyStrong">{copy.friends.liveTitle}</T>
+                <Stack gap={6} style={{ marginTop: 8 }}>{copy.friends.live.map((x) => <Tick key={x}>{x}</Tick>)}</Stack>
+                <View style={{ height: 8 }} />
+                <Sim>{copy.friends.contactsSim}</Sim>
+              </Card>
             </>
           ) : allowed === false ? (
             <Card>
@@ -124,16 +152,20 @@ export default function AskFriends() {
 
       {/* The address book prompt. Simulated: nothing is read from the device. */}
       <Overlay visible={allowed === null}>
-        <Card>
-          <T v="heading">{copy.friends.permTitle}</T>
-          <T muted style={{ marginTop: 8 }}>{copy.friends.permBody}</T>
-          <View style={{ height: 14 }} />
-          <Sim>{copy.friends.permSim}</Sim>
-          <View style={{ height: 16 }} />
-          <Stack gap={8}>
-            <Button label={copy.friends.permAllow} onPress={() => services.auth.allowContacts(true)} />
-            <Button label={copy.friends.permDeny} variant="ghost" onPress={() => services.auth.allowContacts(false)} />
-          </Stack>
+        <Card style={{ paddingBottom: 0, paddingHorizontal: 0 }}>
+          <View style={{ paddingHorizontal: 20 }}>
+            <T v="heading" center>{copy.friends.permTitle}</T>
+            <T muted center style={{ marginTop: 8 }}>{copy.friends.permBody}</T>
+            <T v="caption" faint center style={{ marginTop: 10 }}>{copy.friends.permSim}</T>
+          </View>
+          <View style={{ flexDirection: 'row', marginTop: 18, borderTopWidth: 1, borderTopColor: c.border }}>
+            <View style={{ flex: 1, borderRightWidth: 1, borderRightColor: c.border }}>
+              <Button label={copy.friends.permDeny} variant="ghost" onPress={() => services.auth.allowContacts(false)} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Button label={copy.friends.permAllow} variant="ghost" onPress={() => services.auth.allowContacts(true)} />
+            </View>
+          </View>
         </Card>
       </Overlay>
     </View>

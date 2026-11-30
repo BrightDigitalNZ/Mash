@@ -11,6 +11,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { copy } from '@/lib/copy';
+import { useKeyboardOpen } from '@/lib/keyboard';
 import { photo } from '@/data/photos';
 import { useScheme } from '@/services';
 import { brand, fonts, radius, schemes, spacing, TAP_TARGET, type Colors, type } from '@/theme';
@@ -66,7 +67,13 @@ type ScreenProps = {
 export function Screen({ children, footer, scroll = true, back, step, padded = true, topRight, contentStyle }: ScreenProps) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  // While someone is typing, the footer scrolls with the page instead of sitting above the
+  // keyboard, so the form gets the whole screen.
+  const typing = useKeyboardOpen() && scroll;
   const pad = padded ? spacing.xl : 0;
+  const footerBox = footer ? (
+    <View style={{ paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: Math.max(insets.bottom, spacing.lg), gap: spacing.sm }}>{footer}</View>
+  ) : null;
   const body = (
     <View style={[{ flexGrow: 1, paddingHorizontal: pad, paddingBottom: spacing.xl }, contentStyle]}>{children}</View>
   );
@@ -80,15 +87,14 @@ export function Screen({ children, footer, scroll = true, back, step, padded = t
         </View>
       )}
       {scroll ? (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'} showsVerticalScrollIndicator={false}>
           {body}
+          {typing ? footerBox : null}
         </ScrollView>
       ) : (
         body
       )}
-      {footer ? (
-        <View style={{ paddingHorizontal: spacing.xl, paddingTop: spacing.md, paddingBottom: Math.max(insets.bottom, spacing.lg), gap: spacing.sm }}>{footer}</View>
-      ) : null}
+      {typing ? null : footerBox}
     </View>
   );
 }
@@ -220,6 +226,7 @@ export function Field({ label, hint, style, ...rest }: TextInputProps & { label:
       <TextInput
         placeholderTextColor={c.textFaint}
         accessibilityLabel={label}
+        {...(rest.multiline ? {} : { returnKeyType: 'done' as const, enterKeyHint: 'done' as const })}
         {...rest}
         style={[styles.input, { backgroundColor: c.field, color: c.text, borderColor: c.border }, rest.editable === false && { opacity: 0.7 }, rest.multiline && { minHeight: 110, textAlignVertical: 'top', paddingTop: 14 }, style]}
       />

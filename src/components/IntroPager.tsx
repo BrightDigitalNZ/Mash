@@ -85,18 +85,18 @@ function IntroCard({ item, onOpen }: { item: PagerItem; onOpen?: (item: PagerIte
   );
 }
 
-// An intro before the tester has joined. The friend's line is shown; the name, the face and
-// the name of the friend who wrote it are not.
+// An intro before the tester has joined. It shows the line and which of the tester's own
+// friends it came through. The person's name and face stay hidden.
 function LockedCard({ item }: { item: PagerItem }) {
   const person = usePerson(item.personId);
   if (!person) return null;
   const line = services.vouch.pinnedFor(person.id)[0]?.line ?? '';
   return (
-    <View accessible accessibilityLabel={`${person.age}, ${person.city}. ${line} ${copy.intros.paywallPill}. ${copy.intros.paywallChip}.`}>
+    <View accessible accessibilityLabel={`${person.age}, ${person.city}. ${line} ${copy.intros.paywallPill(item.viaMatchmaker)}. ${copy.intros.paywallChip}.`}>
       <CardShell photoId={person.photos[0]} blur chip={copy.intros.paywallChip} aspect={1.25}>
         <T v="captionStrong" muted>{person.age}, {person.city}</T>
         <T v="quote" numberOfLines={3}>“{line}”</T>
-        <Pill label={copy.intros.paywallPill} small />
+        <Pill label={copy.intros.paywallPill(item.viaMatchmaker)} small />
       </CardShell>
     </View>
   );

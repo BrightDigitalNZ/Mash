@@ -70,7 +70,7 @@
     {
       id: 'q7',
       type: 'choice',
-      title: 'Crux would cost A$99 once for 12 months, with no monthly fee. Which is closest to your view?',
+      title: "Crux would cost A$99 once, with no monthly fee. It's yours until you've found your person. Which is closest to your view?",
       options: [
         { label: 'I would pay that' },
         {

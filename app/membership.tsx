@@ -2,7 +2,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { MEMBERSHIP_MONTHS, PRICE_LABEL, PRICE_PER_WEEK_LABEL } from '../config';
+import { PRICE_LABEL } from '../config';
 import { Button, Card, Screen, Sheet, Stack, T, Tick, Wordmark } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { services, useMembership } from '@/services';
@@ -40,7 +40,7 @@ export default function Membership() {
         <T v="title">{copy.membership.title}</T>
         <Card>
           <T v="display">{PRICE_LABEL}</T>
-          <T muted style={{ marginTop: 4 }}>{copy.membership.price(PRICE_LABEL, MEMBERSHIP_MONTHS, PRICE_PER_WEEK_LABEL)}</T>
+          <T muted style={{ marginTop: 4 }}>{copy.membership.price(PRICE_LABEL)}</T>
         </Card>
         <Stack gap={10}>{copy.membership.ticks.map((t) => <Tick key={t}>{t}</Tick>)}</Stack>
       </Stack>
