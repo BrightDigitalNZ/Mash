@@ -117,6 +117,14 @@ export const SINGLES: Person[] = [
     shareableCardOn: true, mutualFriends: 2,
   },
   {
+    id: 'theo', firstName: 'Theo', age: 38, city: 'Sydney', gender: 'man', wantsToMeet: 'men',
+    photos: ['theo-1'],
+    blurb: "Theo teaches high school history and coaches the debating team, so he will win the argument and then apologise for it. Good at long walks and longer dinners.",
+    dealBreakers: { lookingFor: 'Something serious', hasChildren: 'No', wantsChildren: 'Open to it', smokes: 'No', drinks: 'Sometimes', job: 'History teacher' },
+    extras: { interests: ['History', 'Cooking', 'Bushwalking', 'Theatre'], prompts: [{ question: 'A perfect Sunday', answer: 'A long walk, a longer lunch, and no marking.' }], languages: ['English', 'Greek'] },
+    shareableCardOn: true, mutualFriends: 2,
+  },
+  {
     id: 'zoe', firstName: 'Zoe', age: 30, city: 'Sydney', gender: 'woman', wantsToMeet: 'women',
     photos: ['zoe-1'],
     blurb: "Zoe is a vet nurse with a rescue greyhound called Pickle. Straight talker, big laugh. Knows the best dumplings in every suburb.",
@@ -152,6 +160,8 @@ export const VOUCHES: Vouch[] = [
   v('ruth', 'Priya', 'Swimming group', 'Swims in July. Laughs the loudest. Means every word.'),
   v('nico', 'Sam', 'Band mates, 6 years', 'Hears things nobody else does. Will fix your speakers for a beer.', true),
   v('nico', 'Tom', 'Five-a-side', 'Loses with grace, wins without gloating.'),
+  v('theo', 'Jess', 'Taught together, 5 years', 'Remembers everything you tell him. The calmest person in any room.', true),
+  v('theo', 'Sam', 'Book club', 'Will argue the other side just to help you think.'),
   v('zoe', 'Jess', 'Netball, 3 years', 'Straight talker with the biggest heart on the court.', true),
   v('zoe', 'Priya', 'Through Pickle the greyhound', 'Her dog loves her, and that dog is a good judge.'),
 ];
@@ -187,7 +197,7 @@ function compatible(you: { gender: Gender; wantsToMeet: WantsToMeet }, them: Per
 // Who the tester gets introduced to this week. Respects both sides' "who do you want to meet".
 // Mia and Leo lead when they fit. The third intro arrives through a second hop.
 export function pickIntros(you: { gender: Gender; wantsToMeet: WantsToMeet }, count: number) {
-  const leads = ['nico', 'dan', 'zoe', 'ava', 'jordan', 'ruth', 'sophie', 'nina', 'ruby', 'mateo', 'jack', 'leo', 'mia'];
+  const leads = ['theo', 'nico', 'dan', 'zoe', 'ava', 'jordan', 'ruth', 'sophie', 'nina', 'ruby', 'mateo', 'jack', 'leo', 'mia'];
   const ordered = [...SINGLES].sort((a, b) => leads.indexOf(b.id) - leads.indexOf(a.id));
   const mutual = ordered.filter((p) => compatible(you, p));
   // The demo always shows a full week. If too few people fit both ways, fill with people
@@ -199,8 +209,8 @@ export function pickIntros(you: { gender: Gender; wantsToMeet: WantsToMeet }, co
     const secondHop = i === chosen.length - 1 && chosen.length > 1;
     return {
       personId: p.id,
-      viaMatchmaker: secondHop ? 'Sam' : vouch.matchmakerFirstName,
-      chain: secondHop ? 'Introduced by Sam, a friend of Priya' : undefined,
+      viaMatchmaker: vouch.matchmakerFirstName,
+      chain: secondHop ? `Introduced by ${vouch.matchmakerFirstName}, a friend of ${vouch.matchmakerFirstName === 'Priya' ? 'Tom' : 'Priya'}` : undefined,
       // In the demo the first intro always matches when you say hi; the others do too, so a tester can see the flow from any card.
       theySaidHi: true,
     };
@@ -223,6 +233,7 @@ export const CHAT_SCRIPTS: Record<string, string[]> = {
   marcus: ['Tom says you can cook. I can build the table.', 'Thursday after work suits me. Somewhere quiet?', 'There is a wine bar in Surry Hills with good light.'],
   ruth: ['Jess speaks very highly of you, and she is hard to impress.', 'I am free most weekdays now, which is still a novelty.', 'Lunch Thursday? Somewhere near the water.'],
   nico: ['Sam says you ask good questions. I have a few of my own.', 'Thursday I am not working. Gig or a drink?', 'There is a small bar in Newtown with a good jukebox.'],
+  theo: ['Jess says you are worth a long dinner. I take that seriously.', 'Thursday? I have no marking for once.', 'The Rose at seven. I will try not to turn it into a debate.'],
   zoe: ['Jess introduced us. She has good taste in people and terrible taste in dumplings.', 'Thursday? I know a place. Pickle can stay home.', 'Seven okay? It gets busy.'],
 };
 

@@ -1,6 +1,6 @@
-// How we'd introduce you. One AI-drafted blurb (from templates), a first name, and done.
+// How we'd introduce you. One AI-drafted blurb (from templates) to approve, and done.
 // "Try another" changes the tone; "Edit" lets the single rewrite it. They approve every word.
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useMemo, useState } from 'react';
 
 import { Button, Card, Field, Row, Screen, Sim, Stack, T, useTheme } from '@/components/ui';
@@ -29,9 +29,12 @@ export default function Blurb() {
     router.replace('/(tabs)/intros');
   };
 
+  // Reached without the basics (an old link, a refresh): collect them first.
+  if (!name || !d.gender || !d.wantsToMeet) return <Redirect href="/signup/about" />;
+
   if (editing) {
     return (
-      <Screen back={() => setEditing(false)} footer={<Button label={copy.blurb.save} disabled={text.trim().length < 10 || !name} onPress={() => finish(text, tone)} />}>
+      <Screen back={() => setEditing(false)} footer={<Button label={copy.blurb.save} disabled={text.trim().length < 10} onPress={() => finish(text, tone)} />}>
         <Stack gap={16}>
           <T v="title">{copy.blurb.editTitle}</T>
           <Field label={copy.blurb.label} value={text} onChangeText={setText} multiline maxLength={400} hint={`${text.length} of 400`} />
@@ -45,7 +48,7 @@ export default function Blurb() {
       back
       footer={
         <>
-          <Button label={copy.blurb.use} disabled={!name} onPress={() => finish(drafts[tone], tone)} />
+          <Button label={copy.blurb.use} onPress={() => finish(drafts[tone], tone)} />
           <Row style={{ justifyContent: 'center' }}>
             <Button label={copy.blurb.another} variant="ghost" small onPress={() => setTone(TONES[(TONES.indexOf(tone) + 1) % TONES.length])} />
             <Button label={copy.blurb.edit} variant="ghost" small onPress={() => { setText(drafts[tone]); setEditing(true); }} />
@@ -55,7 +58,6 @@ export default function Blurb() {
     >
       <Stack gap={16}>
         <T v="title">{copy.blurb.title}</T>
-        <Field label={copy.blurb.firstName} value={d.firstName} onChangeText={(t) => services.profile.updateDraft({ firstName: t })} placeholder={copy.blurb.firstNamePlaceholder} autoCapitalize="words" autoCorrect={false} maxLength={20} />
         <Card>
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <T v="label" color={c.accent} style={{ flex: 1 }}>{copy.blurb.label.toUpperCase()}</T>

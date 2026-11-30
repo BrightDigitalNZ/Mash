@@ -1,12 +1,12 @@
 // I3. Not for me. Pass them on to a friend if their shareable card is on.
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { PROTOTYPE_URL } from '../../../config';
 import { Avatar, Button, Card, Row, Screen, Stack, T, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { shareText } from '@/lib/share';
-import { services, useIntros, usePerson } from '@/services';
+import { services, useIntros, useMembership, usePerson } from '@/services';
 
 export default function Pass() {
   const { c } = useTheme();
@@ -14,10 +14,13 @@ export default function Pass() {
   const intro = useIntros().find((i) => i.id === id);
   const person = usePerson(intro?.personId);
   const [toast, setToast] = useState<string | null>(null);
+  const paid = useMembership().status === 'paid';
 
   useEffect(() => {
-    if (intro && intro.status === 'new') services.intros.decline(intro.id);
-  }, [intro]);
+    if (paid && intro && intro.status === 'new') services.intros.decline(intro.id);
+  }, [intro, paid]);
+
+  if (!paid) return <Redirect href="/membership" />;
 
   if (!person) return <Screen back><T muted>Not found.</T></Screen>;
   const done = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/intros'));

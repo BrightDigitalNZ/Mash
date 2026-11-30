@@ -16,7 +16,7 @@ export default function Invite() {
   const accept = () => {
     if (preview) { router.replace('/(tabs)/matchmaker'); return; }
     services.vouch.acceptInvite('Priya');
-    router.replace('/signup/tease');
+    router.replace('/signup/about');
   };
 
   return (

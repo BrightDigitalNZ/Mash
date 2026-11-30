@@ -17,27 +17,41 @@ export const copy = {
     soundOn: 'Play sound',
     soundOff: 'Mute',
     cards: [
-      { title: '1. Friends introduce you.', body: "Two friends each write one line on why you're worth meeting." },
+      { title: '1. Friends introduce you.', body: "Each writes one line on why you're worth meeting. Ask as many as you like. Two is enough to start." },
       { title: '2. You get three intros a week.', body: 'Each person comes with what their friend said. No strangers, no swiping.' },
       { title: '3. Say hi if you like them.', body: 'If they say hi too, you chat and plan a date.' },
     ],
   },
 
-  tease: {
-    title: "See who's waiting",
+  // The first screen after "I'm single". One made-up example, never a real member:
+  // Crux is curated, so nobody is on show before you are introduced.
+  example: {
+    title: 'Three intros a week. Each one looks like this.',
+    tag: 'Example',
+    name: 'Alex, 31',
+    line: 'Kind, sharp, terrible at mini golf. The friend everyone calls first.',
+    by: 'Introduced by Priya',
+    how: 'Uni friends, 8 years',
+    points: [
+      'Every intro is a friend of a friend.',
+      "No browsing. You only see the people you're introduced to, and only they see you.",
+      'It starts with your friends introducing you. Two is enough.',
+    ],
+    cta: 'Get started',
+  },
+
+  about: {
+    title: 'First, the basics',
+    firstName: 'Your first name',
     iAm: "I'm a",
     wants: "I'd like to meet",
-    pick: "Pick both and we'll show you this week's three.",
-    heading: 'Your three intros this week',
-    body: 'Each one was introduced by a friend. Faces stay blurred until two friends introduce you too.',
-    locked: 'Blurred until friends introduce you',
-    cta: 'See their faces',
+    cta: 'Next',
     verify: 'Crux is 18+ only. In the real app we check your number and a selfie first.',
   },
 
   friends: {
     title: 'Get introduced',
-    body: "Ask two friends who know you well. Each writes one line on why you're worth meeting.",
+    body: "Ask friends who know you well. Each writes one line on why you're worth meeting. Ask as many as you like. You need at least two to start.",
     share: 'Send your link',
     shareText: "Hey! I'm trying Crux, a dating app where friends introduce friends. Would you write a line about me? Takes a minute.",
     ask: 'Ask',
@@ -46,7 +60,7 @@ export const copy = {
     hide: 'Hide',
     kept: 'On your profile',
     hidden: 'Hidden',
-    approveNote: 'Nothing shows on your profile until you keep it.',
+    approveNote: 'Nothing shows on your profile until you keep it. You can ask more friends any time.',
     introducedBy: (names: string[]) => (names.length ? `Introduced by ${joinNames(names)}` : ''),
     cta: 'Continue',
     sim: 'In the demo, a friend replies a moment after you ask.',
@@ -54,8 +68,6 @@ export const copy = {
 
   blurb: {
     title: "Here's how we'd introduce you",
-    firstName: 'Your first name',
-    firstNamePlaceholder: 'So we can write it',
     label: 'Drafted by AI from what your friends said',
     consent: 'Crux uses AI to draft this from what your friends said. You approve every word.',
     tones: { warm: 'Warm', funny: 'Funny', straight: 'Straight' } as const,
@@ -100,7 +112,7 @@ export const copy = {
     how: 'How you know them',
     line: 'Your line about them',
     starters: ['The thing about them is', 'Call them when', 'They are the friend who', 'Nobody is better at'],
-    note: 'Your first name will show on their profile. Introducing friends is always free.',
+    note: 'Your first name will show on their profile. Introducing friends stays free forever.',
     cta: 'Send the invite',
     shareText: "I just wrote you an introduction on Crux. It's a dating app where friends introduce friends. Have a look:",
   },
@@ -149,15 +161,22 @@ export const copy = {
     sayHi: 'Say hi',
     empty: "That's this week's intros. More arrive Monday.",
     seeProfile: 'See full profile',
-    locked: 'Your intros appear once two friends have introduced you.',
+    locked: 'Your intros start once two friends have introduced you.',
+    lockedSub: 'Until then nobody sees you, and you see nobody. Each intro will look like this.',
     lockedCta: 'Get introduced',
+    // Before joining: the friend's line is the tease. Names and faces stay hidden, including
+    // the name of the friend who introduced them, so nobody can go around Crux to get the intro.
+    paywallHeading: (n: number) => (n === 1 ? '1 intro is waiting for you' : `${n} intros are waiting for you`),
+    paywallSub: "Here's what a friend says about each. Join to see who they are.",
+    paywallChip: 'Name and face unlock when you join',
+    paywallPill: 'Introduced by a friend',
+    paywallCta: 'See who they are',
   },
 
   profileView: {
     mutual: (n: number) => (n === 1 ? '1 mutual friend' : `${n} mutual friends`),
     sayHiTo: (name: string) => `Say hi to ${name}`,
     noPhotos: 'No photos yet. Add some in Edit profile.',
-    freeNote: 'Your first intros are free to view.',
   },
 
   pass: {
@@ -173,7 +192,7 @@ export const copy = {
   membership: {
     title: 'Crux membership',
     price: (price: string, months: number, week: string) => `${price} once. ${months} months. No monthly fee. About ${week} a week.`,
-    ticks: ['Say hi to every intro', 'Pause any time you are dating someone', 'Introducing friends stays free'],
+    ticks: ['See who your intros are, and say hi to any of them', 'Pause any time you are dating someone', 'Introducing friends stays free forever'],
     pay: (price: string) => `Pay ${price} once`,
     notNow: 'Not now',
     simTitle: 'This is a prototype.',
@@ -233,7 +252,7 @@ export const copy = {
     cardNote: 'When this is on, someone who passes on your intro can send your card to a friend.',
     cardPreview: 'This is the card a friend can pass on.',
     membership: 'Membership',
-    free: 'Free. Your first intros are free to view.',
+    free: 'Not a member yet. Join to see who your intros are.',
     paid: (price: string) => `Member. ${price} paid once.`,
     theme: 'Dark mode',
     reset: 'Reset demo',

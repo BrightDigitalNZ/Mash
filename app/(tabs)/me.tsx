@@ -48,7 +48,7 @@ export default function Me() {
         ) : (
           <Card>
             <T muted>{copy.me.notSetUp}</T>
-            <Button label={copy.me.setUp} small style={{ marginTop: 12 }} onPress={() => router.push('/signup/tease')} />
+            <Button label={copy.me.setUp} small style={{ marginTop: 12 }} onPress={() => router.push('/signup/example')} />
           </Card>
         )}
         {you ? <Button label={copy.me.edit} variant="secondary" onPress={() => router.push('/signup/profile')} /> : null}

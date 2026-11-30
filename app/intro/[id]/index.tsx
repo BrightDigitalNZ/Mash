@@ -1,5 +1,5 @@
 // I2. Full profile. Also "how others see you" when id is "you".
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 
 import { Button, Card, Chip, Photo, Pill, Row, Screen, Stack, T, VouchCard, useTheme } from '@/components/ui';
@@ -26,6 +26,8 @@ export default function FullProfile() {
   const personId = id === 'you' ? 'you' : intro?.personId;
   const person = usePerson(personId);
   const membership = useMembership();
+  // Names and faces are for members. Anyone else is sent to the membership screen.
+  if (id !== 'you' && membership.status !== 'paid') return <Redirect href="/membership" />;
   if (!person) return <Screen back><T muted>Not found.</T></Screen>;
   const vouches = services.vouch.pinnedFor(person.id);
   const chips = (Object.keys(person.dealBreakers) as (keyof DealBreakers)[]).filter((k) => person.dealBreakers[k] !== undefined).map((k) => DB_LABEL[k](person.dealBreakers[k] as string | number));
@@ -34,7 +36,8 @@ export default function FullProfile() {
 
   const sayHi = () => {
     if (!intro) return;
-    router.push({ pathname: '/membership', params: { introId: intro.id } });
+    const { match } = services.intros.sayHi(intro.id);
+    if (match) router.replace(`/match/${match.id}`);
   };
 
   return (
@@ -71,7 +74,6 @@ export default function FullProfile() {
             <T v="caption">{v}</T>
           </Row>
         ))}
-        {!isYou && membership.status === 'free' ? <T v="caption" faint>{copy.profileView.freeNote}</T> : null}
         <View style={{ height: 1, backgroundColor: c.border }} />
       </Stack>
     </Screen>

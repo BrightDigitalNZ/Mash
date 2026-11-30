@@ -32,7 +32,7 @@ export default function Welcome() {
           <Tagline />
           <T center style={{ marginTop: 10, maxWidth: 300 }}>{copy.oneLine}</T>
         </View>
-        <Button label={copy.welcome.single} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/tease'); }} />
+        <Button label={copy.welcome.single} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/example'); }} />
         <Button label={copy.welcome.friend} variant="secondary" onPress={() => { setDoor('friend'); router.push('/introduce'); }} />
         <TextLink label={copy.welcome.what} onPress={() => setWhat(true)} muted />
       </View>

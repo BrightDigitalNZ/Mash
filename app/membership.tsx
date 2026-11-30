@@ -1,4 +1,4 @@
-// I4. Membership. Shown at the first "Say hi". No payment is taken.
+// I4. Membership. Shown before names and faces are revealed. No payment is taken.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
@@ -13,7 +13,7 @@ export default function Membership() {
   const [sheet, setSheet] = useState(false);
 
   const proceed = () => {
-    if (!introId) { router.back(); return; }
+    if (!introId) { router.replace('/(tabs)/intros'); return; }
     const { match } = services.intros.sayHi(introId);
     if (match) router.replace(`/match/${match.id}`);
     else router.replace('/(tabs)/intros');
@@ -31,7 +31,7 @@ export default function Membership() {
       footer={
         <>
           <Button label={copy.membership.pay(PRICE_LABEL)} onPress={async () => { await services.billing.pay(); setSheet(true); }} />
-          <Button label={copy.membership.notNow} variant="ghost" onPress={() => { services.billing.notNow(); router.back(); }} />
+          <Button label={copy.membership.notNow} variant="ghost" onPress={() => { services.billing.notNow(); if (router.canGoBack()) router.back(); else router.replace('/(tabs)/intros'); }} />
         </>
       }
     >

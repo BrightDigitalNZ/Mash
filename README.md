@@ -8,7 +8,7 @@ Tagline: **Introduced. Not swiped.**
 
 - One Expo codebase (React Native, TypeScript, Expo Router, SDK 58) that runs on iOS, Android and the web.
 - The web export is what gets emailed to friends. It is a single static page with client-side routing, so it works on any static host. On desktop widths the app sits inside a centred phone frame.
-- The journey from the brief, simplified on 30 November 2026 at the founders' direction (see "Changes from the brief" below): welcome, a blurred tease, a three-step sign-up, intros to date (I1 to I8), the friend's side (M1 to M5), four tabs and the end card.
+- The journey from the brief, simplified on 30 November 2026 at the founders' direction (see "Changes from the brief" below): welcome, an example intro, a four-step sign-up, intros to date (I1 to I8), the friend's side (M1 to M5), four tabs and the end card.
 - All state lives in one store persisted to device storage (AsyncStorage on native, localStorage on web). "Reset demo" on the Me tab clears it.
 
 ## The survey
@@ -85,13 +85,14 @@ The data types in `src/types/index.ts` match section 8 of the brief, including `
 ```
 app/                    Expo Router screens
   index.tsx             Welcome: opening film, one-line description, two doors
-  signup/tease.tsx      The tease: two taps, then this week's three intros with faces blurred
-  signup/friends.tsx    Get introduced: ask friends, read each line, keep or hide it
-  signup/blurb.tsx      How we'd introduce you: first name and the AI-drafted blurb
+  signup/example.tsx    What you get: one made-up example intro, face blurred. No real members
+  signup/about.tsx      The basics: first name, I'm a, I'd like to meet
+  signup/friends.tsx    Get introduced: ask as many friends as you like, keep or hide each line
+  signup/blurb.tsx      How we'd introduce you: the AI-drafted blurb to approve
   signup/profile.tsx    Edit profile (from the Me tab), with deal-breakers and extras behind it
   (tabs)/               intros (I1), matchmaker (M3, the "Friends" tab), chats, me
   intro/[id]/           I2 full profile, I3 pass on
-  membership.tsx        I4
+  membership.tsx        I4, shown before names and faces are revealed
   match/[id].tsx        I5
   chat/[id].tsx         I6
   plan/[id].tsx         I7
@@ -110,7 +111,7 @@ src/data/demo.ts        singles, friends, their lines, intro picking, chat scrip
 src/data/photos.ts      generated photo registry
 src/services/           typed interfaces and the mock implementation
 src/store/              the persisted Zustand store
-src/components/         ui.tsx (component kit), IntroPager.tsx (intro cards, plain or blurred), HeroVideo
+src/components/         ui.tsx (component kit), IntroPager.tsx (intro cards and the example card), HeroVideo
 scripts/                gen-photos.mjs, postbuild-web.mjs
 public/robots.txt       disallows everything
 ```
@@ -123,18 +124,20 @@ The word "vouch" is not used on screen. A friend **introduces** you, and what th
 
 Made on 30 November 2026 after the founders tried the first version and found the flow confusing.
 
-- **Tease first.** Tapping "I'm single" asks two things (I'm a, I'd like to meet) and shows this week's three intros with faces blurred. The blur lifts once two friends have introduced the tester.
-- **Sign-up is three screens, not nine.** The simulated phone number and selfie screens (S1, S2) are now one line of text on the tease. Deal-breakers and extras (S3a, S3b) moved behind Edit profile on the Me tab. Asking friends and approving what they wrote (S4, S5) are one screen with Keep and Hide. The blurb (S6) shows one draft with "Try another" and "Edit". The "You're live" screen (S7) is gone; the tester lands on their intros.
+- **Curated, never public.** Nobody on Crux is shown to anyone before an introduction. The screen after "I'm single" shows one made-up example of an intro, labelled "Example" with the face blurred, and three plain lines about how it works. Real people appear only as the tester's intros, after friends have introduced the tester.
+- **Sign-up is four short screens, not nine.** Example, the basics (first name, I'm a, I'd like to meet), get introduced, and the blurb. The simulated phone number and selfie screens (S1, S2) are one line of text. Deal-breakers and extras (S3a, S3b) moved behind Edit profile on the Me tab. Asking friends and approving what they wrote (S4, S5) are one screen with Keep and Hide. The blurb (S6) shows one draft with "Try another" and "Edit". The "You're live" screen (S7) is gone; the tester lands on their intros.
+- **No cap on friends.** The tester can ask as many friends as they like. `MIN_VOUCHES` (two) is only the minimum needed to start, and every kept line shows on their profile.
+- **Join before names and faces.** The brief asked for payment at the first "Say hi", with the first intros free to view. The founders changed this: a single could read a name and the friend's name, then ask that friend for the intro directly and skip the fee. Now, until the tester joins, each intro shows only the friend's line, the age and the city. The name, the face and the name of the friend who wrote the line stay hidden, the full profile cannot be opened, and "See who they are" leads to the membership screen. After joining, say hi and not for me are free.
 - **Photos are optional.** The tester is shown by their initial until they pick demo photos in Edit profile.
 - **A full week for everyone.** If too few demo people fit both ways, the week is filled with people who match what the tester asked for.
 - **Still true:** the single approves everything, yes and no are buttons, nothing leaves the device.
 
 ## How the demo behaves
 
-- Asking a demo friend (Tom, Priya, Sam, Jess) makes their line arrive after two seconds. The tester keeps or hides each one. Two kept lines unlock the intros.
+- Asking a demo friend (Tom, Priya, Sam, Jess) makes their line arrive after two seconds. The tester keeps or hides each one. Two kept lines are enough to continue; more is fine.
 - The blurb is built from templates in `src/lib/blurb.ts` using the kept lines and first name.
-- Intros respect the tester's "I'd like to meet" and the other person's. The last intro of the week arrives through a second hop ("Introduced by Sam, a friend of Priya").
-- "Say hi" opens membership (I4) the first time. "Pay" records the tap, shows "This is a prototype. No payment was taken." and continues as paid. "Not now" records the tap and goes back.
+- Intros respect the tester's "I'd like to meet" and the other person's. The last intro of the week arrives through a second hop, labelled with the friend who wrote the line (for example "Introduced by Jess, a friend of Priya").
+- Intros arrive locked: the friend's line, no name, no face. "See who they are" opens membership (I4). "Pay" records the tap, shows "This is a prototype. No payment was taken." and reveals the intros. "Not now" records the tap and goes back to the locked cards.
 - Every intro in the demo matches when the tester says hi, so the match, chat, plan and feedback screens can be reached from any card.
 - Chat replies are scripted per person with a short delay.
 - The end card appears after I8, or after ten minutes of use, once.

@@ -143,8 +143,7 @@ const vouch: VouchService = {
   pinnedFor(personId) {
     if (personId === YOU_ID) {
       const ok = get().vouches.filter((v) => v.status === 'approved');
-      const pinned = ok.filter((v) => v.pinned);
-      return pinned.length ? pinned : ok.slice(0, 2);
+      return [...ok.filter((v) => v.pinned), ...ok.filter((v) => !v.pinned)];
     }
     return pinnedVouchesFor(personId);
   },
@@ -159,9 +158,6 @@ function rewrite(line: string) {
 }
 
 const intros: IntrosService = {
-  preview(who) {
-    return pickIntros(who, INTROS_PER_WEEK).map((p) => ({ id: `i-${p.personId}`, personId: p.personId, viaMatchmaker: p.viaMatchmaker, chain: p.chain }));
-  },
   ensureWeek() {
     const s = get();
     if (!s.you) return [];
