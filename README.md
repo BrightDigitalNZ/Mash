@@ -37,7 +37,7 @@ npm run lint
 npm run build:web
 ```
 
-Writes `dist/`. `scripts/postbuild-web.mjs` adds `robots.txt`, writes `<meta name="robots" content="noindex">` into `index.html`, and lists any URL found in the bundle so you can confirm nothing is fetched from a third party. `vercel.json` adds an `X-Robots-Tag` header and rewrites every path to `index.html` so links such as `/vouch` and `/invite` open directly.
+Writes `dist/`. `scripts/postbuild-web.mjs` moves library assets out of any `node_modules` folder (static hosts do not upload folders with that name, which once left the live site without its font), checks the six font files are in the build, adds `robots.txt`, writes `<meta name="robots" content="noindex">` into `index.html`, and lists any URL found in the bundle so you can confirm nothing is fetched from a third party. `vercel.json` adds an `X-Robots-Tag` header and rewrites every path to `index.html` so links such as `/vouch` and `/invite` open directly.
 
 The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel project `crux-prototype`. To redeploy, build and then run `npx vercel deploy --prod` from a folder holding the contents of `dist/` plus `vercel.json`, or import the repository in Vercel (framework: Other); `vercel.json` already sets the build command and output directory.
 
@@ -56,7 +56,9 @@ The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel pr
 | `PROTOTYPE_URL` | https://crux-prototype-eta.vercel.app | Public URL of the web build, used in the share sheet text |
 | `END_CARD_AFTER_MINUTES` | 10 | When the end card appears on its own |
 
-Brand colours and type are in `src/theme/index.ts`. Every line of copy is in `src/lib/copy.ts`. The typeface is loaded in one place, `app/_layout.tsx`.
+Brand colours and type are in `src/theme/index.ts`. Every line of copy is in `src/lib/copy.ts`. The typeface is loaded in one place, `app/_layout.tsx`, from the files in `assets/fonts/`.
+
+The opening film on the welcome screen is `assets/video/intro.mp4` (H.264, 480 x 854, about 1.6 MB). It plays muted on a loop with a sound button. Replace the file to change it, and replace `assets/photos/hero.jpg` with its first frame, which shows before the film starts. The web version is `src/components/HeroVideo.web.tsx`; iOS and Android use `src/components/HeroVideo.tsx`.
 
 ## Photos
 

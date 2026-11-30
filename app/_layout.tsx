@@ -15,13 +15,15 @@ import { PHONE_HEIGHT, PHONE_WIDTH, brand } from '@/theme';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 // Figtree, bundled with the app. The one place the typeface is loaded; swap files here.
+// The files live in assets/fonts, not node_modules: static hosts such as Vercel do not
+// upload any folder called node_modules, which would leave the web build without its font.
 const FONT_FILES = {
-  Figtree_400Regular: require('@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf'),
-  Figtree_500Medium: require('@expo-google-fonts/figtree/500Medium/Figtree_500Medium.ttf'),
-  Figtree_600SemiBold: require('@expo-google-fonts/figtree/600SemiBold/Figtree_600SemiBold.ttf'),
-  Figtree_700Bold: require('@expo-google-fonts/figtree/700Bold/Figtree_700Bold.ttf'),
-  Figtree_800ExtraBold: require('@expo-google-fonts/figtree/800ExtraBold/Figtree_800ExtraBold.ttf'),
-  Figtree_900Black: require('@expo-google-fonts/figtree/900Black/Figtree_900Black.ttf'),
+  Figtree_400Regular: require('../assets/fonts/Figtree_400Regular.ttf'),
+  Figtree_500Medium: require('../assets/fonts/Figtree_500Medium.ttf'),
+  Figtree_600SemiBold: require('../assets/fonts/Figtree_600SemiBold.ttf'),
+  Figtree_700Bold: require('../assets/fonts/Figtree_700Bold.ttf'),
+  Figtree_800ExtraBold: require('../assets/fonts/Figtree_800ExtraBold.ttf'),
+  Figtree_900Black: require('../assets/fonts/Figtree_900Black.ttf'),
 };
 
 const subscribeHydration = (cb: () => void) => useStore.persist.onFinishHydration(cb);

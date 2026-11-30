@@ -39,6 +39,30 @@ if (!html.includes('name="robots" content="noindex')) {
 }
 fs.writeFileSync(indexPath, html);
 
+// Static hosts such as Vercel do not upload any folder called node_modules. Expo puts
+// library assets (icons, and fonts if they are loaded from a package) under
+// assets/node_modules, so those would 404 once deployed. Move them and repoint the bundle.
+const vendored = path.join(dir, 'assets', 'node_modules');
+if (fs.existsSync(vendored)) {
+  fs.renameSync(vendored, path.join(dir, 'assets', 'vendor'));
+  const walkJs = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walkJs(path.join(d, e.name)) : [path.join(d, e.name)]));
+  for (const f of walkJs(dir).filter((f) => /\.(js|html|css|json)$/.test(f))) {
+    const src = fs.readFileSync(f, 'utf8');
+    if (src.includes('assets/node_modules/')) fs.writeFileSync(f, src.split('assets/node_modules/').join('assets/vendor/'));
+  }
+}
+const stray = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'node_modules' ? [path.join(d, e.name)] : stray(path.join(d, e.name))) : []));
+const strays = stray(dir);
+if (strays.length) {
+  console.error('These folders would not be uploaded by the host:', strays);
+  process.exit(1);
+}
+const fontsInBuild = fs.readdirSync(path.join(dir, 'assets'), { recursive: true }).filter((f) => String(f).endsWith('.ttf'));
+if (fontsInBuild.length < 6) {
+  console.error(`Expected the six Figtree font files in the build, found ${fontsInBuild.length}.`);
+  process.exit(1);
+}
+
 // Hard rule 1: nothing leaves the device. Fail the build if the bundle references a
 // third-party host. (Allowed: nothing. Fonts and photos are bundled.)
 const allowed = ['http://www.w3.org', 'http://localhost', 'https://localhost', 'http://schemas', 'https://reactjs.org', 'https://react.dev', 'https://github.com', 'https://docs.expo.dev', 'https://expo.dev', 'https://reactnative.dev', 'https://fb.me', 'https://facebook.github.io', 'https://developer.mozilla.org', 'https://necolas.github.io', 'https://zustand.docs', 'https://docs.pmnd.rs', 'https://react-native-async-storage', 'https://www.npmjs.com', 'https://nodejs.org', 'http://www.npmjs.com', 'https://semver.org', 'https://git.io'];

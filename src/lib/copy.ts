@@ -10,6 +10,8 @@ export const copy = {
     single: "I'm single",
     friend: 'Set up a friend',
     what: 'What is Crux?',
+    soundOn: 'Play sound',
+    soundOff: 'Mute',
     cards: [
       { title: 'Every intro comes with a reference.', body: 'A friend vouches for every person you meet. You see who vouched and what they said.' },
       { title: 'Pre-vetted by people you trust.', body: 'Nobody gets in without a vouch. No strangers, no swiping.' },

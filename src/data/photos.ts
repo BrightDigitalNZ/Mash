@@ -15,6 +15,8 @@ export const photos = {
   'nina-1': require('../../assets/photos/nina-1.jpg'),
   'ruby-1': require('../../assets/photos/ruby-1.jpg'),
   'ruth-1': require('../../assets/photos/ruth-1.jpg'),
+  'scene-date': require('../../assets/photos/scene-date.jpg'),
+  'scene-friends': require('../../assets/photos/scene-friends.jpg'),
   'sophie-1': require('../../assets/photos/sophie-1.jpg'),
   'you-1': require('../../assets/photos/you-1.jpg'),
   'you-2': require('../../assets/photos/you-2.jpg'),

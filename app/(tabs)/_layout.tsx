@@ -13,10 +13,10 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarStyle: { backgroundColor: c.tabBar, borderTopColor: c.border, height: 64, paddingTop: 6 },
+        tabBarStyle: { backgroundColor: c.tabBar, borderTopColor: c.border, height: 68, paddingTop: 6 },
         tabBarActiveTintColor: c.tabActive,
         tabBarInactiveTintColor: c.tabInactive,
-        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, marginTop: 2 },
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 12.5, marginTop: 2 },
         tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20, lineHeight: 24 }}>{GLYPHS[route.name] ?? '·'}</Text>,
         sceneStyle: { backgroundColor: c.background },
       })}

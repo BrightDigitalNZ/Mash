@@ -1,7 +1,7 @@
 // M3. Matchmaker home. Status only, never who a friend was introduced to.
 import { router } from 'expo-router';
 
-import { Avatar, Button, Card, Row, Screen, Stack, T, Wordmark, useTheme } from '@/components/ui';
+import { Avatar, Button, Card, Photo, Row, Screen, Stack, T, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { usePairingDecision, useVouchedFriends } from '@/services';
 
@@ -14,6 +14,7 @@ export default function VouchTab() {
       <Wordmark size={28} />
       <T v="title" style={{ marginTop: 16 }}>{copy.m3.title}</T>
       <Stack style={{ marginTop: 16 }}>
+        {friends.length === 0 ? <Photo id="scene-friends" style={{ aspectRatio: 1.25 }} /> : null}
         {friends.length === 0 ? <Card><T muted>{copy.m3.empty}</T></Card> : null}
         {friends.map((f) => (
           <Card key={f.id}>

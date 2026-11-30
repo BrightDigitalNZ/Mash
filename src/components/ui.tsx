@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { copy } from '@/lib/copy';
 import { photo } from '@/data/photos';
 import { useScheme } from '@/services';
-import { brand, radius, schemes, spacing, TAP_TARGET, type Colors, type } from '@/theme';
+import { brand, fonts, radius, schemes, spacing, TAP_TARGET, type Colors, type } from '@/theme';
 
 export function useTheme() {
   const scheme = useScheme();
@@ -148,7 +148,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
         style,
       ]}
     >
-      {loading ? <ActivityIndicator color={fg} /> : <RNText style={[type.button, small && { fontSize: 14, lineHeight: 18 }, { color: fg }]}>{label}</RNText>}
+      {loading ? <ActivityIndicator color={fg} /> : <RNText style={[type.button, small && { fontSize: 15, lineHeight: 20 }, { color: fg }]}>{label}</RNText>}
     </Pressable>
   );
 }
@@ -195,7 +195,7 @@ export function Pill({ label, small }: { label: string; small?: boolean }) {
   const { c } = useTheme();
   return (
     <View style={[styles.pill, { backgroundColor: c.accent }, small && { paddingVertical: 3, paddingHorizontal: 9 }]}>
-      <RNText style={[small ? type.label : type.captionStrong, { color: c.accentText, letterSpacing: small ? 0.4 : 0 }]}>{label}</RNText>
+      <RNText style={[type.captionStrong, small && { fontSize: 13, lineHeight: 17 }, { color: c.accentText }]}>{label}</RNText>
     </View>
   );
 }
@@ -204,7 +204,7 @@ export function Tick({ children }: { children: ReactNode }) {
   const { c } = useTheme();
   return (
     <Row gap={spacing.md} style={{ alignItems: 'flex-start' }}>
-      <RNText style={{ color: c.success, fontSize: 16, lineHeight: 23 }}>✓</RNText>
+      <RNText style={{ color: c.success, fontSize: 17, lineHeight: 25 }}>✓</RNText>
       <T style={{ flex: 1 }}>{children}</T>
     </Row>
   );
@@ -337,7 +337,7 @@ export function PrototypeLabel() {
   const { c } = useTheme();
   return (
     <View style={{ paddingVertical: 4, paddingHorizontal: 8, alignItems: 'center', backgroundColor: c.card }} accessibilityRole="text">
-      <RNText style={[type.label, { color: c.textMuted, letterSpacing: 0.4, fontSize: 10, textAlign: 'center' }]}>{copy.prototypeLabel}</RNText>
+      <RNText style={[type.label, { color: c.textMuted, letterSpacing: 0.2, fontSize: 11.5, textAlign: 'center' }]}>{copy.prototypeLabel}</RNText>
     </View>
   );
 }
@@ -355,11 +355,11 @@ const styles = StyleSheet.create({
   header: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
   chev: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   card: { borderRadius: radius.lg, padding: spacing.lg },
-  button: { minHeight: 52, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
+  button: { minHeight: 54, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
   buttonSmall: { minHeight: TAP_TARGET, paddingHorizontal: spacing.lg, alignSelf: 'flex-start' },
-  chip: { minHeight: 38, paddingHorizontal: 14, paddingVertical: 8, borderRadius: radius.pill, borderWidth: 1, justifyContent: 'center' },
+  chip: { minHeight: 42, paddingHorizontal: 16, paddingVertical: 9, borderRadius: radius.pill, borderWidth: 1, justifyContent: 'center' },
   pill: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingVertical: 5, paddingHorizontal: 12 },
-  input: { minHeight: 52, borderRadius: radius.md, borderWidth: 1, paddingHorizontal: 14, fontFamily: 'Figtree_400Regular', fontSize: 16 },
+  input: { minHeight: 54, borderRadius: radius.md, borderWidth: 1.5, paddingHorizontal: 16, fontFamily: fonts.regular, fontSize: 17 },
   sheetBackdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   sheet: { width: '100%', borderRadius: radius.xl, padding: spacing.xl },
 });
