@@ -11,6 +11,10 @@ export const copy = {
   feedbackBanner: 'Give feedback any time. It takes two minutes',
 
   welcome: {
+    // The elevator pitch. It has to make sense to a single person and to a friend alike.
+    pitch: 'The right person is one friend away.',
+    // Two lines on purpose, so the last word never sits alone on a narrow phone.
+    proof: 'No swiping. No strangers.\nNobody can browse you.',
     single: "I'm single",
     friend: 'Introduce a friend',
     what: 'How it works',

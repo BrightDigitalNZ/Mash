@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeroVideo } from '@/components/HeroVideo';
-import { Button, FadeToBackground, Tagline, TextLink, Wordmark, useTheme } from '@/components/ui';
+import { Button, FadeToBackground, T, Tagline, TextLink, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { setDoor, useYou } from '@/services';
 import { brand, radius, spacing, type } from '@/theme';
@@ -39,9 +39,13 @@ export default function Welcome() {
         </Pressable>
       </View>
       <View style={{ paddingHorizontal: spacing.xl, marginTop: -64, paddingBottom: Math.max(insets.bottom, spacing.lg), gap: spacing.sm }}>
-        <View style={{ alignItems: 'center', gap: 6, marginBottom: spacing.lg }}>
+        <View style={{ alignItems: 'center', gap: 6 }}>
           <Wordmark size={56} />
           <Tagline />
+        </View>
+        <View style={{ alignItems: 'center', gap: spacing.md, marginTop: spacing.lg, marginBottom: spacing.xl }}>
+          <T v="title" center>{copy.welcome.pitch}</T>
+          <T v="captionStrong" center color={brand.blush}>{copy.welcome.proof}</T>
         </View>
         <Button label={copy.welcome.single} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/hook'); }} />
         <Button label={copy.welcome.friend} variant="secondary" onPress={() => { setDoor('friend'); router.push('/introduce'); }} />
