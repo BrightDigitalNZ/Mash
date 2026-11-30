@@ -2,7 +2,7 @@
 // replace the mocks in src/services/mock without touching a screen.
 
 import type {
-  DateFeedback, DatePlan, DealBreakers, Extras, Intro, Match, Membership, Person, Tone, Vouch, VouchedFriend,
+  DateFeedback, DatePlan, DealBreakers, Extras, Gender, Intro, Match, Membership, Person, Tone, Vouch, VouchedFriend, WantsToMeet,
 } from '@/types';
 import type { Draft } from '@/store';
 
@@ -44,7 +44,11 @@ export interface VouchService {
   pinnedFor(personId: string): Vouch[];
 }
 
+export type IntroPreview = { id: string; personId: string; viaMatchmaker: string; chain?: string };
+
 export interface IntrosService {
+  /** The tease: who this week's intros would be for someone like this. Faces are shown blurred. */
+  preview(who: { gender: Gender; wantsToMeet: WantsToMeet }): IntroPreview[];
   /** Builds this week's intros for the tester once they are live. Idempotent. */
   ensureWeek(): Intro[];
   sayHi(introId: string): { match: Match | null };

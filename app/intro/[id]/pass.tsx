@@ -27,15 +27,15 @@ export default function Pass() {
     const r = await shareText(`${copy.pass.shareText(person.firstName)} ${link}`);
     if (r === 'copied') setToast(copy.share.copied);
     else if (r === 'shared') done();
-    else if (r === 'unavailable') setToast('Sharing is not available here. On a phone this opens the share sheet.');
+    else if (r === 'unavailable') setToast(copy.share.unavailable);
   };
 
   if (!person.shareableCardOn) {
     return (
       <Screen footer={<Button label={copy.intros.notForMe} onPress={done} />}>
         <Stack gap={12}>
-          <T v="title">Noted.</T>
-          <T muted>{`${person.firstName} won't know. Nobody is told why.`}</T>
+          <T v="title">{copy.pass.notedTitle}</T>
+          <T muted>{copy.pass.notedBody(person.firstName)}</T>
         </Stack>
       </Screen>
     );
@@ -45,7 +45,7 @@ export default function Pass() {
     <Screen
       footer={
         <>
-          <Button label={copy.pass.passOn(person.firstName, person.gender)} onPress={passOn} />
+          <Button label={copy.pass.passOn(person.gender)} onPress={passOn} />
           <Button label={copy.pass.noThanks} variant="ghost" onPress={done} />
         </>
       }

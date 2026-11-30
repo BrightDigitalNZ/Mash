@@ -53,14 +53,16 @@ const profile: ProfileService = {
       city: d.city || 'Sydney',
       gender: d.gender ?? 'woman',
       wantsToMeet: d.wantsToMeet ?? 'everyone',
-      photos: d.photos.length ? d.photos : ['you-1', 'you-2', 'you-3'],
+      photos: d.photos,
       blurb: existing?.blurb ?? '',
       dealBreakers: d.dealBreakers,
       extras: d.extras,
       shareableCardOn: existing?.shareableCardOn ?? false,
       mutualFriends: 0,
     };
-    patch({ you, door: 'single' });
+    // If who they want to meet changed and nothing has happened yet, rebuild the week.
+    const changed = !!existing && (existing.gender !== you.gender || existing.wantsToMeet !== you.wantsToMeet);
+    patch((s) => ({ you, door: 'single', intros: changed && s.matches.length === 0 ? [] : s.intros }));
     return you;
   },
   setBlurb(text: string, tone: Tone | null) {
@@ -157,6 +159,9 @@ function rewrite(line: string) {
 }
 
 const intros: IntrosService = {
+  preview(who) {
+    return pickIntros(who, INTROS_PER_WEEK).map((p) => ({ id: `i-${p.personId}`, personId: p.personId, viaMatchmaker: p.viaMatchmaker, chain: p.chain }));
+  },
   ensureWeek() {
     const s = get();
     if (!s.you) return [];
@@ -239,7 +244,7 @@ const ai: AiService = {
     const s = get();
     const you = s.you;
     return draftBlurbs({
-      firstName: you?.firstName ?? 'You',
+      firstName: you?.firstName ?? (s.draft.firstName.trim() || 'You'),
       vouches: s.vouches.filter((v) => v.status === 'approved'),
       dealBreakers: you?.dealBreakers ?? s.draft.dealBreakers,
       interests: you?.extras.interests ?? s.draft.extras.interests,

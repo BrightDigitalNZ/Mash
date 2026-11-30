@@ -1,4 +1,4 @@
-// S3a. Deal-breakers. Six optional one-tap chips. Skip is always available.
+// Deal-breakers. Six optional one-tap chips, reached from Edit profile.
 import { router } from 'expo-router';
 import { useState } from 'react';
 
@@ -28,7 +28,6 @@ function fromHeight(cm?: number) {
 export default function DealBreakersScreen() {
   const draft = useDraft();
   const [d, setD] = useState<DealBreakers>(draft.dealBreakers);
-  const answered = Object.values(d).filter(Boolean).length;
 
   const set = (key: Key, value: string) => {
     const current = key === 'heightCm' ? fromHeight(d.heightCm) : d[key];
@@ -39,7 +38,8 @@ export default function DealBreakersScreen() {
   };
   const go = (save: boolean) => {
     services.profile.setDealBreakers(save ? d : {});
-    router.push('/signup/more');
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/me');
   };
 
   return (
@@ -48,7 +48,7 @@ export default function DealBreakersScreen() {
       step="Optional"
       footer={
         <>
-          <Button label={copy.dealBreakers.cta} onPress={() => go(true)} disabled={answered === 0} />
+          <Button label={copy.dealBreakers.cta} onPress={() => go(true)} />
           <Button label={copy.dealBreakers.skip} variant="ghost" onPress={() => go(false)} />
         </>
       }

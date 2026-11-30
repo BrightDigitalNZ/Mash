@@ -32,7 +32,7 @@ export default function MatchScreen() {
         </View>
       </FadeIn>
       <Stack>
-        <Toggle label={copy.match.tell(via)} note={copy.match.tellNote(via, gender(via))} value={match.tellMatchmakerA} onValueChange={(v) => services.intros.tellMatchmaker(match.id, v)} />
+        <Toggle label={copy.match.tell(via)} note={copy.match.tellNote(gender(via))} value={match.tellMatchmakerA} onValueChange={(v) => services.intros.tellMatchmaker(match.id, v)} />
       </Stack>
     </Screen>
   );

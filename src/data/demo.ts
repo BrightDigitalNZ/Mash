@@ -128,7 +128,7 @@ export const SINGLES: Person[] = [
 
 // Vouches on the singles. Two per person, the first is pinned.
 export const VOUCHES: Vouch[] = [
-  v('leo', 'Tom', 'Flatmates, 3 years', 'Best cook I know. Terrible at karaoke.', true),
+  v('leo', 'Tom', 'Football team, 6 years', 'Feeds ten people without breaking a sweat. Laughs at his own jokes.', true),
   v('leo', 'Jess', 'School friends', 'The one who remembers your birthday and your dog’s birthday.'),
   v('mia', 'Priya', 'Uni friends, 8 years', 'Kind, sharp, terrible at mini golf. The friend everyone calls first.', true),
   v('mia', 'Tom', 'Through Priya', 'Turns a boring night into a good one without trying.'),
@@ -174,6 +174,10 @@ export function pinnedVouchesFor(personId: string) {
   return pinned.length ? pinned : all.slice(0, 2);
 }
 
+function wanted(wants: WantsToMeet, them: Person) {
+  return wants === 'everyone' || (wants === 'women' && them.gender === 'woman') || (wants === 'men' && them.gender === 'man');
+}
+
 function compatible(you: { gender: Gender; wantsToMeet: WantsToMeet }, them: Person) {
   const youWantThem = you.wantsToMeet === 'everyone' || (you.wantsToMeet === 'women' && them.gender === 'woman') || (you.wantsToMeet === 'men' && them.gender === 'man');
   const theyWantYou = them.wantsToMeet === 'everyone' || (them.wantsToMeet === 'women' && you.gender === 'woman') || (them.wantsToMeet === 'men' && you.gender === 'man');
@@ -185,15 +189,18 @@ function compatible(you: { gender: Gender; wantsToMeet: WantsToMeet }, them: Per
 export function pickIntros(you: { gender: Gender; wantsToMeet: WantsToMeet }, count: number) {
   const leads = ['nico', 'dan', 'zoe', 'ava', 'jordan', 'ruth', 'sophie', 'nina', 'ruby', 'mateo', 'jack', 'leo', 'mia'];
   const ordered = [...SINGLES].sort((a, b) => leads.indexOf(b.id) - leads.indexOf(a.id));
-  const fits = ordered.filter((p) => compatible(you, p));
-  const chosen = fits.slice(0, count);
+  const mutual = ordered.filter((p) => compatible(you, p));
+  // The demo always shows a full week. If too few people fit both ways, fill with people
+  // who match what the tester asked for.
+  const oneWay = ordered.filter((p) => !mutual.includes(p) && wanted(you.wantsToMeet, p));
+  const chosen = [...mutual, ...oneWay].slice(0, count);
   return chosen.map((p, i) => {
     const vouch = pinnedVouchesFor(p.id)[0];
     const secondHop = i === chosen.length - 1 && chosen.length > 1;
     return {
       personId: p.id,
       viaMatchmaker: secondHop ? 'Sam' : vouch.matchmakerFirstName,
-      chain: secondHop ? 'Vouched by Sam, a friend of Priya' : undefined,
+      chain: secondHop ? 'Introduced by Sam, a friend of Priya' : undefined,
       // In the demo the first intro always matches when you say hi; the others do too, so a tester can see the flow from any card.
       theySaidHi: true,
     };
@@ -203,20 +210,20 @@ export function pickIntros(you: { gender: Gender; wantsToMeet: WantsToMeet }, co
 // Scripted chat replies, per person. The first reply references the vouch.
 export const CHAT_SCRIPTS: Record<string, string[]> = {
   mia: ["Priya says you're terrible at karaoke. True?", "Ha. I'm worse at mini golf. Rematch over a drink instead?", "Thursday works for me. Somewhere with a decent wine list?"],
-  leo: ["Tom says you're the best cook he knows. Big claim.", 'Depends who is judging. I can do a decent Sunday roast.', "I'm free Thursday if you want to test that."],
-  dan: ['Sam vouched for you. He does not do that lightly.', 'I finish nights on Wednesday, so Thursday I am human again.', 'There is a bar near Central that does a proper negroni.'],
+  leo: ["Tom says you're the best cook he knows. I thought that was me.", 'Only one way to settle it. I do a decent Sunday roast.', "I'm free Thursday if you want to judge."],
+  dan: ['Sam introduced us. He does not do that lightly.', 'I finish nights on Wednesday, so Thursday I am human again.', 'There is a bar near Central that does a proper negroni.'],
   jordan: ['Sam says you will drive two hours to move a couch. Good to know.', 'I have a couch. Joking. Mostly.', 'Coffee Thursday? I know a bakery that is worth the ride.'],
   ava: ["Jess said you'd be fun. She is usually right.", 'How do you feel about climbing? No pressure. Pancakes after either way.', 'Thursday evening is good for me.'],
   ruby: ['Jess says you are worth getting up early for. Big call.', 'Dawn swim Thursday? I promise it is warmer than it looks.', 'Bronte, 6:30. Coffee after, on me.'],
-  nina: ['Tom vouched for you, and Tom does not like anyone.', 'I finish at the bakery by two most days. Thursday afternoon?', 'I will bring something with too much butter in it.'],
+  nina: ['Tom introduced us, and Tom does not like anyone.', 'I finish at the bakery by two most days. Thursday afternoon?', 'I will bring something with too much butter in it.'],
   sophie: ['Ava says you are good in a crisis. I have a plant emergency.', 'Thursday after work? I promise to text back this time.', 'There is a bar in Enmore with good light and bad wine. Perfect.'],
   jack: ['Sam says you laugh first and think later. Same.', 'Thursday I knock off at four. Dinner at mine or somewhere neutral?', 'Neutral it is. The Rose, seven?'],
-  mateo: ['My sister vouched for you, which means I will hear about it if I mess this up.', 'Surf is small Thursday morning. Coffee after?', 'Seven at the Rose works too. Less sand.'],
+  mateo: ['My sister introduced us, which means I will hear about it if I mess this up.', 'Surf is small Thursday morning. Coffee after?', 'Seven at the Rose works too. Less sand.'],
   hannah: ['Priya told me you show up every time. That is my favourite quality in a person.', 'I have a free Thursday, which almost never happens.', 'Pub quiz? I warn you, I am competitive.'],
   marcus: ['Tom says you can cook. I can build the table.', 'Thursday after work suits me. Somewhere quiet?', 'There is a wine bar in Surry Hills with good light.'],
   ruth: ['Jess speaks very highly of you, and she is hard to impress.', 'I am free most weekdays now, which is still a novelty.', 'Lunch Thursday? Somewhere near the water.'],
   nico: ['Sam says you ask good questions. I have a few of my own.', 'Thursday I am not working. Gig or a drink?', 'There is a small bar in Newtown with a good jukebox.'],
-  zoe: ['Jess vouched for you. She has good taste in people and terrible taste in dumplings.', 'Thursday? I know a place. Pickle can stay home.', 'Seven okay? It gets busy.'],
+  zoe: ['Jess introduced us. She has good taste in people and terrible taste in dumplings.', 'Thursday? I know a place. Pickle can stay home.', 'Seven okay? It gets busy.'],
 };
 
 export const DEFAULT_PLAN = { day: 'Thursday', time: '7:00 pm', venue: 'The Rose Hotel, Chippendale' };

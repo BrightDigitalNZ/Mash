@@ -16,21 +16,21 @@ export default function Invite() {
   const accept = () => {
     if (preview) { router.replace('/(tabs)/matchmaker'); return; }
     services.vouch.acceptInvite('Priya');
-    router.replace('/signup/profile');
+    router.replace('/signup/tease');
   };
 
   return (
     <Screen
       footer={
         <>
-          <Button label={preview ? 'Done, show me my vouches' : copy.m2.accept} onPress={accept} />
-          <Button label={copy.m2.notNow} variant="ghost" onPress={() => (preview ? router.replace('/(tabs)/matchmaker') : router.replace('/'))} />
+          <Button label={preview ? copy.m2.previewDone : copy.m2.accept} onPress={accept} />
+          {!preview ? <Button label={copy.m2.notNow} variant="ghost" onPress={() => router.replace('/')} /> : null}
         </>
       }
     >
       <Stack gap={16}>
         <Wordmark size={32} />
-        {preview ? <Sim>This is what {p.name || 'your friend'} will see when they open your invite.</Sim> : null}
+        {preview ? <Sim>{copy.m2.preview(p.name || 'your friend')}</Sim> : null}
         <T v="title">{copy.m2.title(from)}</T>
         <T muted>{copy.m2.body}</T>
         <VouchCard name={from} how={how} line={line} />

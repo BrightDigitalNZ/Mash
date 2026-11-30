@@ -18,10 +18,16 @@ export function draftBlurbs({ firstName, vouches, dealBreakers, interests }: Inp
   const wants = dealBreakers.lookingFor ? ` Looking for ${dealBreakers.lookingFor.toLowerCase()}.` : '';
 
   const warm = `${names[0] ?? 'A friend'} puts it simply: "${first}." ${names[1] ?? 'Another'} adds: "${second}."${job}${likes} The kind of person people are glad they met.${wants}`;
-  const funny = `According to ${names[0] ?? 'a friend'}, ${firstName} is "${first.toLowerCase()}." ${names[1] ?? 'Someone else'} says "${second.toLowerCase()}," which sounds like a warning and is actually a compliment.${job}${likes}`;
-  const straight = `${firstName}.${job} Friends say: ${first.toLowerCase()}; ${second.toLowerCase()}.${likes}${wants}`;
+  const funny = `According to ${names[0] ?? 'a friend'}, ${firstName} is "${soften(first)}." ${names[1] ?? 'Someone else'} says "${soften(second)}," which sounds like a warning and is actually a compliment.${job}${likes}`;
+  const straight = `${firstName}.${job} Friends say: ${soften(first)}; ${soften(second)}.${likes}${wants}`;
 
   return { warm: squeeze(warm), funny: squeeze(funny), straight: squeeze(straight) };
+}
+
+// Lower-case only the first letter, and leave "I" alone, so a line reads on mid-sentence.
+function soften(s: string) {
+  if (/^I\b/.test(s)) return s;
+  return s.charAt(0).toLowerCase() + s.slice(1);
 }
 
 function squeeze(s: string) {

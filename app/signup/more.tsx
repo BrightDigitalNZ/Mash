@@ -1,9 +1,9 @@
-// S3b. Add more. Collapsed by default. One group at a time, never a form.
+// More about you. Optional extras, one group at a time. Reached from Edit profile.
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, Chip, Field, Row, Screen, Sim, Stack, T, useTheme } from '@/components/ui';
+import { Button, Card, Chip, Field, Row, Screen, Sim, Stack, T } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { services, useDraft } from '@/services';
 import type { Extras, Prompt } from '@/types';
@@ -14,9 +14,7 @@ const GROUPS = ['Voice intro', 'Prompts', 'Interests', 'Everything else'] as con
 type Group = (typeof GROUPS)[number];
 
 export default function More() {
-  const { c } = useTheme();
   const draft = useDraft();
-  const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<Group>('Voice intro');
   const [e, setE] = useState<Extras>(draft.extras);
   const [recording, setRecording] = useState<number | null>(null);
@@ -26,7 +24,8 @@ export default function More() {
 
   const save = () => {
     services.profile.setExtras(e);
-    router.push('/signup/vouches');
+    if (router.canGoBack()) router.back();
+    else router.replace('/(tabs)/me');
   };
 
   const toggleRecord = () => {
@@ -52,10 +51,7 @@ export default function More() {
       <Stack gap={18}>
         <T v="title">{copy.more.title}</T>
         <T muted>{copy.more.body}</T>
-        {!open ? (
-          <Button label={copy.more.open} variant="secondary" onPress={() => setOpen(true)} />
-        ) : (
-          <>
+        <>
             <Row wrap>{GROUPS.map((g) => <Chip key={g} label={g} selected={group === g} onPress={() => setGroup(g)} />)}</Row>
 
             {group === 'Voice intro' && (
@@ -105,9 +101,7 @@ export default function More() {
                 <Field label="Music" value={e.music ?? ''} onChangeText={(t) => setE({ ...e, music: t })} placeholder="Anything with a horn section" />
               </Stack>
             )}
-            <View style={{ height: 1, backgroundColor: c.border }} />
-          </>
-        )}
+        </>
       </Stack>
     </Screen>
   );

@@ -1,4 +1,4 @@
-// M3. Matchmaker home. Status only, never who a friend was introduced to.
+// M3. The Friends tab: people the tester has introduced. Status only, never who a friend was matched with.
 import { router } from 'expo-router';
 
 import { Avatar, Button, Card, Photo, Row, Screen, Stack, T, Wordmark, useTheme } from '@/components/ui';
@@ -10,7 +10,7 @@ export default function VouchTab() {
   const friends = useVouchedFriends();
   const pairing = usePairingDecision();
   return (
-    <Screen footer={<Button label={friends.length ? copy.m3.cta : copy.welcome.friend} onPress={() => router.push('/vouch')} />}>
+    <Screen footer={<Button label={friends.length ? copy.m3.cta : copy.m3.first} onPress={() => router.push('/introduce')} />}>
       <Wordmark size={28} />
       <T v="title" style={{ marginTop: 16 }}>{copy.m3.title}</T>
       <Stack style={{ marginTop: 16 }}>
@@ -31,13 +31,13 @@ export default function VouchTab() {
         {friends.length && pairing !== 'yes' ? (
           <Card onPress={() => router.push('/pairing')} accessibilityLabel={copy.m4.title} style={{ borderWidth: 1, borderColor: c.accent }}>
             <T v="bodyStrong">{copy.m4.title}</T>
-            <T v="caption" muted style={{ marginTop: 4 }}>Crux thinks two people you know could work.</T>
+            <T v="caption" muted style={{ marginTop: 4 }}>{copy.m3.pairingCard}</T>
           </Card>
         ) : null}
         {pairing === 'yes' ? (
           <Card onPress={() => router.push('/worked')} accessibilityLabel={copy.m5.title}>
             <T v="bodyStrong">{copy.m5.title}</T>
-            <T v="caption" muted style={{ marginTop: 4 }}>Both of them agreed to tell you.</T>
+            <T v="caption" muted style={{ marginTop: 4 }}>{copy.m3.workedCard}</T>
           </Card>
         ) : null}
         <T v="caption" faint>{copy.m3.note}</T>

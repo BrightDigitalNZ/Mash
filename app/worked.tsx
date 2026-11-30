@@ -1,4 +1,4 @@
-// M5. Your vouch worked. Only in the demo path where both agreed to tell the matchmaker.
+// M5. Your intro worked. Only in the demo path where both agreed to tell the matchmaker.
 import { router } from 'expo-router';
 
 import { Avatar, Button, Card, Photo, Screen, Stack, T, Wordmark } from '@/components/ui';
@@ -12,7 +12,7 @@ export default function Worked() {
     <Screen
       footer={
         <>
-          <Button label={copy.m5.cta} onPress={() => router.replace('/vouch')} />
+          <Button label={copy.m5.cta} onPress={() => router.replace('/introduce')} />
           <Button label={copy.m5.done} variant="ghost" onPress={() => router.replace('/(tabs)/matchmaker')} />
         </>
       }
@@ -28,7 +28,7 @@ export default function Worked() {
               <Avatar id={a?.photos[0]} size={52} />
               <Avatar id={b?.photos[0]} size={52} />
             </Stack>
-            <T v="caption" muted style={{ flex: 1 }}>They both agreed to tell you. That is the only reason you are seeing this.</T>
+            <T v="caption" muted style={{ flex: 1 }}>{copy.m5.note}</T>
           </Stack>
         </Card>
       </Stack>

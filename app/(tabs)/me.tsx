@@ -43,12 +43,12 @@ export default function Me() {
                 <T v="caption" muted>{copy.me.viewAs} ›</T>
               </Stack>
             </Row>
-            {approved.length ? <Row style={{ marginTop: 12 }}><Pill label={copy.approve.vouchedBy(approved.map((v) => v.matchmakerFirstName))} small /></Row> : null}
+            {approved.length ? <Row style={{ marginTop: 12 }}><Pill label={copy.friends.introducedBy(approved.map((v) => v.matchmakerFirstName))} small /></Row> : null}
           </Card>
         ) : (
           <Card>
             <T muted>{copy.me.notSetUp}</T>
-            <Button label={copy.me.setUp} small style={{ marginTop: 12 }} onPress={() => router.push('/signup/start')} />
+            <Button label={copy.me.setUp} small style={{ marginTop: 12 }} onPress={() => router.push('/signup/tease')} />
           </Card>
         )}
         {you ? <Button label={copy.me.edit} variant="secondary" onPress={() => router.push('/signup/profile')} /> : null}
@@ -63,7 +63,7 @@ export default function Me() {
                 <T v="caption" muted numberOfLines={2}>{approved[0] ? `“${approved[0].line}”` : you.blurb}</T>
               </Stack>
             </Row>
-            <T v="caption" faint style={{ marginTop: 8 }}>This is the card a friend can pass on.</T>
+            <T v="caption" faint style={{ marginTop: 8 }}>{copy.me.cardPreview}</T>
           </Card>
         ) : null}
 

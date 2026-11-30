@@ -1,4 +1,5 @@
-// S3. Show who you are.
+// Edit profile. Reached from the Me tab. Everything here is changeable later; the sign-up
+// itself only asks for the essentials.
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
@@ -14,10 +15,11 @@ const GENDERS: { v: Gender; l: string }[] = [{ v: 'woman', l: 'Woman' }, { v: 'm
 const WANTS: { v: WantsToMeet; l: string }[] = [{ v: 'women', l: 'Women' }, { v: 'men', l: 'Men' }, { v: 'everyone', l: 'Everyone' }];
 const CITIES = ['Sydney', 'Melbourne', 'Brisbane', 'Auckland'];
 
-export default function Profile() {
+export default function EditProfile() {
   const { c } = useTheme();
   const d = useDraft();
-  const ok = d.firstName.trim().length > 0 && !!d.gender && !!d.wantsToMeet && d.photos.length === 3;
+  const ok = d.firstName.trim().length > 0 && !!d.gender && !!d.wantsToMeet;
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/me'));
   const togglePhoto = (k: string) => {
     const has = d.photos.includes(k);
     if (!has && d.photos.length >= 3) return;
@@ -25,10 +27,10 @@ export default function Profile() {
   };
 
   return (
-    <Screen back step="Step 3 of 4" footer={<Button label={copy.profile.cta} disabled={!ok} onPress={() => { services.profile.commitDraft(); router.push('/signup/dealbreakers'); }} />}>
+    <Screen back footer={<Button label={copy.profile.cta} disabled={!ok} onPress={() => { services.profile.commitDraft(); back(); }} />}>
       <Stack gap={18}>
         <T v="title">{copy.profile.title}</T>
-        <Field label={copy.profile.firstName} value={d.firstName} onChangeText={(t) => services.profile.updateDraft({ firstName: t })} placeholder="Your first name" autoCapitalize="words" autoCorrect={false} maxLength={20} />
+        <Field label={copy.profile.firstName} value={d.firstName} onChangeText={(t) => services.profile.updateDraft({ firstName: t })} autoCapitalize="words" autoCorrect={false} maxLength={20} />
         <Stack gap={8}>
           <T v="captionStrong" muted>{copy.profile.city}</T>
           <Row wrap>{CITIES.map((x) => <Chip key={x} label={x} selected={d.city === x} onPress={() => services.profile.updateDraft({ city: x })} />)}</Row>
@@ -54,7 +56,7 @@ export default function Profile() {
                 <Pressable key={k} onPress={() => togglePhoto(k)} accessibilityRole="button" accessibilityLabel={`Photo ${k.replace('you-', '')}`} accessibilityState={{ selected: sel }} style={{ width: '31%', aspectRatio: 0.8 }}>
                   <Image source={photo(k)} style={{ width: '100%', height: '100%', borderRadius: radius.md, opacity: sel ? 1 : 0.75 }} contentFit="cover" />
                   {sel ? (
-                    <View style={{ position: 'absolute', top: 6, right: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ position: 'absolute', top: 6, right: 6, width: 26, height: 26, borderRadius: 13, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
                       <T v="captionStrong" color={c.accentText}>{idx + 1}</T>
                     </View>
                   ) : null}
@@ -63,6 +65,10 @@ export default function Profile() {
             })}
           </View>
           <Sim>{copy.profile.photosSim}</Sim>
+        </Stack>
+        <Stack gap={10}>
+          <Button label={copy.profile.dealBreakers} variant="secondary" onPress={() => router.push('/signup/dealbreakers')} />
+          <Button label={copy.profile.more} variant="secondary" onPress={() => router.push('/signup/more')} />
         </Stack>
       </Stack>
     </Screen>

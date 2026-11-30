@@ -267,7 +267,15 @@ export function Progress({ value }: { value: number }) {
   );
 }
 
-export function Photo({ id, style, radiusValue = radius.xl, label }: { id: string; style?: ImageStyle; radiusValue?: number; label?: string }) {
+export function Photo({ id, style, radiusValue = radius.xl, label, blur }: { id: string; style?: ImageStyle; radiusValue?: number; label?: string; blur?: boolean }) {
+  // A blurred photo is scaled up a little inside a clipped box so its soft edges do not show.
+  if (blur) {
+    return (
+      <View style={[{ width: '100%', aspectRatio: 4 / 5, borderRadius: radiusValue, overflow: 'hidden' }, style as ViewStyle]}>
+        <Image source={photo(id)} style={{ width: '100%', height: '100%', transform: [{ scale: 1.14 }] }} contentFit="cover" blurRadius={Platform.OS === 'web' ? 11 : 22} accessible={false} />
+      </View>
+    );
+  }
   return <Image source={photo(id)} style={[{ width: '100%', aspectRatio: 4 / 5, borderRadius: radiusValue }, style]} contentFit="cover" transition={150} accessibilityLabel={label ?? ''} accessible={!!label} />;
 }
 
@@ -287,7 +295,7 @@ export function VouchCard({ name, how, line, pinned, children }: { name: string;
   return (
     <Card>
       <Row style={{ justifyContent: 'space-between' }}>
-        <Pill label={`Vouched by ${name}`} small />
+        <Pill label={`Introduced by ${name}`} small />
         {pinned ? <T v="label" muted>PINNED</T> : null}
       </Row>
       <T v="quote" style={{ marginTop: 10 }}>“{line}”</T>
@@ -331,6 +339,31 @@ export function FadeIn({ children, delay = 0, style }: { children: ReactNode; de
     Animated.timing(op, { toValue: 1, duration: 260, delay, useNativeDriver: Platform.OS !== 'web' }).start();
   }, [op, delay]);
   return <Animated.View style={[{ opacity: op }, style]}>{children}</Animated.View>;
+}
+
+function rgba(hex: string, alpha: number) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+}
+
+// A soft fade from a photo or film into the screen colour. A true gradient on the web;
+// on iOS and Android, many thin bands with an eased opacity, which reads as smooth.
+export function FadeToBackground({ height = 200 }: { height?: number }) {
+  const { c } = useTheme();
+  const base: ViewStyle = { position: 'absolute', left: 0, right: 0, bottom: -1, height };
+  if (Platform.OS === 'web') {
+    const g = `linear-gradient(to bottom, ${rgba(c.background, 0)} 0%, ${rgba(c.background, 0.06)} 20%, ${rgba(c.background, 0.22)} 42%, ${rgba(c.background, 0.5)} 62%, ${rgba(c.background, 0.8)} 80%, ${rgba(c.background, 0.95)} 92%, ${c.background} 100%)`;
+    return <View pointerEvents="none" style={[base, { backgroundImage: g } as ViewStyle]} />;
+  }
+  const bands = 48;
+  return (
+    <View pointerEvents="none" style={base}>
+      {Array.from({ length: bands }).map((_, i) => {
+        const t = (i + 1) / bands;
+        return <View key={i} style={{ flex: 1, backgroundColor: c.background, opacity: t * t * (3 - 2 * t) }} />;
+      })}
+    </View>
+  );
 }
 
 export function PrototypeLabel() {

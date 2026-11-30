@@ -39,6 +39,7 @@ export default function FullProfile() {
 
   return (
     <Screen padded={false} back footer={isYou ? undefined : <Button label={copy.profileView.sayHiTo(person.firstName)} onPress={sayHi} />}>
+      {person.photos.length === 0 ? <View style={{ paddingHorizontal: spacing.xl }}><Card><T muted>{copy.profileView.noPhotos}</T></Card></View> : null}
       <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }}>
         {person.photos.map((p, i) => (
           <View key={p} style={{ width: 390, maxWidth: '100%', paddingHorizontal: spacing.xl }}>
@@ -70,7 +71,7 @@ export default function FullProfile() {
             <T v="caption">{v}</T>
           </Row>
         ))}
-        {!isYou && membership.status === 'free' ? <T v="caption" faint>Your first intros are free to view.</T> : null}
+        {!isYou && membership.status === 'free' ? <T v="caption" faint>{copy.profileView.freeNote}</T> : null}
         <View style={{ height: 1, backgroundColor: c.border }} />
       </Stack>
     </Screen>

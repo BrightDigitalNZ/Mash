@@ -106,7 +106,7 @@
       h('div', { class: 'body' }, [
         h('div', null, [
           h('p', { class: 'wordmark', 'aria-label': 'Crux', text: 'crux' }),
-          h('p', { class: 'tagline', text: 'VOUCHED FOR. NOT SWIPED.' }),
+          h('p', { class: 'tagline', text: 'INTRODUCED. NOT SWIPED.' }),
         ]),
         h('div', null, [
           h('h1', { tabindex: '-1', text: 'Tell us what you think.' }),
@@ -270,7 +270,7 @@
     return h('section', { class: 'screen done' }, [
       h('div', { class: 'body' }, [
         h('div', { class: 'tick', 'aria-hidden': 'true', text: '✓' }),
-        h('h1', { tabindex: '-1', text: 'Thanks. That is everything.' }),
+        h('h1', { tabindex: '-1', text: "Thanks heaps, that's everything :)" }),
         h('p', { class: 'note', style: 'font-size:18px', text: 'Your answers are with the founders. They will read every one.' }),
       ]),
       h('div', { class: 'foot' }, [

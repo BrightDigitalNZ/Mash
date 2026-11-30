@@ -1,14 +1,14 @@
 # Crux prototype
 
-A clickable prototype of Crux, a dating app where every member is vouched for by a friend. Built from the brief of 30 November 2026 ("Crux prototype: brief for Claude Code"). Demo data only. No backend, no accounts, nothing leaves the device.
+A clickable prototype of Crux, a dating app where every member is introduced by a friend. Built from the brief of 30 November 2026 ("Crux prototype: brief for Claude Code"). Demo data only. No backend, no accounts, nothing leaves the device.
 
-Tagline: **Vouched for. Not swiped.**
+Tagline: **Introduced. Not swiped.**
 
 ## What it is
 
 - One Expo codebase (React Native, TypeScript, Expo Router, SDK 58) that runs on iOS, Android and the web.
 - The web export is what gets emailed to friends. It is a single static page with client-side routing, so it works on any static host. On desktop widths the app sits inside a centred phone frame.
-- Every screen from the brief's 18-screen journey: welcome (S0), Door 1 (S1 to S7), Door 2 (M1 to M5), intros to date (I1 to I8), the tab bar, the Me tab and the end card.
+- The journey from the brief, simplified on 30 November 2026 at the founders' direction (see "Changes from the brief" below): welcome, a blurred tease, a three-step sign-up, intros to date (I1 to I8), the friend's side (M1 to M5), four tabs and the end card.
 - All state lives in one store persisted to device storage (AsyncStorage on native, localStorage on web). "Reset demo" on the Me tab clears it.
 
 ## The survey
@@ -37,7 +37,7 @@ npm run lint
 npm run build:web
 ```
 
-Writes `dist/`. `scripts/postbuild-web.mjs` moves library assets out of any `node_modules` folder (static hosts do not upload folders with that name, which once left the live site without its font), checks the six font files are in the build, adds `robots.txt`, writes `<meta name="robots" content="noindex">` into `index.html`, and lists any URL found in the bundle so you can confirm nothing is fetched from a third party. `vercel.json` adds an `X-Robots-Tag` header and rewrites every path to `index.html` so links such as `/vouch` and `/invite` open directly.
+Writes `dist/`. `scripts/postbuild-web.mjs` moves library assets out of any `node_modules` folder (static hosts do not upload folders with that name, which once left the live site without its font), checks the six font files are in the build, adds `robots.txt`, writes `<meta name="robots" content="noindex">` into `index.html`, and lists any URL found in the bundle so you can confirm nothing is fetched from a third party. `vercel.json` adds an `X-Robots-Tag` header and rewrites every path to `index.html` so links such as `/introduce` and `/invite` open directly.
 
 The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel project `crux-prototype`. To redeploy, build and then run `npx vercel deploy --prod` from a folder holding the contents of `dist/` plus `vercel.json`, or import the repository in Vercel (framework: Other); `vercel.json` already sets the build command and output directory.
 
@@ -47,7 +47,7 @@ The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel pr
 
 | Value | Default | What |
 | --- | --- | --- |
-| `MIN_VOUCHES` | 2 | Approved vouches needed before a profile is live |
+| `MIN_VOUCHES` | 2 | Friends' lines the single must keep before their profile is live |
 | `PRICE_LABEL` | A$99 | Membership price shown on I4 |
 | `PRICE_PER_WEEK_LABEL` | A$1.90 | Weekly equivalent shown on I4 |
 | `MEMBERSHIP_MONTHS` | 12 | Membership length |
@@ -84,9 +84,12 @@ The data types in `src/types/index.ts` match section 8 of the brief, including `
 
 ```
 app/                    Expo Router screens
-  index.tsx             S0 welcome
-  signup/               S1 start, S2 selfie, S3 profile, S3a dealbreakers, S3b more, S4 vouches, S5 approve, S6 blurb, S7 live
-  (tabs)/               intros (I1), matchmaker (M3, the "Vouch" tab), chats, me
+  index.tsx             Welcome: opening film, one-line description, two doors
+  signup/tease.tsx      The tease: two taps, then this week's three intros with faces blurred
+  signup/friends.tsx    Get introduced: ask friends, read each line, keep or hide it
+  signup/blurb.tsx      How we'd introduce you: first name and the AI-drafted blurb
+  signup/profile.tsx    Edit profile (from the Me tab), with deal-breakers and extras behind it
+  (tabs)/               intros (I1), matchmaker (M3, the "Friends" tab), chats, me
   intro/[id]/           I2 full profile, I3 pass on
   membership.tsx        I4
   match/[id].tsx        I5
@@ -94,7 +97,7 @@ app/                    Expo Router screens
   plan/[id].tsx         I7
   feedback/[id].tsx     I8
   end.tsx               end card
-  vouch.tsx             M1 vouch for a friend (the share link opens this)
+  introduce.tsx         M1 introduce a friend (the share link opens this; /vouch redirects here)
   invite.tsx            M2 what your friend sees (the invite link opens this)
   pairing.tsx           M4
   worked.tsx            M5
@@ -103,54 +106,67 @@ src/theme/              brand tokens, dark and light schemes, type scale
 src/lib/copy.ts         all on-screen copy
 src/lib/blurb.ts        the templated "AI" blurb in three tones
 src/lib/share.ts        share sheet (native Share, Web Share API, clipboard fallback)
-src/data/demo.ts        singles, matchmakers, vouches, intro picking, chat scripts
+src/data/demo.ts        singles, friends, their lines, intro picking, chat scripts
 src/data/photos.ts      generated photo registry
 src/services/           typed interfaces and the mock implementation
 src/store/              the persisted Zustand store
-src/components/ui.tsx   the component kit
+src/components/         ui.tsx (component kit), IntroPager.tsx (intro cards, plain or blurred), HeroVideo
 scripts/                gen-photos.mjs, postbuild-web.mjs
 public/robots.txt       disallows everything
 ```
 
+## Wording
+
+The word "vouch" is not used on screen. A friend **introduces** you, and what they write is their **line** about you. The pill on every card reads "Introduced by Priya". In the code the data type is still `Vouch` and the service is still `vouch`, matching the brief's data model; only the on-screen words changed. All copy is in `src/lib/copy.ts`.
+
+## Changes from the brief
+
+Made on 30 November 2026 after the founders tried the first version and found the flow confusing.
+
+- **Tease first.** Tapping "I'm single" asks two things (I'm a, I'd like to meet) and shows this week's three intros with faces blurred. The blur lifts once two friends have introduced the tester.
+- **Sign-up is three screens, not nine.** The simulated phone number and selfie screens (S1, S2) are now one line of text on the tease. Deal-breakers and extras (S3a, S3b) moved behind Edit profile on the Me tab. Asking friends and approving what they wrote (S4, S5) are one screen with Keep and Hide. The blurb (S6) shows one draft with "Try another" and "Edit". The "You're live" screen (S7) is gone; the tester lands on their intros.
+- **Photos are optional.** The tester is shown by their initial until they pick demo photos in Edit profile.
+- **A full week for everyone.** If too few demo people fit both ways, the week is filled with people who match what the tester asked for.
+- **Still true:** the single approves everything, yes and no are buttons, nothing leaves the device.
+
 ## How the demo behaves
 
-- S1 and S2 are simulated. No SMS, no camera, no permission prompt.
-- Asking a demo friend to vouch (S4) makes their vouch arrive after two seconds. The tester's own vouches come from Tom and Priya, with Sam and Jess available too.
-- The blurb (S6) is built from templates in `src/lib/blurb.ts` using the approved vouch lines, chips and first name. The consent line is shown once.
-- Intros respect the tester's "who do you want to meet" and the other person's. Mia and Leo lead when they fit. The last intro of the week arrives through a second hop ("Vouched by Sam, a friend of Priya").
+- Asking a demo friend (Tom, Priya, Sam, Jess) makes their line arrive after two seconds. The tester keeps or hides each one. Two kept lines unlock the intros.
+- The blurb is built from templates in `src/lib/blurb.ts` using the kept lines and first name.
+- Intros respect the tester's "I'd like to meet" and the other person's. The last intro of the week arrives through a second hop ("Introduced by Sam, a friend of Priya").
 - "Say hi" opens membership (I4) the first time. "Pay" records the tap, shows "This is a prototype. No payment was taken." and continues as paid. "Not now" records the tap and goes back.
 - Every intro in the demo matches when the tester says hi, so the match, chat, plan and feedback screens can be reached from any card.
 - Chat replies are scripted per person with a short delay.
 - The end card appears after I8, or after ten minutes of use, once.
-- Door 2: vouching for a friend shows the tester what the friend receives (M2 as a preview), then the Vouch tab (M3). A pairing card (M4) appears there, and agreeing leads to M5.
-- Opening `/invite` directly plays the real M2: Priya's vouch is waiting for approval after the tester builds their profile.
+- Introducing a friend shows the tester what the friend receives (M2 as a preview), then the Friends tab (M3). A pairing card (M4) appears there, and agreeing leads to M5.
+- Opening `/invite` directly plays the real M2: Priya's line is waiting for the tester to keep or hide.
 
 ## Simulated here, needed in the real app
 
 - Phone number sign-in with an SMS code, and age verification.
 - Selfie liveness check against profile photos, with deletion after the check.
 - Photo upload from the device, with moderation.
-- Real vouch links and invites: a vouch written by a friend has to reach the right single's account.
-- Vouch approval, pinning and "ask for a change" as a real conversation between the two people.
-- AI blurb generation from vouches and photos, with the consent recorded.
+- Real introduction links and invites: a line written by a friend has to reach the right single's account.
+- Keeping, hiding, pinning and "ask for a change" as a real exchange between the two people.
+- AI blurb generation from friends' lines and photos, with the consent recorded.
 - Intro selection: who gets introduced to whom, weekly, respecting preferences, mutual friends and the second-hop chain.
 - Matching: both sides saying hi, and the "tell the matchmaker" double consent.
 - Payment: one A$99 purchase through the app stores, with receipts and refunds.
 - Chat between two devices, with moderation, block and report.
 - Date planning and the "share plan with a friend" safety feature.
 - Post-date check-in and what, if anything, the matchmaker learns.
-- Matchmaker home: live status of each vouched friend, the pairing suggestion and "your vouch worked".
+- Friends tab: live status of each friend introduced, the pairing suggestion and "your intro worked".
 - Shareable cards and passing an intro on to a friend.
-- Push notifications for new intros, vouches and messages.
+- Push notifications for new intros, friends' lines and messages.
 - Account deletion, data export and the privacy policy.
 
 ## Suggestions not in the brief
 
 Listed only. None are built.
 
-- A "why this intro" line under the vouch pill, naming the mutual friend count and the preference that matched.
-- Let a matchmaker write a second line later ("an update from Priya") without resubmitting the whole vouch.
-- A short voice note from the matchmaker in place of the written vouch.
+- A "why this intro" line under the "Introduced by" pill, naming the mutual friend count and the preference that matched.
+- Let a friend write a second line later ("an update from Priya").
+- A short voice note from the friend in place of the written line.
 - A weekly "intros arrive Monday" countdown on an empty I1.
 - A single "pause" switch on the Me tab, since the membership copy promises it.
-- A one-tap "thank your matchmaker" after a good date.
+- A one-tap "thank your friend" after a good date.

@@ -22,7 +22,7 @@ export default function TabsLayout() {
       })}
     >
       <Tabs.Screen name="intros" options={{ title: copy.tabs.intros, tabBarAccessibilityLabel: copy.tabs.intros }} />
-      <Tabs.Screen name="matchmaker" options={{ title: copy.tabs.vouch, tabBarAccessibilityLabel: copy.tabs.vouch }} />
+      <Tabs.Screen name="matchmaker" options={{ title: copy.tabs.friends, tabBarAccessibilityLabel: copy.tabs.friends }} />
       <Tabs.Screen name="chats" options={{ title: copy.tabs.chats, tabBarAccessibilityLabel: copy.tabs.chats }} />
       <Tabs.Screen name="me" options={{ title: copy.tabs.me, tabBarAccessibilityLabel: copy.tabs.me }} />
     </Tabs>
