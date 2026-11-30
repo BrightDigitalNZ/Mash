@@ -43,6 +43,7 @@ If the script is edited later, use Deploy, Manage deployments, edit, Version: Ne
 
 - **Responses**: one row per submission. Columns A to N are the timestamp, the 11 answers, the "most I would pay" amount and the email.
 - The question about the name Crux was added after the sheet's script was deployed, so its answer is stored at the start of the comments column (N) as `Name: Love it | ...`. To give it its own column, add `text_(a.q12)` to the row in `google-apps-script.gs` and redeploy the script as a new version.
+- The question "If it wasn't called Crux, what would you call it?" (q13, added 1 December 2026) travels the same way, straight after the name answer: `Name: Not sure | Instead: Nudge | ...`. The Answers tab splits both back out into their own columns.
 - **Summary**: the measures from the founders' survey document (singles only where it says so), next to the "encouraging" and "worrying" thresholds. The formulas match on option text, so if wording changes in `questions.js`, change the formulas too.
 
 ## Running it locally

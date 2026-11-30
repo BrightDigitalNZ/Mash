@@ -149,6 +149,18 @@ Made on 30 November 2026 after the founders tried the first version and found th
 - **A full week for everyone.** If too few demo people fit both ways, the week is filled with people who match what the tester asked for.
 - **Still true:** the single approves everything, yes and no are buttons, nothing leaves the device.
 
+Made on 1 December 2026 after the first 20 survey responses. The biggest objections were "why not just ask my friends?" (6 of 20), privacy, and not understanding the idea from the first screen.
+
+- **The pitch is on the welcome screen.** It now reads "The right person is one friend away." with "No swiping. No strangers. Nobody can browse you." under it. This replaces the earlier decision to keep that screen to the logo, tagline and buttons. The line has to work for a single person and for a friend, so it does not address either one alone.
+- **Reach past your own circle.** A friend with nobody in mind can pass the ask on to one of their own friends (`/introduce?...&via=Tom&line=...`). That person does not know the single, so they skip the line and only pick. The hook, "How it works" and the ask message all say this.
+- **The friend's job in one line.** The friend's first screen says "You don't browse anyone. You write a line about your friend, then pick people you already know."
+- **Why these two.** For each pick the friend can tap one reason (same sense of humour, same values, same pace of life, just a hunch). It goes into the message, and the single's intro card shows "Why you two". On the single's side the reason is demo data.
+- **Privacy is stated where it matters.** On the hook, on the ask screen ("Friends only see what they wrote") and under the yes and no buttons ("Passing is private").
+- **One tap to pick a friend, one button to send.** The ask screen used to open, edit and send a draft per friend, and a tester who had "added 2 people" could not move on. Tapping a friend now picks them, one message goes to everyone picked, and the button reads "Ask 2 friends".
+- **The hook is written in full sentences.** A tester found the clipped ones hard to follow.
+- **The film starts on its second shot.** The first second was filmed upside down and testers found it odd.
+- **Price unchanged** at A$99, by the founders' decision.
+
 ## How the demo behaves
 
 - Asking a demo friend opens a draft message. Sending it marks them as asked and nothing else. "Skip ahead to their replies" makes every friend asked so far reply. The tester keeps or hides each line; two kept lines are enough to continue, more is fine.

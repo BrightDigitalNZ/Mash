@@ -26,10 +26,13 @@ export const copy = {
   hook: {
     title: 'Your friends know someone great.',
     sub: "They've just never thought to introduce you. Crux gives them the nudge.",
+    // Full sentences, because testers found the clipped ones hard to follow. Reach comes
+    // first: it is the answer to "why not just ask a mate?".
     points: [
-      { title: 'No endless swiping.', body: 'Only people a friend has put their name to.' },
-      { title: 'Harder to ghost a friend of a friend.', body: "Everyone's connected, so everyone behaves." },
-      { title: "No monthly fee to remind you you're single.", body: 'Pay once. Go at your own pace.' },
+      { title: 'It reaches past your own circle.', body: "Friends can pass your ask on to their friends, so you meet people you'd never cross paths with. Every intro still comes with a name you trust." },
+      { title: 'It stays private.', body: 'Nobody can browse you. If you pass on someone, they never know, and your friends never see what you decide.' },
+      { title: 'People behave better.', body: "Everyone is a friend of a friend, so it's harder to ghost." },
+      { title: 'You pay once.', body: "There's no monthly fee. Go at your own pace." },
     ],
     cta: 'Show me how it works',
   },
@@ -39,7 +42,7 @@ export const copy = {
   example: {
     title: "Here's how it works",
     steps: [
-      { title: 'Ask your friends.', body: "They write a line about you, and introduce you to people they think you'd click with." },
+      { title: 'Ask your friends.', body: "They write a line about you, and introduce you to people they think you'd click with. If nobody comes to mind, they can pass your ask on to a friend." },
       { title: 'Meet their picks.', body: 'Each pick is asked first, so every intro is someone who wants to meet you. Your first one is free.' },
       { title: 'Say hi.', body: 'If they say hi too, you chat and plan a date. As many or as few as you like.' },
     ],
@@ -62,7 +65,16 @@ export const copy = {
 
   friends: {
     title: 'Ask your friends',
-    body: "Each one writes a line about you and introduces you to people they think you'd click with. Ask as many as you like. Two gets you started.",
+    body: "Tap the friends you want to ask. Each one writes a line about you and introduces you to people they think you'd click with. If nobody comes to mind, they can pass it on to a friend who might.",
+    privacy: 'Friends only see what they wrote. They never see who you meet or what you decide.',
+    messageLabel: 'Your message',
+    messageNote: 'Each friend gets this with their own name on it.',
+    editMessage: 'Edit',
+    doneEditing: 'Done',
+    greeting: (name: string) => `Hey ${name}!`,
+    messageBody: "I'm on Crux, a dating app where friends introduce friends. Would you write a line about me, and introduce me to anyone you think I'd click with? If nobody comes to mind, you can pass this on to a friend who might. Takes two minutes.",
+    sendAll: (n: number) => (n === 1 ? 'Ask 1 friend' : `Ask ${n} friends`),
+    pickMore: (n: number) => (n === 1 ? 'Pick one more friend' : 'Pick at least two friends'),
     permTitle: '“Crux” would like to access your contacts',
     permBody: "It's the quickest way to pick who to ask. We show you who's already on Crux, and we never message anyone without you.",
     permSim: "Prototype: nothing is read from your phone. You'll see made-up contacts.",
@@ -85,11 +97,11 @@ export const copy = {
     send: (name: string) => `Send to ${name}`,
     sendSim: 'Prototype: nothing is really sent.',
     share: 'Or send your link to a real friend',
-    shareText: "Hey! I'm on Crux, a dating app where friends introduce friends. Would you write a line about me, and introduce me to anyone you think I'd click with? Takes two minutes.",
+    shareText: "Hey! I'm on Crux, a dating app where friends introduce friends. Would you write a line about me, and introduce me to anyone you think I'd click with? If nobody comes to mind, you can pass this on to a friend who might. Takes two minutes.",
     waitTitle: 'Asked. Now you wait.',
     waitBody: 'In the real app each friend gets your message, and we tell you when they reply. This is a prototype, so nobody got it.',
     skip: 'Skip ahead to their replies',
-    needTwo: 'Ask at least two friends',
+    needTwo: 'Pick at least two friends',
     introducedBy: (names: string[]) => (names.length ? `Introduced by ${joinNames(names)}` : ''),
   },
 
@@ -152,8 +164,28 @@ export const copy = {
   m1: {
     title: 'Introduce a friend',
     titleFor: (name: string) => `${name} asked you for an intro`,
+    // The friend's whole job in one line. A tester asked whether friends "post" about someone
+    // and then browse for matches. They do neither.
+    job: "You don't browse anyone. You write a line about your friend, then pick people you already know.",
     body: "Tell their future date why they're worth meeting.",
     bodyFor: (name: string, g?: string) => `Two things: a line about ${name}, then anyone you think ${pro(g).subj}'d click with.`,
+    // Passed on: this friend does not know the single, so they only pick.
+    titleVia: (via: string, name: string) => `${via} thinks you might know someone for ${name}`,
+    bodyVia: (via: string, name: string, g?: string) => `${name} is a friend of ${via}'s. You don't need to know ${pro(g).obj}. Just pick anyone you think ${pro(g).subj}'d click with.`,
+    lineVia: (via: string, name: string) => `What ${via} wrote about ${name}`,
+    passTitle: 'Nobody comes to mind?',
+    passBody: (name: string, g?: string) => `Pass it on to a friend who knows more single people. ${name} still gets an intro with a name ${pro(g).subj} can trust.`,
+    passCta: 'Pass it on',
+    passed: 'Passed on',
+    passText: (name: string, g: string | undefined, line: string) => `Hey! My friend ${name} is single and on Crux, a dating app where friends introduce friends. I couldn't think of anyone for ${pro(g).obj}, but you might. Here's what I wrote about ${pro(g).obj}: "${line}" It takes two minutes:`,
+    // Why these two. One tap, so the intro is about the pair and not a line sent to everyone.
+    whyLabel: (pick: string, name: string) => `Why ${pick} and ${name}? Tap one.`,
+    whys: [
+      { label: 'Same sense of humour', sentence: 'You two have the same sense of humour.' },
+      { label: 'Same values', sentence: 'You two care about the same things.' },
+      { label: 'Same pace of life', sentence: 'You two live at the same pace.' },
+      { label: 'Just a hunch', sentence: 'Call it a hunch.' },
+    ],
     yourName: 'Your first name',
     firstName: 'Their first name',
     isA: (name: string) => `${name || 'Your friend'} is a`,
@@ -176,7 +208,8 @@ export const copy = {
     toSingleLabel: (name: string, g?: string) => `To ${name}, so ${pro(g).subj} can OK what you wrote`,
     toSingle: (name: string, line: string) => `Hey ${name}! I've introduced you on Crux, a dating app where friends introduce friends. Here's what I said about you: "${line}" It only goes on your profile if you OK it. Have a look:`,
     toPickLabel: (pick: string, name: string) => `To ${pick}, about ${name}`,
-    toPick: (pick: string, name: string, g: string | undefined, line: string) => `Hey ${pick}! I think you and my friend ${name} would be great together. Here's what I wrote about ${pro(g).obj}: "${line}" Have a look at ${pro(g).obj} on Crux. It's free and takes a minute:`,
+    toPick: (pick: string, name: string, g: string | undefined, line: string, why?: string) => `Hey ${pick}! I think you and my friend ${name} would be great together. ${why ? `${why} ` : ''}Here's what I wrote about ${pro(g).obj}: "${line}" Have a look at ${pro(g).obj} on Crux. It's free and takes a minute:`,
+    toPickVia: (pick: string, name: string, via: string, g: string | undefined, line: string, why?: string) => `Hey ${pick}! My friend ${via} has a friend, ${name}, who I think you'd be great with. ${why ? `${why} ` : ''}Here's what ${via} wrote about ${pro(g).obj}: "${line}" Have a look at ${pro(g).obj} on Crux. It's free and takes a minute:`,
     send: 'Send',
     sent: 'Sent',
     linkNote: 'Plus a link that opens Crux.',
@@ -185,6 +218,11 @@ export const copy = {
     doneSteps: (name: string, g: string | undefined, n: number) => [
       `${name} sees your line and decides whether to keep it.`,
       n > 0 ? `Your ${n === 1 ? 'pick makes' : `${n} picks each make`} a free profile before seeing ${name}. ${name} only meets the ones who say they're interested.` : `You can introduce ${name} to people any time from the Friends tab.`,
+      "If two of them hit it off, you'll hear about it. Only if they both agree.",
+    ],
+    doneStepsVia: (name: string, via: string, n: number) => [
+      n > 0 ? `Your ${n === 1 ? 'pick makes' : `${n} picks each make`} a free profile before seeing ${name}. ${name} only meets the ones who say they're interested.` : 'Nobody this time. Thanks for looking.',
+      `${name} sees that the intro came through you and ${via}, so there is always a name to trust.`,
       "If two of them hit it off, you'll hear about it. Only if they both agree.",
     ],
     doneCta: "See friends I've introduced",
@@ -205,6 +243,7 @@ export const copy = {
   meet: {
     title: (from: string) => `${from} thinks you'd be great with someone`,
     lineLabel: (from: string, name: string) => `What ${from} wrote about ${name}`,
+    why: (from: string) => `Why ${from} thought of you`,
     locked: (name: string) => `Make your profile to see ${name}`,
     teaser: (name: string, g?: string) => `It's free and takes a minute. ${name} only sees you if you say you're interested, and ${pro(g).subj} made ${pro(g).poss} profile the same way.`,
     cta: 'Create my profile',
@@ -260,6 +299,8 @@ export const copy = {
     freeMore: (byFriend: { name: string; n: number }[]) => `${byFriend.map((f, i) => (i === 0 ? `${f.name} has ${f.n} more for you` : `${f.name} has ${f.n}`)).join(', ')}.`,
     notForMe: 'Not for me',
     sayHi: 'Say hi',
+    why: (reason: string) => `Why you two: ${reason.toLowerCase()}`,
+    privacy: (friend: string) => `Passing is private. ${friend} never sees what you choose.`,
     empty: "That's everyone for now.",
     more: 'Meet more people: ask more friends',
     seeProfile: 'See full profile',

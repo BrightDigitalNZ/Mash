@@ -49,7 +49,10 @@ function validate(body) {
   }
   // The sheet's script writes fixed columns, so the name answer travels at the front of the
   // comments column. The Summary tab counts it from there.
-  if (out.q12) out.q11 = safeText(`Name: ${out.q12}${out.q11 ? ` | ${out.q11.trim()}` : ''}`, TEXT_MAX + 40);
+  // The suggested name rides along the same way, as "Instead: ...". A "|" inside it would
+  // break the split in the sheet, so it becomes "/".
+  const instead = (out.q13 || '').replace(/\|/g, '/').trim().slice(0, 80);
+  if (out.q12) out.q11 = safeText(`Name: ${out.q12}${instead ? ` | Instead: ${instead}` : ''}${out.q11 ? ` | ${out.q11.trim()}` : ''}`, TEXT_MAX + 140);
   return { ok: true, answers: out };
 }
 

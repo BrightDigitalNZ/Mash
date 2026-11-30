@@ -42,6 +42,14 @@ export function IntroPager({ items, isLocked, index, onIndexChange, onOpen }: Pr
   );
 }
 
+// The introducer's reason for the pair. In the demo it is picked per person from the same
+// reasons a friend can tap, never "just a hunch".
+function demoWhy(personId: string) {
+  const options = copy.m1.whys.slice(0, 3);
+  const n = [...personId].reduce((sum, ch) => sum + ch.charCodeAt(0), 0);
+  return options[n % options.length].label;
+}
+
 // Photo on top, words underneath.
 function CardShell({ photoId, blur, chip, aspect, children }: { photoId: string; blur?: boolean; chip?: string; aspect: number; children: ReactNode }) {
   const { c } = useTheme();
@@ -70,9 +78,10 @@ function IntroCard({ item, onOpen }: { item: PagerItem; onOpen?: (item: PagerIte
   const label = `${person.firstName}, ${person.age}. ${pill}. ${copy.intros.seeProfile}`;
 
   const card = (
-    <CardShell photoId={person.photos[0]} aspect={1.18}>
+    <CardShell photoId={person.photos[0]} aspect={1.32}>
       <T v="heading">{person.firstName}, {person.age}</T>
       <T v="quote" numberOfLines={3}>“{line}”</T>
+      <T v="captionStrong" muted>{copy.intros.why(demoWhy(person.id))}</T>
       <Pill label={pill} small />
     </CardShell>
   );

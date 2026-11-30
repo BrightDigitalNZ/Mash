@@ -70,10 +70,13 @@ export default function Intros() {
               <Button label={copy.intros.paywallCta} onPress={() => router.push('/membership')} />
             </View>
           ) : current ? (
+            <>
             <Row gap={spacing.xxl} style={{ justifyContent: 'center', marginTop: spacing.lg }}>
               <RoundButton glyph="×" label={copy.intros.notForMe} onPress={() => router.push(`/intro/${current.id}/pass`)} />
               <RoundButton glyph="♥" label={copy.intros.sayHi} accent onPress={() => sayHi(current.id)} />
             </Row>
+            <T v="caption" center faint style={{ marginTop: spacing.md, paddingHorizontal: spacing.lg, fontSize: 13, lineHeight: 18 }}>{copy.intros.privacy(current.viaMatchmaker)}</T>
+            </>
           ) : null}
         </>
       ) : null}

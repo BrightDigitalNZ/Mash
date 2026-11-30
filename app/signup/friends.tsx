@@ -1,9 +1,11 @@
-// Ask your friends. A simulated address book (people already on Crux first), a draft
-// message per friend that the single can edit and send, and their real link for real
-// friends. Replies are not shown here: asking and hearing back are separate moments.
+// Ask your friends. A simulated address book (people already on Crux first). Tapping a
+// friend picks them, one message goes to everyone picked, and one button sends it. An
+// earlier version made each friend a separate open, edit and send, and a tester who had
+// "added 2 people" could not move on. Replies are not shown here: asking and hearing back
+// are separate moments.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { TextInput, View } from 'react-native';
+import { Pressable, TextInput, View } from 'react-native';
 
 import { MIN_VOUCHES, PROTOTYPE_URL } from '../../config';
 import { Avatar, Button, Card, Overlay, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
@@ -19,21 +21,25 @@ export default function AskFriends() {
   const asked = useAsked();
   const vouches = useVouches();
   const allowed = useContactsAllowed();
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [message, setMessage] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
+  const [body, setBody] = useState<string>(copy.friends.messageBody);
+  const [editing, setEditing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
   const link = PROTOTYPE_URL ? `${PROTOTYPE_URL}/introduce?for=${encodeURIComponent(d.firstName.trim() || 'me')}&g=${d.gender ?? ''}&w=${d.wantsToMeet ?? ''}` : '(link to the prototype)';
   const enough = asked.length >= MIN_VOUCHES;
+  const total = asked.length + picked.length;
+  const firstPicked = MATCHMAKERS.find((m) => m.id === picked[0])?.firstName ?? MATCHMAKERS[0].firstName;
 
-  const open = (id: string, name: string) => {
-    setOpenId(id);
-    setMessage(`${copy.friends.message(name)} ${link}`);
-  };
-  const send = async (id: string) => {
-    await services.vouch.ask(id, message);
-    setOpenId(null);
+  const toggle = (id: string) => setPicked((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+  const sendAll = async () => {
+    for (const id of picked) {
+      const m = MATCHMAKERS.find((x) => x.id === id);
+      if (m) await services.vouch.ask(id, `${copy.friends.greeting(m.firstName)} ${body.trim()} ${link}`);
+    }
+    setPicked([]);
+    setEditing(false);
   };
   const share = async () => {
     const r = await shareText(`${copy.friends.shareText} ${link}`);
@@ -48,10 +54,19 @@ export default function AskFriends() {
   const row = (m: (typeof MATCHMAKERS)[number]) => {
     const replied = vouches.some((v) => v.matchmakerFirstName === m.firstName);
     const isAsked = asked.includes(m.id);
-    const isOpen = openId === m.id;
+    const on = picked.includes(m.id);
+    const done = replied || isAsked;
     return (
-      <View key={m.id} style={isOpen ? { backgroundColor: c.card, borderRadius: radius.lg, padding: 12 } : undefined}>
-        <Row style={{ justifyContent: 'space-between', minHeight: 52 }}>
+      <Pressable
+        key={m.id}
+        onPress={done ? undefined : () => toggle(m.id)}
+        disabled={done}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: on || done, disabled: done }}
+        accessibilityLabel={`Ask ${m.firstName}`}
+        style={({ pressed }) => [{ borderRadius: radius.lg, paddingHorizontal: 10, backgroundColor: on ? c.card : 'transparent', opacity: pressed ? 0.8 : 1 }]}
+      >
+        <Row style={{ justifyContent: 'space-between', minHeight: 56 }}>
           <Row gap={12} style={{ flex: 1 }}>
             <Avatar initial={m.firstName[0]} size={40} />
             <View style={{ flex: 1 }}>
@@ -61,24 +76,13 @@ export default function AskFriends() {
           </Row>
           {replied ? <T v="captionStrong" color={c.success}>{copy.friends.replied} ✓</T>
             : isAsked ? <T v="captionStrong" color={c.success}>{copy.friends.asked} ✓</T>
-            : !isOpen ? <Button label={copy.friends.ask} small variant="secondary" onPress={() => open(m.id, m.firstName)} accessibilityLabel={`Ask ${m.firstName}`} />
-            : <Button label={copy.cancel} small variant="ghost" onPress={() => setOpenId(null)} />}
+            : (
+              <View style={{ width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: on ? c.accent : c.secondaryBorder, backgroundColor: on ? c.accent : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                {on ? <T v="captionStrong" color={c.background}>✓</T> : null}
+              </View>
+            )}
         </Row>
-        {isOpen ? (
-          <Stack gap={10} style={{ marginTop: 8 }}>
-            <T v="captionStrong" muted>{copy.friends.draftLabel(m.firstName)}</T>
-            <TextInput
-              value={message}
-              onChangeText={setMessage}
-              multiline
-              accessibilityLabel={copy.friends.draftLabel(m.firstName)}
-              style={{ minHeight: 150, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.border, backgroundColor: c.background, color: c.text, padding: 14, fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' }}
-            />
-            <Button label={copy.friends.send(m.firstName)} onPress={() => send(m.id)} disabled={message.trim().length < 10} />
-            <Sim>{copy.friends.sendSim}</Sim>
-          </Stack>
-        ) : null}
-      </View>
+      </Pressable>
     );
   };
 
@@ -92,10 +96,18 @@ export default function AskFriends() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Screen back footer={<Button label={enough ? copy.friends.skip : copy.friends.needTwo} disabled={!enough} onPress={skipAhead} />}>
+      <Screen
+        back
+        footer={
+          picked.length > 0
+            ? <Button label={total >= MIN_VOUCHES ? copy.friends.sendAll(picked.length) : copy.friends.pickMore(MIN_VOUCHES - total)} disabled={total < MIN_VOUCHES || body.trim().length < 10} onPress={sendAll} />
+            : <Button label={enough ? copy.friends.skip : copy.friends.needTwo} disabled={!enough} onPress={skipAhead} />
+        }
+      >
         <Stack gap={16}>
           <T v="title">{copy.friends.title}</T>
           <T muted>{copy.friends.body}</T>
+          <T v="caption" color={c.accent}>{copy.friends.privacy}</T>
 
           {asked.length > 0 ? (
             <Card style={{ borderWidth: 1.5, borderColor: c.accent }}>
@@ -103,6 +115,26 @@ export default function AskFriends() {
               <T v="caption" muted style={{ marginTop: 4 }}>{copy.friends.waitBody}</T>
             </Card>
           ) : null}
+
+          {/* One message for everyone picked. Shown before the list so it is clear what goes out. */}
+          <Card>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <T v="captionStrong" muted>{copy.friends.messageLabel}</T>
+              <Button label={editing ? copy.friends.doneEditing : copy.friends.editMessage} small variant="ghost" onPress={() => setEditing((e) => !e)} />
+            </Row>
+            {editing ? (
+              <TextInput
+                value={body}
+                onChangeText={setBody}
+                multiline
+                accessibilityLabel={copy.friends.messageLabel}
+                style={{ minHeight: 150, marginTop: 6, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.border, backgroundColor: c.background, color: c.text, padding: 14, fontFamily: fonts.regular, fontSize: 16, lineHeight: 23, textAlignVertical: 'top' }}
+              />
+            ) : (
+              <T v="caption" muted numberOfLines={2} style={{ marginTop: 4 }}>{copy.friends.greeting(firstPicked)} {body.trim()}</T>
+            )}
+            {editing ? <T v="caption" faint style={{ marginTop: 8 }}>{copy.friends.messageNote} {copy.friends.sendSim}</T> : null}
+          </Card>
 
           {allowed ? (
             <>

@@ -19,7 +19,7 @@ export default function Meet() {
   const { c } = useTheme();
   const you = useYou();
   const ready = useBasicsReady();
-  const p = useLocalSearchParams<{ name?: string; from?: string; g?: string; line?: string }>();
+  const p = useLocalSearchParams<{ name?: string; from?: string; g?: string; line?: string; by?: string; why?: string }>();
   const name = (p.name ?? 'Kane').slice(0, 20);
   const from = (p.from ?? 'Teresa').slice(0, 20);
   const g = p.g === 'woman' || p.g === 'man' || p.g === 'non-binary' ? p.g : undefined;
@@ -27,10 +27,14 @@ export default function Meet() {
   const photoId = DEMO_PHOTO[g ?? 'man'];
   const [step, setStep] = useState<'teaser' | 'profile' | 'reveal' | 'yes' | 'no'>('teaser');
 
+  // When the ask was passed on, the line was written by the single's own friend.
+  const by = (p.by ?? '').trim().slice(0, 20) || from;
+  const why = copy.m1.whys.find((w) => w.label === p.why)?.label;
   const lineCard = (
     <Card>
-      <Pill label={copy.meet.lineLabel(from, name)} small />
+      <Pill label={copy.meet.lineLabel(by, name)} small />
       <T v="quote" style={{ marginTop: 10 }}>“{line}”</T>
+      {why ? <T v="captionStrong" color={c.accent} style={{ marginTop: 10 }}>{copy.meet.why(from)}: {why.toLowerCase()}</T> : null}
     </Card>
   );
 

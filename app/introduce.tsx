@@ -2,6 +2,10 @@
 // clear message to each person, sent from the friend's own phone. Reached from the
 // welcome screen, the Friends tab, and the link a single sends
 // (/introduce?for=Name&g=man&w=men), in which case the basics are already known.
+//
+// A friend with nobody in mind can pass the ask on to one of their own friends. That link
+// adds &via=Tom&line=..., and the person who opens it does not know the single, so they
+// skip the line and only pick. This is how an intro reaches past the single's own circle.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -22,15 +26,20 @@ const isWants = (v?: string): v is WantsToMeet => v === 'women' || v === 'men' |
 export default function IntroduceFriend() {
   const { c } = useTheme();
   const you = useYou();
-  const params = useLocalSearchParams<{ for?: string; g?: string; w?: string }>();
+  const params = useLocalSearchParams<{ for?: string; g?: string; w?: string; via?: string; line?: string }>();
   const askedBy = (params.for ?? '').trim().slice(0, 20);
+  const via = askedBy ? (params.via ?? '').trim().slice(0, 20) : '';
+  const viaLine = via ? (params.line ?? '').trim().slice(0, 150) : '';
+  const passedOn = !!via && viaLine.length > 0 && isGender(params.g) && isWants(params.w);
   const [step, setStep] = useState<'line' | 'picks' | 'tell' | 'done'>('line');
   const [me, setMe] = useState(you?.firstName ?? '');
   const [firstName, setFirstName] = useState(askedBy);
   const [gender, setGender] = useState<Gender | null>(isGender(params.g) ? params.g : null);
   const [wants, setWants] = useState<WantsToMeet | null>(isWants(params.w) ? params.w : null);
-  const [how, setHow] = useState('');
-  const [line, setLine] = useState('');
+  const [how, setHow] = useState(passedOn ? `Friend of ${via}` : '');
+  const [line, setLine] = useState(passedOn ? viaLine : '');
+  const [why, setWhy] = useState<Record<string, string>>({});
+  const [passed, setPassed] = useState(false);
   const [picks, setPicks] = useState<string[]>([]);
   const [sent, setSent] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
@@ -41,6 +50,18 @@ export default function IntroduceFriend() {
   const text = line.trim();
   const needBasics = !askedBy || !isGender(params.g) || !isWants(params.w);
   const ok = name.length > 0 && myName.length > 0 && how.trim().length > 0 && text.length >= 10 && !!gender && !!wants;
+  const q = encodeURIComponent;
+  const base = PROTOTYPE_URL || '(link to the prototype)';
+  const share = async (body: string) => {
+    const r = await shareText(body);
+    if (r === 'copied') setToast(copy.share.copied);
+    if (r === 'unavailable') setToast(copy.share.unavailable);
+    return r === 'shared' || r === 'copied';
+  };
+  const passOn = async () => {
+    const link = `${base}/introduce?for=${q(name)}&g=${gender}&w=${wants}&via=${q(passedOn ? via : myName)}&line=${q(text)}`;
+    if (await share(`${copy.m1.passText(name, g, text)} ${link}`)) setPassed(true);
+  };
 
   const save = () => {
     services.vouch.vouchForFriend({ firstName: name, howTheyKnow: how, line: text, picks });
@@ -52,24 +73,26 @@ export default function IntroduceFriend() {
       <Screen footer={<Button label={copy.m1.doneCta} onPress={() => router.replace('/(tabs)/matchmaker')} />}>
         <Stack gap={18}>
           <T v="title">{copy.m1.doneTitle}</T>
-          <Stack gap={12}>{copy.m1.doneSteps(name, g, picks.length).map((s) => <Tick key={s}>{s}</Tick>)}</Stack>
+          <Stack gap={12}>{(passedOn ? copy.m1.doneStepsVia(name, via, picks.length) : copy.m1.doneSteps(name, g, picks.length)).map((s) => <Tick key={s}>{s}</Tick>)}</Stack>
         </Stack>
       </Screen>
     );
   }
 
   if (step === 'tell') {
-    const q = encodeURIComponent;
-    const base = PROTOTYPE_URL || '(link to the prototype)';
+    const sentence = (p: string) => copy.m1.whys.find((w) => w.label === why[p])?.sentence;
     const messages = [
       ...(!askedBy ? [{ id: '__single', label: copy.m1.toSingleLabel(name, g), words: copy.m1.toSingle(name, text), link: `${base}/invite?from=${q(myName)}&how=${q(how.trim())}&line=${q(text)}` }] : []),
-      ...picks.map((p) => ({ id: p, label: copy.m1.toPickLabel(p, name), words: copy.m1.toPick(p, name, g, text), link: `${base}/meet?name=${q(name)}&from=${q(myName)}&g=${gender}&line=${q(text)}` })),
-    ];
+      ...picks.map((p) => ({
+        id: p,
+        pick: p,
+        label: copy.m1.toPickLabel(p, name),
+        words: passedOn ? copy.m1.toPickVia(p, name, via, g, text, sentence(p)) : copy.m1.toPick(p, name, g, text, sentence(p)),
+        link: `${base}/meet?name=${q(name)}&from=${q(myName)}&g=${gender}&line=${q(text)}${passedOn ? `&by=${q(via)}` : ''}${why[p] ? `&why=${q(why[p])}` : ''}`,
+      })),
+    ] as { id: string; pick?: string; label: string; words: string; link: string }[];
     const send = async (id: string, body: string) => {
-      const r = await shareText(body);
-      if (r === 'copied') setToast(copy.share.copied);
-      if (r === 'unavailable') setToast(copy.share.unavailable);
-      if (r === 'shared' || r === 'copied') setSent((x) => (x.includes(id) ? x : [...x, id]));
+      if (await share(body)) setSent((x) => (x.includes(id) ? x : [...x, id]));
     };
     return (
       <Screen back={() => setStep('picks')} step="3 of 3" footer={<Button label={copy.m1.finish} onPress={save} />}>
@@ -79,7 +102,14 @@ export default function IntroduceFriend() {
           {messages.map((m) => (
             <Card key={m.id}>
               <T v="captionStrong" color={c.accent}>{m.label}</T>
-              <T style={{ marginTop: 8 }}>{m.words}</T>
+              {/* Why these two: one tap, and the reason goes into the message. */}
+              {m.pick && !sent.includes(m.id) ? (
+                <View style={{ gap: 8, marginTop: 10 }}>
+                  <T v="caption" muted>{copy.m1.whyLabel(m.pick, name)}</T>
+                  <Row wrap>{copy.m1.whys.map((w) => <Chip key={w.label} label={w.label} selected={why[m.pick!] === w.label} onPress={() => setWhy((cur) => ({ ...cur, [m.pick!]: cur[m.pick!] === w.label ? '' : w.label }))} />)}</Row>
+                </View>
+              ) : null}
+              <T style={{ marginTop: 10 }}>{m.words}</T>
               <T v="caption" faint style={{ marginTop: 4 }}>{copy.m1.linkNote}</T>
               <Row style={{ marginTop: 12 }}>
                 {sent.includes(m.id) ? <T v="captionStrong" color={c.success}>{copy.m1.sent} ✓</T> : <Button label={copy.m1.send} small onPress={() => send(m.id, `${m.words} ${m.link}`)} accessibilityLabel={m.label} />}
@@ -134,6 +164,30 @@ export default function IntroduceFriend() {
             })}
           </Stack>
           <Sim>{copy.m1.picksSim}</Sim>
+          <Card>
+            <T v="bodyStrong">{copy.m1.passTitle}</T>
+            <T v="caption" muted style={{ marginTop: 4 }}>{copy.m1.passBody(name, g)}</T>
+            <Row style={{ marginTop: 12 }}>
+              {passed ? <T v="captionStrong" color={c.success}>{copy.m1.passed} ✓</T> : <Button label={copy.m1.passCta} small variant="secondary" onPress={passOn} />}
+            </Row>
+            {toast ? <T v="caption" color={c.accent} style={{ marginTop: 8 }}>{toast}</T> : null}
+          </Card>
+        </Stack>
+      </Screen>
+    );
+  }
+
+  if (passedOn) {
+    return (
+      <Screen back step="1 of 3" footer={<Button label={copy.m1.next(g)} disabled={myName.length === 0} onPress={() => setStep('picks')} />}>
+        <Stack gap={16}>
+          <T v="title">{copy.m1.titleVia(via, name)}</T>
+          <T muted>{copy.m1.bodyVia(via, name, g)}</T>
+          <Card>
+            <T v="captionStrong" color={c.accent}>{copy.m1.lineVia(via, name)}</T>
+            <T v="quote" style={{ marginTop: 8 }}>“{text}”</T>
+          </Card>
+          {!you ? <Field label={copy.m1.yourName} value={me} onChangeText={setMe} autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
         </Stack>
       </Screen>
     );
@@ -143,6 +197,7 @@ export default function IntroduceFriend() {
     <Screen back step="1 of 3" footer={<Button label={copy.m1.next(g)} disabled={!ok} onPress={() => setStep('picks')} />}>
       <Stack gap={16}>
         <T v="title">{askedBy ? copy.m1.titleFor(askedBy) : copy.m1.title}</T>
+        <T v="bodyMedium" color={c.accent}>{copy.m1.job}</T>
         <T muted>{askedBy ? copy.m1.bodyFor(askedBy, g) : copy.m1.body}</T>
         {!you ? <Field label={copy.m1.yourName} value={me} onChangeText={setMe} autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
         {!askedBy ? <Field label={copy.m1.firstName} value={firstName} onChangeText={setFirstName} placeholder="e.g. Mia" autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}

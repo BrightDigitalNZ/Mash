@@ -108,6 +108,14 @@
       options: [{ label: 'Love it' }, { label: 'Like it' }, { label: 'Not sure' }, { label: "Don't like it" }],
     },
     {
+      // Added 1 December 2026. Optional. Stored in the comments column after the name
+      // answer, as "Instead: ...".
+      id: 'q13',
+      type: 'text',
+      title: "If it wasn't called Crux, what would you call it?",
+      placeholder: 'Optional. Any name that comes to mind',
+    },
+    {
       id: 'q10',
       type: 'choice',
       title: 'Would you like to be a founding member when Crux launches?',
