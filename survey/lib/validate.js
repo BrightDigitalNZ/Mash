@@ -51,8 +51,10 @@ function validate(body) {
   // comments column. The Summary tab counts it from there.
   // The suggested name rides along the same way, as "Instead: ...". A "|" inside it would
   // break the split in the sheet, so it becomes "/".
-  const instead = (out.q13 || '').replace(/\|/g, '/').trim().slice(0, 80);
-  if (out.q12) out.q11 = safeText(`Name: ${out.q12}${instead ? ` | Instead: ${instead}` : ''}${out.q11 ? ` | ${out.q11.trim()}` : ''}`, TEXT_MAX + 140);
+  // Keep the whole suggestion. An earlier version cut it at 80 characters and lost the end
+  // of two real answers.
+  const instead = (out.q13 || '').replace(/\|/g, '/').trim();
+  if (out.q12) out.q11 = safeText(`Name: ${out.q12}${instead ? ` | Instead: ${instead}` : ''}${out.q11 ? ` | ${out.q11.trim()}` : ''}`, TEXT_MAX * 2 + 60);
   return { ok: true, answers: out };
 }
 
