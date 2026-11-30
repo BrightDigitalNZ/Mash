@@ -5,7 +5,10 @@ export const MIN_VOUCHES = 2;
 export const PRICE_LABEL = 'A$99';
 export const PRICE_PER_WEEK_LABEL = 'A$1.90';
 export const MEMBERSHIP_MONTHS = 12;
-export const INTROS_PER_WEEK = 3;
+// There is no weekly limit: people go at their own pace. In the demo each friend who
+// replies brings this many intros, with a floor of MIN_INTROS so the first look is not thin.
+export const INTROS_PER_FRIEND = 2;
+export const MIN_INTROS = 3;
 
 // Link to the 10-question survey. Empty until the founders supply it.
 export const SURVEY_URL = 'https://crux-survey.vercel.app';

@@ -25,7 +25,7 @@ export default function Blurb() {
     services.ai.consent();
     services.profile.commitDraft();
     services.profile.setBlurb(t.trim(), tn);
-    services.intros.ensureWeek();
+    services.intros.sync();
     router.replace('/(tabs)/intros');
   };
 

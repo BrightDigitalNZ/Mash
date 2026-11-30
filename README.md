@@ -8,7 +8,7 @@ Tagline: **Introduced. Not swiped.**
 
 - One Expo codebase (React Native, TypeScript, Expo Router, SDK 58) that runs on iOS, Android and the web.
 - The web export is what gets emailed to friends. It is a single static page with client-side routing, so it works on any static host. On desktop widths the app sits inside a centred phone frame.
-- The journey from the brief, simplified on 30 November 2026 at the founders' direction (see "Changes from the brief" below): welcome, an example intro, a four-step sign-up, intros to date (I1 to I8), the friend's side (M1 to M5), four tabs and the end card.
+- The journey from the brief, simplified on 30 November 2026 at the founders' direction (see "Changes from the brief" below): welcome, a hook, how it works, a short sign-up built around asking friends, intros to date (I1 to I8), the friend's side (M1 to M5), four tabs and the end card.
 - All state lives in one store persisted to device storage (AsyncStorage on native, localStorage on web). "Reset demo" on the Me tab clears it.
 
 ## The survey
@@ -51,7 +51,8 @@ The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel pr
 | `PRICE_LABEL` | A$99 | Membership price shown on I4 |
 | `PRICE_PER_WEEK_LABEL` | A$1.90 | Weekly equivalent shown on I4 |
 | `MEMBERSHIP_MONTHS` | 12 | Membership length |
-| `INTROS_PER_WEEK` | 3 | Intros on I1 |
+| `INTROS_PER_FRIEND` | 2 | Intros each replying friend brings in the demo. There is no weekly limit |
+| `MIN_INTROS` | 3 | Fewest intros shown once two friends have replied |
 | `SURVEY_URL` | https://crux-survey.vercel.app | The survey. The end card and the Me tab link here |
 | `PROTOTYPE_URL` | https://crux-prototype-eta.vercel.app | Public URL of the web build, used in the share sheet text |
 | `END_CARD_AFTER_MINUTES` | 10 | When the end card appears on its own |
@@ -85,9 +86,11 @@ The data types in `src/types/index.ts` match section 8 of the brief, including `
 ```
 app/                    Expo Router screens
   index.tsx             Welcome: opening film, one-line description, two doors
-  signup/example.tsx    What you get: one made-up example intro, face blurred. No real members
-  signup/about.tsx      The basics: first name, I'm a, I'd like to meet
-  signup/friends.tsx    Get introduced: ask as many friends as you like, keep or hide each line
+  signup/hook.tsx       The hook: three reasons to care, before anything is explained
+  signup/example.tsx    How it works: three steps and one made-up example intro. No real members
+  signup/about.tsx      The basics: first name, I'm a, I'd like to meet, and what the real checks are
+  signup/friends.tsx    Ask your friends: simulated address book, a draft message per friend, your link
+  signup/replies.tsx    Your friends came through: keep or hide each line, see how many people they introduced
   signup/blurb.tsx      How we'd introduce you: the AI-drafted blurb to approve
   signup/profile.tsx    Edit profile (from the Me tab), with deal-breakers and extras behind it
   (tabs)/               intros (I1), matchmaker (M3, the "Friends" tab), chats, me
@@ -98,7 +101,8 @@ app/                    Expo Router screens
   plan/[id].tsx         I7
   feedback/[id].tsx     I8
   end.tsx               end card
-  introduce.tsx         M1 introduce a friend (the share link opens this; /vouch redirects here)
+  introduce.tsx         The friend's side: a line about the single, then who they should meet.
+                        A single's link opens it as /introduce?for=Name; /vouch redirects here
   invite.tsx            M2 what your friend sees (the invite link opens this)
   pairing.tsx           M4
   worked.tsx            M5
@@ -124,24 +128,32 @@ The word "vouch" is not used on screen. A friend **introduces** you, and what th
 
 Made on 30 November 2026 after the founders tried the first version and found the flow confusing.
 
-- **Curated, never public.** Nobody on Crux is shown to anyone before an introduction. The screen after "I'm single" shows one made-up example of an intro, labelled "Example" with the face blurred, and three plain lines about how it works. Real people appear only as the tester's intros, after friends have introduced the tester.
-- **Sign-up is four short screens, not nine.** Example, the basics (first name, I'm a, I'd like to meet), get introduced, and the blurb. The simulated phone number and selfie screens (S1, S2) are one line of text. Deal-breakers and extras (S3a, S3b) moved behind Edit profile on the Me tab. Asking friends and approving what they wrote (S4, S5) are one screen with Keep and Hide. The blurb (S6) shows one draft with "Try another" and "Edit". The "You're live" screen (S7) is gone; the tester lands on their intros.
-- **No cap on friends.** The tester can ask as many friends as they like. `MIN_VOUCHES` (two) is only the minimum needed to start, and every kept line shows on their profile.
-- **Join before names and faces.** The brief asked for payment at the first "Say hi", with the first intros free to view. The founders changed this: a single could read a name and the friend's name, then ask that friend for the intro directly and skip the fee. Now, until the tester joins, each intro shows only the friend's line, the age and the city. The name, the face and the name of the friend who wrote the line stay hidden, the full profile cannot be opened, and "See who they are" leads to the membership screen. After joining, say hi and not for me are free.
+- **Curated, never public.** Nobody on Crux is shown to anyone before an introduction. Before sign-up the only card is one made-up example, labelled "Example" with the face blurred.
+- **Hook first.** After "I'm single" comes one screen of benefits (no endless swiping, harder to ghost a friend of a friend, no monthly fee), then "how it works" in three steps. The simulated phone and selfie screens (S1, S2) became a short explanation on the basics screen of what the real app checks and why.
+- **Friends do two things.** Asking a friend asks for a line about you and for introductions to people they think you'd click with. The friend's side (`/introduce`) follows the same order: the line, then "who should they meet?".
+- **Asking and hearing back are separate.** "Ask" opens an editable draft message to that friend. Nothing is sent in the prototype, and no reply appears on that screen. "Skip ahead to their replies" stands in for the wait, and the replies screen has Keep and Hide.
+- **Simulated address book.** A mock permission prompt, then made-up contacts with people already on Crux listed first. Nothing is read from the device. The real app would use the phone's contacts permission.
+- **No weekly limit, no cap on friends.** `INTROS_PER_WEEK` is gone. Each friend who replies brings intros (`INTROS_PER_FRIEND`, with a floor of `MIN_INTROS`), and asking more friends later adds more. `MIN_VOUCHES` (two) is only the minimum to start.
+- **Text never covers a face.** Every intro card has the photo on top and the words below it.
+- **A handwritten accent.** The line under the tagline is set in Caveat. Everything else stays Figtree.
+- Deal-breakers and extras (S3a, S3b) moved behind Edit profile on the Me tab. The blurb (S6) shows one draft with "Try another" and "Edit". The "You're live" screen (S7) is gone.
+- **First intro free, the rest when you join.** The brief asked for payment at the first "Say hi", with all first intros free to view. The founders changed this twice. A single could read a name and the friend's name, then ask that friend for the intro directly and skip the fee, so names were moved behind the fee. Then they chose to give one intro away, so a tester sees the whole thing work once. Now the first intro is shown in full and the tester can say hi, match and chat for free. Every other intro shows only the friend's line, the age and the city, with the name, the face and the friend's name hidden, and "See who they are" leads to the membership screen. Profile links for locked intros redirect there too.
+- **Picks are asked first.** On the friend's side, the copy says each pick is asked before anyone is shown to anyone, and it costs them nothing to look. The pick's own screens (the heads-up, the free look, their own path to joining) are not built yet.
 - **Photos are optional.** The tester is shown by their initial until they pick demo photos in Edit profile.
 - **A full week for everyone.** If too few demo people fit both ways, the week is filled with people who match what the tester asked for.
 - **Still true:** the single approves everything, yes and no are buttons, nothing leaves the device.
 
 ## How the demo behaves
 
-- Asking a demo friend (Tom, Priya, Sam, Jess) makes their line arrive after two seconds. The tester keeps or hides each one. Two kept lines are enough to continue; more is fine.
+- Asking a demo friend opens a draft message. Sending it marks them as asked and nothing else. "Skip ahead to their replies" makes every friend asked so far reply. The tester keeps or hides each line; two kept lines are enough to continue, more is fine.
+- Each kept friend brings intros. If that friend wrote the person's line, the card says "Introduced by Tom"; otherwise it comes through them, for example "Introduced by Sam, a friend of Priya".
 - The blurb is built from templates in `src/lib/blurb.ts` using the kept lines and first name.
-- Intros respect the tester's "I'd like to meet" and the other person's. The last intro of the week arrives through a second hop, labelled with the friend who wrote the line (for example "Introduced by Jess, a friend of Priya").
-- Intros arrive locked: the friend's line, no name, no face. "See who they are" opens membership (I4). "Pay" records the tap, shows "This is a prototype. No payment was taken." and reveals the intros. "Not now" records the tap and goes back to the locked cards.
+- Intros respect the tester's "I'd like to meet" and the other person's.
+- The first intro is free and shown in full. The rest arrive locked: the friend's line, no name, no face. "See who they are" opens membership (I4). "Pay" records the tap, shows "This is a prototype. No payment was taken." and reveals the intros. "Not now" records the tap and goes back to the locked cards.
 - Every intro in the demo matches when the tester says hi, so the match, chat, plan and feedback screens can be reached from any card.
 - Chat replies are scripted per person with a short delay.
 - The end card appears after I8, or after ten minutes of use, once.
-- Introducing a friend shows the tester what the friend receives (M2 as a preview), then the Friends tab (M3). A pairing card (M4) appears there, and agreeing leads to M5.
+- Introducing a friend is two steps (a line, then picks), a short "what happens next", then the Friends tab (M3). A pairing card (M4) appears there, and agreeing leads to M5.
 - Opening `/invite` directly plays the real M2: Priya's line is waiting for the tester to keep or hide.
 
 ## Simulated here, needed in the real app

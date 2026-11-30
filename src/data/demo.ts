@@ -4,12 +4,21 @@ import type { Gender, Person, Vouch, WantsToMeet } from '@/types';
 
 export const YOU_ID = 'you';
 
+// The tester's made-up address book. In the real app this comes from the phone's contacts,
+// with permission, and people already on Crux are listed first.
 export const MATCHMAKERS = [
-  { id: 'tom', firstName: 'Tom', gender: 'man' as Gender },
-  { id: 'priya', firstName: 'Priya', gender: 'woman' as Gender },
-  { id: 'sam', firstName: 'Sam', gender: 'man' as Gender },
-  { id: 'jess', firstName: 'Jess', gender: 'woman' as Gender },
+  { id: 'tom', firstName: 'Tom', gender: 'man' as Gender, onCrux: true },
+  { id: 'priya', firstName: 'Priya', gender: 'woman' as Gender, onCrux: true },
+  { id: 'sam', firstName: 'Sam', gender: 'man' as Gender, onCrux: true },
+  { id: 'jess', firstName: 'Jess', gender: 'woman' as Gender, onCrux: false },
+  { id: 'aroha', firstName: 'Aroha', gender: 'woman' as Gender, onCrux: false },
+  { id: 'ben', firstName: 'Ben', gender: 'man' as Gender, onCrux: false },
+  { id: 'chloe', firstName: 'Chloe', gender: 'woman' as Gender, onCrux: false },
+  { id: 'dev', firstName: 'Dev', gender: 'man' as Gender, onCrux: false },
 ];
+
+// The friend's own single friends, for "who should they meet?" on the friend's side.
+export const FRIEND_PICKS = ['Leo', 'Mia', 'Jack', 'Ruby', 'Dan', 'Zoe', 'Mateo', 'Nina'];
 
 // Vouches for the tester's own demo profile, keyed by matchmaker id. They arrive when asked.
 export const VOUCHES_FOR_YOU: Record<string, Omit<Vouch, 'id' | 'aboutPersonId' | 'status' | 'pinned'>> = {
@@ -17,6 +26,10 @@ export const VOUCHES_FOR_YOU: Record<string, Omit<Vouch, 'id' | 'aboutPersonId' 
   priya: { matchmakerFirstName: 'Priya', howTheyKnow: 'Uni friends, 8 years', line: 'Shows up, every time. Kind to everyone.' },
   sam: { matchmakerFirstName: 'Sam', howTheyKnow: 'Work, 2 years', line: 'Asks good questions and actually listens to the answer.' },
   jess: { matchmakerFirstName: 'Jess', howTheyKnow: 'Grew up together', line: 'Will drive two hours to help you move a couch.' },
+  aroha: { matchmakerFirstName: 'Aroha', howTheyKnow: 'School friends, 15 years', line: 'Knows when to listen and when to bring wine.' },
+  ben: { matchmakerFirstName: 'Ben', howTheyKnow: 'Touch rugby, 4 years', line: 'First to laugh, last to judge.' },
+  chloe: { matchmakerFirstName: 'Chloe', howTheyKnow: 'Old flatmate', line: 'Left soup at my door when I was sick. Twice.' },
+  dev: { matchmakerFirstName: 'Dev', howTheyKnow: 'Work, 5 years', line: 'Says the honest thing, kindly.' },
 };
 
 export const SINGLES: Person[] = [
@@ -194,27 +207,16 @@ function compatible(you: { gender: Gender; wantsToMeet: WantsToMeet }, them: Per
   return youWantThem && theyWantYou;
 }
 
-// Who the tester gets introduced to this week. Respects both sides' "who do you want to meet".
-// Mia and Leo lead when they fit. The third intro arrives through a second hop.
-export function pickIntros(you: { gender: Gender; wantsToMeet: WantsToMeet }, count: number) {
+// Everyone the tester could be introduced to, best fits first. Respects both sides' "who
+// do you want to meet". If fewer than `floor` people fit both ways, it is topped up with
+// people who match what the tester asked for, so nobody gets an empty screen.
+export function candidateIntros(you: { gender: Gender; wantsToMeet: WantsToMeet }, floor: number) {
   const leads = ['theo', 'nico', 'dan', 'zoe', 'ava', 'jordan', 'ruth', 'sophie', 'nina', 'ruby', 'mateo', 'jack', 'leo', 'mia'];
   const ordered = [...SINGLES].sort((a, b) => leads.indexOf(b.id) - leads.indexOf(a.id));
   const mutual = ordered.filter((p) => compatible(you, p));
-  // The demo always shows a full week. If too few people fit both ways, fill with people
-  // who match what the tester asked for.
   const oneWay = ordered.filter((p) => !mutual.includes(p) && wanted(you.wantsToMeet, p));
-  const chosen = [...mutual, ...oneWay].slice(0, count);
-  return chosen.map((p, i) => {
-    const vouch = pinnedVouchesFor(p.id)[0];
-    const secondHop = i === chosen.length - 1 && chosen.length > 1;
-    return {
-      personId: p.id,
-      viaMatchmaker: vouch.matchmakerFirstName,
-      chain: secondHop ? `Introduced by ${vouch.matchmakerFirstName}, a friend of ${vouch.matchmakerFirstName === 'Priya' ? 'Tom' : 'Priya'}` : undefined,
-      // In the demo the first intro always matches when you say hi; the others do too, so a tester can see the flow from any card.
-      theySaidHi: true,
-    };
-  });
+  const chosen = mutual.length >= floor ? mutual : [...mutual, ...oneWay].slice(0, floor);
+  return chosen.map((p) => ({ personId: p.id, theirFriend: pinnedVouchesFor(p.id)[0].matchmakerFirstName }));
 }
 
 // Scripted chat replies, per person. The first reply references the vouch.

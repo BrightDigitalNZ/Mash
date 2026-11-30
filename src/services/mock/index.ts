@@ -1,7 +1,7 @@
 // Mock implementations. Every one reads and writes the local store and nothing else.
 
-import { INTROS_PER_WEEK, MIN_VOUCHES, SELFIE_CHECK_MS, VOUCH_ARRIVES_MS, CHAT_REPLY_MS } from '../../../config';
-import { CHAT_SCRIPTS, MATCHMAKERS, PAIRING, SINGLES, VOUCHES, VOUCHES_FOR_YOU, YOU_ID, pickIntros, pinnedVouchesFor, vouchesFor } from '@/data/demo';
+import { INTROS_PER_FRIEND, MIN_INTROS, MIN_VOUCHES, SELFIE_CHECK_MS, CHAT_REPLY_MS } from '../../../config';
+import { CHAT_SCRIPTS, MATCHMAKERS, PAIRING, SINGLES, VOUCHES, VOUCHES_FOR_YOU, YOU_ID, candidateIntros, pinnedVouchesFor, vouchesFor } from '@/data/demo';
 import { draftBlurbs } from '@/lib/blurb';
 import { clearPersistedState, useStore, type Draft } from '@/store';
 import type { DateFeedback, DatePlan, DealBreakers, Extras, Intro, Match, Membership, Person, Tone, Vouch, VouchedFriend } from '@/types';
@@ -27,6 +27,9 @@ const auth: AuthService = {
     await wait(SELFIE_CHECK_MS);
     patch({ selfieChecked: true });
     return true;
+  },
+  allowContacts(allow) {
+    patch({ contactsAllowed: allow });
   },
   async resetDemo() {
     await clearPersistedState();
@@ -79,15 +82,19 @@ const profile: ProfileService = {
 
 const vouch: VouchService = {
   async ask(matchmakerId: string) {
+    // The prototype sends nothing. It records that the friend was asked.
     if (get().asked.includes(matchmakerId)) return;
     patch((s) => ({ asked: [...s.asked, matchmakerId] }));
-    await wait(VOUCH_ARRIVES_MS);
-    const tpl = VOUCHES_FOR_YOU[matchmakerId];
-    if (!tpl) return;
+  },
+  receiveReplies() {
     patch((s) => {
-      if (s.vouches.some((v) => v.matchmakerFirstName === tpl.matchmakerFirstName)) return {};
-      const v: Vouch = { id: `vy-${matchmakerId}`, aboutPersonId: YOU_ID, status: 'pending', pinned: false, ...tpl };
-      return { vouches: [...s.vouches, v] };
+      const fresh: Vouch[] = [];
+      for (const id of s.asked) {
+        const tpl = VOUCHES_FOR_YOU[id];
+        if (!tpl || s.vouches.some((v) => v.matchmakerFirstName === tpl.matchmakerFirstName)) continue;
+        fresh.push({ id: `vy-${id}`, aboutPersonId: YOU_ID, status: 'pending', pinned: false, ...tpl });
+      }
+      return fresh.length ? { vouches: [...s.vouches, ...fresh] } : {};
     });
   },
   approve(id) {
@@ -112,8 +119,8 @@ const vouch: VouchService = {
       return { vouches: s.vouches.map((v) => (v.id === id ? { ...v, pinned } : v)) };
     });
   },
-  vouchForFriend({ firstName, howTheyKnow, line }) {
-    const f: VouchedFriend = { id: uid(), firstName: firstName.trim(), howTheyKnow: howTheyKnow.trim(), line: line.trim().slice(0, 150), status: 'invited' };
+  vouchForFriend({ firstName, howTheyKnow, line, picks }) {
+    const f: VouchedFriend = { id: uid(), firstName: firstName.trim(), howTheyKnow: howTheyKnow.trim(), line: line.trim().slice(0, 150), status: 'invited', picks };
     patch((s) => ({ vouchedFriends: [f, ...s.vouchedFriends], door: s.door ?? 'friend' }));
     // The demo moves earlier friends along so the list shows all three states.
     setTimeout(() => {
@@ -158,13 +165,29 @@ function rewrite(line: string) {
 }
 
 const intros: IntrosService = {
-  ensureWeek() {
+  sync() {
     const s = get();
     if (!s.you) return [];
-    if (s.intros.length) return s.intros;
-    const picks = pickIntros(s.you, INTROS_PER_WEEK);
-    const list: Intro[] = picks.map((p) => ({ id: `i-${p.personId}`, forPersonId: YOU_ID, personId: p.personId, purpose: 'date', viaMatchmaker: p.viaMatchmaker, chain: p.chain, status: 'new', theySaidHi: p.theySaidHi }));
-    patch({ intros: list });
+    const friends = s.vouches.filter((v) => v.status === 'approved').map((v) => v.matchmakerFirstName);
+    if (friends.length < MIN_VOUCHES) return s.intros;
+    const target = Math.max(MIN_INTROS, friends.length * INTROS_PER_FRIEND);
+    const have = new Set(s.intros.map((i) => i.personId));
+    const list: Intro[] = [...s.intros];
+    for (const c of candidateIntros(s.you, MIN_INTROS)) {
+      if (list.length >= target) break;
+      if (have.has(c.personId)) continue;
+      // If the tester's own friend wrote this person's line, that friend introduced them
+      // directly. Otherwise the intro comes through one of the tester's friends.
+      const direct = friends.includes(c.theirFriend);
+      const via = direct ? c.theirFriend : friends[list.length % friends.length];
+      list.push({
+        id: `i-${c.personId}`, forPersonId: YOU_ID, personId: c.personId, purpose: 'date',
+        viaMatchmaker: via,
+        chain: direct ? undefined : `Introduced by ${c.theirFriend}, a friend of ${via}`,
+        status: 'new', theySaidHi: true,
+      });
+    }
+    if (list.length !== s.intros.length) patch({ intros: list });
     return list;
   },
   sayHi(introId) {

@@ -1,7 +1,8 @@
-// This week's intros as a sideways pager of cards with dots. Paging is allowed; deciding
-// is always done with buttons. ExampleIntro is the made-up card shown before sign-up.
+// Intros as a sideways pager of cards with dots. Paging is allowed; deciding is always
+// done with buttons. On every card the photo sits on top and the words sit below it, so
+// text never covers a face. ExampleIntro is the made-up card shown before sign-up.
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
 import { Dots, Photo, Pill, T, useTheme } from '@/components/ui';
@@ -11,9 +12,9 @@ import { PHONE_WIDTH, radius, spacing } from '@/theme';
 
 export type PagerItem = { id: string; personId: string; viaMatchmaker: string; chain?: string };
 
-type Props = { items: PagerItem[]; locked?: boolean; index: number; onIndexChange: (i: number) => void; onOpen?: (item: PagerItem) => void };
+type Props = { items: PagerItem[]; isLocked?: (item: PagerItem) => boolean; index: number; onIndexChange: (i: number) => void; onOpen?: (item: PagerItem) => void };
 
-export function IntroPager({ items, locked, index, onIndexChange, onOpen }: Props) {
+export function IntroPager({ items, isLocked, index, onIndexChange, onOpen }: Props) {
   const { width } = useWindowDimensions();
   const [pageW, setPageW] = useState(Math.min(width, PHONE_WIDTH));
 
@@ -28,19 +29,40 @@ export function IntroPager({ items, locked, index, onIndexChange, onOpen }: Prop
       <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} onScrollEndDrag={onScroll} onScroll={onScroll} scrollEventThrottle={64} decelerationRate="fast" snapToInterval={pageW} style={{ flexGrow: 0 }}>
         {items.map((item) => (
           <View key={item.id} style={{ width: pageW, paddingHorizontal: spacing.xl }}>
-            {locked ? <LockedCard item={item} /> : <IntroCard item={item} onOpen={onOpen} />}
+            {isLocked?.(item) ? <LockedCard item={item} /> : <IntroCard item={item} onOpen={onOpen} />}
           </View>
         ))}
       </ScrollView>
-      <View style={{ marginTop: spacing.md }}>
-        <Dots count={items.length} index={Math.min(index, Math.max(0, items.length - 1))} />
+      {items.length > 1 ? (
+        <View style={{ marginTop: spacing.md }}>
+          <Dots count={items.length} index={Math.min(index, Math.max(0, items.length - 1))} />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// Photo on top, words underneath.
+function CardShell({ photoId, blur, chip, aspect, children }: { photoId: string; blur?: boolean; chip?: string; aspect: number; children: ReactNode }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.card }}>
+      <View>
+        <Photo id={photoId} radiusValue={0} style={{ aspectRatio: aspect }} blur={blur} />
+        {chip ? (
+          <View style={{ position: 'absolute', top: 12, left: 12 }}>
+            <View style={{ backgroundColor: c.overlay, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 14 }}>
+              <T v="captionStrong">{chip}</T>
+            </View>
+          </View>
+        ) : null}
       </View>
+      <View style={{ padding: spacing.lg, gap: 8 }}>{children}</View>
     </View>
   );
 }
 
 function IntroCard({ item, onOpen }: { item: PagerItem; onOpen?: (item: PagerItem) => void }) {
-  const { c } = useTheme();
   const person = usePerson(item.personId);
   if (!person) return null;
   const line = services.vouch.pinnedFor(person.id)[0]?.line ?? '';
@@ -48,14 +70,11 @@ function IntroCard({ item, onOpen }: { item: PagerItem; onOpen?: (item: PagerIte
   const label = `${person.firstName}, ${person.age}. ${pill}. ${copy.intros.seeProfile}`;
 
   const card = (
-    <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.card }}>
-      <Photo id={person.photos[0]} radiusValue={0} style={{ aspectRatio: 0.9 }} />
-      <View style={{ padding: spacing.lg, gap: 8, position: 'absolute', left: 12, right: 12, bottom: 12, backgroundColor: c.overlay, borderRadius: radius.lg }}>
-        <T v="heading">{person.firstName}, {person.age}</T>
-        <T v="quote" numberOfLines={3}>“{line}”</T>
-        <Pill label={pill} small />
-      </View>
-    </View>
+    <CardShell photoId={person.photos[0]} aspect={1.18}>
+      <T v="heading">{person.firstName}, {person.age}</T>
+      <T v="quote" numberOfLines={3}>“{line}”</T>
+      <Pill label={pill} small />
+    </CardShell>
   );
 
   if (!onOpen) return <View accessible accessibilityLabel={label}>{card}</View>;
@@ -69,23 +88,16 @@ function IntroCard({ item, onOpen }: { item: PagerItem; onOpen?: (item: PagerIte
 // An intro before the tester has joined. The friend's line is shown; the name, the face and
 // the name of the friend who wrote it are not.
 function LockedCard({ item }: { item: PagerItem }) {
-  const { c } = useTheme();
   const person = usePerson(item.personId);
   if (!person) return null;
   const line = services.vouch.pinnedFor(person.id)[0]?.line ?? '';
   return (
-    <View accessible accessibilityLabel={`${person.age}, ${person.city}. ${line} ${copy.intros.paywallPill}. ${copy.intros.paywallChip}.`} style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.card }}>
-      <Photo id={person.photos[0]} radiusValue={0} style={{ aspectRatio: 0.95 }} blur />
-      <View style={{ position: 'absolute', top: 14, left: 14, right: 14, alignItems: 'center' }}>
-        <View style={{ backgroundColor: c.overlay, borderRadius: radius.pill, paddingVertical: 7, paddingHorizontal: 14 }}>
-          <T v="captionStrong">{copy.intros.paywallChip}</T>
-        </View>
-      </View>
-      <View style={{ padding: spacing.lg, gap: 8, position: 'absolute', left: 12, right: 12, bottom: 12, backgroundColor: c.overlay, borderRadius: radius.lg }}>
+    <View accessible accessibilityLabel={`${person.age}, ${person.city}. ${line} ${copy.intros.paywallPill}. ${copy.intros.paywallChip}.`}>
+      <CardShell photoId={person.photos[0]} blur chip={copy.intros.paywallChip} aspect={1.25}>
         <T v="captionStrong" muted>{person.age}, {person.city}</T>
         <T v="quote" numberOfLines={3}>“{line}”</T>
         <Pill label={copy.intros.paywallPill} small />
-      </View>
+      </CardShell>
     </View>
   );
 }
@@ -93,24 +105,17 @@ function LockedCard({ item }: { item: PagerItem }) {
 // A made-up intro with the face blurred, to show the format. It is not a member: Crux is
 // curated, and nobody is shown to anyone before they are introduced.
 export function ExampleIntro() {
-  const { c } = useTheme();
   const e = copy.example;
   return (
-    <View accessible accessibilityLabel={`${e.tag}. ${e.name}. ${e.line} ${e.by}, ${e.how}.`} style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.card }}>
-      <Photo id="jordan-1" radiusValue={0} style={{ aspectRatio: 1.2 }} blur />
-      <View style={{ position: 'absolute', top: 14, left: 14 }}>
-        <View style={{ backgroundColor: c.overlay, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 14 }}>
-          <T v="captionStrong">{e.tag}</T>
-        </View>
-      </View>
-      <View style={{ padding: spacing.lg, gap: 8, position: 'absolute', left: 12, right: 12, bottom: 12, backgroundColor: c.overlay, borderRadius: radius.lg }}>
+    <View accessible accessibilityLabel={`${e.tag}. ${e.name}. ${e.line} ${e.by}, ${e.how}.`}>
+      <CardShell photoId="jordan-1" blur chip={e.tag} aspect={2.1}>
         <T v="heading">{e.name}</T>
         <T v="quote">“{e.line}”</T>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <Pill label={e.by} small />
           <T v="caption" muted>{e.how}</T>
         </View>
-      </View>
+      </CardShell>
     </View>
   );
 }

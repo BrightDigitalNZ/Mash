@@ -104,6 +104,7 @@ export type VouchedFriend = {
   howTheyKnow: string;
   line: string;
   status: 'invited' | 'joined' | 'live';
+  picks: string[]; // first names of people the tester chose to introduce them to
 };
 
 export type Tone = 'warm' | 'funny' | 'straight';

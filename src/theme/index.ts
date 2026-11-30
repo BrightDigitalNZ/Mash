@@ -99,12 +99,15 @@ export const fonts = {
   bold: family('Figtree_700Bold'),
   extrabold: family('Figtree_800ExtraBold'),
   black: family('Figtree_900Black'),
+  // Handwritten accent (Caveat), used sparingly: the line under the tagline.
+  hand: Platform.OS === 'web' ? "Caveat_600SemiBold, 'Segoe Script', 'Bradley Hand', cursive" : 'Caveat_600SemiBold',
 } as const;
 
 // Sized to match the survey site: 17 point body, nothing smaller than 12.
 export const type = {
   wordmark: { fontFamily: fonts.black, letterSpacing: -2 },
   tagline: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 3.2, lineHeight: 16 },
+  hand: { fontFamily: fonts.hand, fontSize: 27, lineHeight: 30 },
   display: { fontFamily: fonts.extrabold, fontSize: 34, lineHeight: 38, letterSpacing: -0.8 },
   title: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, letterSpacing: -0.6 },
   heading: { fontFamily: fonts.extrabold, fontSize: 22, lineHeight: 27, letterSpacing: -0.3 },

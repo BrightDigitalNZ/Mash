@@ -26,8 +26,8 @@ export default function FullProfile() {
   const personId = id === 'you' ? 'you' : intro?.personId;
   const person = usePerson(personId);
   const membership = useMembership();
-  // Names and faces are for members. Anyone else is sent to the membership screen.
-  if (id !== 'you' && membership.status !== 'paid') return <Redirect href="/membership" />;
+  // Names and faces are for members, plus the one free intro. Anything else goes to membership.
+  if (id !== 'you' && membership.status !== 'paid' && id !== intros[0]?.id) return <Redirect href="/membership" />;
   if (!person) return <Screen back><T muted>Not found.</T></Screen>;
   const vouches = services.vouch.pinnedFor(person.id);
   const chips = (Object.keys(person.dealBreakers) as (keyof DealBreakers)[]).filter((k) => person.dealBreakers[k] !== undefined).map((k) => DB_LABEL[k](person.dealBreakers[k] as string | number));

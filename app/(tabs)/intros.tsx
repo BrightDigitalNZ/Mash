@@ -1,15 +1,14 @@
 // I1. This week's intros. A pager of cards with dots. Yes and no are buttons.
-// Until the tester joins, each card shows only the friend's line: no name, no face, and
-// no name for the friend, so the intro cannot be had by going around Crux.
+// The first intro is free, so a tester sees the whole thing work once. Until they join, every
+// other card shows only the friend's line: no name, no face, and no name for the friend.
 // Before two friends have introduced the tester there is nobody to show: Crux is curated,
 // so the tab explains that with the made-up example card.
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
-import { INTROS_PER_WEEK } from '../../config';
 import { ExampleIntro, IntroPager } from '@/components/IntroPager';
-import { Button, Card, RoundButton, Row, Screen, Stack, T, Wordmark } from '@/components/ui';
+import { Button, RoundButton, Row, Screen, Stack, T, Wordmark } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { services, useDraft, useIntros, useIsLive, useMembership, useYou } from '@/services';
 import { spacing } from '@/theme';
@@ -23,8 +22,8 @@ export default function Intros() {
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    if (live && intros.length === 0) services.intros.ensureWeek();
-  }, [live, intros.length]);
+    if (live) services.intros.sync();
+  }, [live]);
 
   if (!you || !live) {
     const started = draft.firstName.trim().length > 0 && !!draft.gender && !!draft.wantsToMeet;
@@ -35,13 +34,16 @@ export default function Intros() {
           <T v="heading">{copy.intros.locked}</T>
           <T muted>{copy.intros.lockedSub}</T>
           <ExampleIntro />
-          <Button label={copy.intros.lockedCta} onPress={() => router.push(started ? '/signup/friends' : '/signup/example')} />
+          <Button label={copy.intros.lockedCta} onPress={() => router.push(started ? '/signup/friends' : '/signup/hook')} />
         </Stack>
       </Screen>
     );
   }
 
   const open = intros.filter((i) => i.status === 'new' || i.status === 'saidHi');
+  const freeId = intros[0]?.id;
+  const locked = (id: string) => !paid && id !== freeId;
+  const lockedCount = open.filter((i) => locked(i.id)).length;
   const current = open[Math.min(index, open.length - 1)];
   const sayHi = (introId: string) => {
     const { match } = services.intros.sayHi(introId);
@@ -53,15 +55,15 @@ export default function Intros() {
       <View style={{ paddingHorizontal: spacing.xl, paddingTop: spacing.sm, gap: 4 }}>
         <Wordmark size={28} />
         {paid ? <T v="caption" muted>{copy.intros.sub}</T> : null}
-        <T v="heading">{!open.length ? copy.intros.empty : paid ? copy.intros.heading(Math.min(open.length, INTROS_PER_WEEK)) : copy.intros.paywallHeading(Math.min(open.length, INTROS_PER_WEEK))}</T>
-        {!paid && open.length ? <T muted>{copy.intros.paywallSub}</T> : null}
+        <T v="heading">{!open.length ? copy.intros.empty : lockedCount === open.length ? copy.intros.paywallHeading(open.length) : copy.intros.heading(open.length)}</T>
+        {!paid && open.length ? <T muted>{lockedCount === open.length ? copy.intros.paywallSub : copy.intros.freeSub}</T> : null}
       </View>
       {open.length ? (
         <>
           <View style={{ marginTop: spacing.md }}>
-            <IntroPager items={open} locked={!paid} index={index} onIndexChange={setIndex} onOpen={(item) => router.push(`/intro/${item.id}`)} />
+            <IntroPager items={open} isLocked={(item) => locked(item.id)} index={index} onIndexChange={setIndex} onOpen={(item) => router.push(`/intro/${item.id}`)} />
           </View>
-          {!paid ? (
+          {current && locked(current.id) ? (
             <View style={{ paddingHorizontal: spacing.xl, marginTop: spacing.lg }}>
               <Button label={copy.intros.paywallCta} onPress={() => router.push('/membership')} />
             </View>
@@ -72,9 +74,15 @@ export default function Intros() {
             </Row>
           ) : null}
         </>
-      ) : (
-        <Card style={{ margin: spacing.xl }}><T muted>{copy.intros.empty}</T></Card>
-      )}
+      ) : null}
+      {!paid && lockedCount > 0 && current && !locked(current.id) ? (
+        <T v="captionStrong" center muted style={{ marginTop: spacing.lg, paddingHorizontal: spacing.xl }}>{copy.intros.freeMore(lockedCount)}</T>
+      ) : null}
+      {paid || !open.length ? (
+        <View style={{ paddingHorizontal: spacing.xl, marginTop: spacing.xl }}>
+          <Button label={copy.intros.more} variant="secondary" onPress={() => router.push('/signup/friends')} />
+        </View>
+      ) : null}
     </Screen>
   );
 }

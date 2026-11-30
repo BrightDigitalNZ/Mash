@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeroVideo } from '@/components/HeroVideo';
-import { Button, Card, FadeToBackground, Overlay, Stack, T, Tagline, TextLink, Wordmark, useTheme } from '@/components/ui';
+import { Button, FadeToBackground, Tagline, TextLink, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { setDoor, useYou } from '@/services';
 import { brand, radius, spacing, type } from '@/theme';
@@ -14,7 +14,6 @@ export default function Welcome() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const you = useYou();
-  const [what, setWhat] = useState(false);
   const [muted, setMuted] = useState(true);
 
   return (
@@ -30,24 +29,13 @@ export default function Welcome() {
         <View style={{ alignItems: 'center', gap: 6, marginBottom: spacing.lg }}>
           <Wordmark size={56} />
           <Tagline />
-          <T center style={{ marginTop: 10, maxWidth: 300 }}>{copy.oneLine}</T>
+          <Text style={[type.hand, { color: c.text, textAlign: 'center', marginTop: 8, maxWidth: 310 }]}>{copy.oneLine}</Text>
         </View>
-        <Button label={copy.welcome.single} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/example'); }} />
+        <Button label={copy.welcome.single} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/hook'); }} />
         <Button label={copy.welcome.friend} variant="secondary" onPress={() => { setDoor('friend'); router.push('/introduce'); }} />
-        <TextLink label={copy.welcome.what} onPress={() => setWhat(true)} muted />
+        <TextLink label={copy.welcome.what} onPress={() => router.push('/signup/example')} muted />
       </View>
 
-      <Overlay visible={what} onDismiss={() => setWhat(false)}>
-        <Stack>
-          {copy.welcome.cards.map((card) => (
-            <Card key={card.title}>
-              <T v="heading">{card.title}</T>
-              <T muted style={{ marginTop: 6 }}>{card.body}</T>
-            </Card>
-          ))}
-          <Button label="Got it" onPress={() => setWhat(false)} />
-        </Stack>
-      </Overlay>
     </View>
   );
 }

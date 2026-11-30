@@ -29,6 +29,7 @@ export const useBlurbConsented = () => useStore((s) => s.blurbConsented);
 export const useInvitedBy = () => useStore((s) => s.invitedBy);
 export const useDoor = () => useStore((s) => s.door);
 export const useSelfieChecked = () => useStore((s) => s.selfieChecked);
+export const useContactsAllowed = () => useStore((s) => s.contactsAllowed);
 export const useFeedback = () => useStore((s) => s.feedback);
 export const usePlans = () => useStore((s) => s.plans);
 

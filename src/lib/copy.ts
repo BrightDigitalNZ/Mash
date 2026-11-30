@@ -7,7 +7,7 @@
 export const copy = {
   wordmark: 'crux',
   tagline: 'INTRODUCED. NOT SWIPED.',
-  oneLine: 'The dating app where your friends introduce you.',
+  oneLine: 'the dating app where your friends introduce you',
   prototypeLabel: 'Prototype. Demo data. Nothing you type leaves your phone.',
 
   welcome: {
@@ -16,27 +16,34 @@ export const copy = {
     what: 'How it works',
     soundOn: 'Play sound',
     soundOff: 'Mute',
-    cards: [
-      { title: '1. Friends introduce you.', body: "Each writes one line on why you're worth meeting. Ask as many as you like. Two is enough to start." },
-      { title: '2. You get three intros a week.', body: 'Each person comes with what their friend said. No strangers, no swiping.' },
-      { title: '3. Say hi if you like them.', body: 'If they say hi too, you chat and plan a date.' },
-    ],
   },
 
-  // The first screen after "I'm single". One made-up example, never a real member:
-  // Crux is curated, so nobody is on show before you are introduced.
+  // The hook. Benefits, not rules. This screen has to earn the next tap.
+  hook: {
+    title: 'Your friends know someone great.',
+    sub: "They've just never thought to introduce you. Crux gives them the nudge.",
+    points: [
+      { title: 'No endless swiping.', body: 'Only people a friend has put their name to.' },
+      { title: 'Harder to ghost a friend of a friend.', body: "Everyone's connected, so everyone behaves." },
+      { title: "No monthly fee to remind you you're single.", body: 'Pay once. Go at your own pace.' },
+    ],
+    cta: 'Show me how it works',
+  },
+
+  // How it works, with one made-up example. Never a real member: Crux is curated, so
+  // nobody is on show before they are introduced.
   example: {
-    title: 'Three intros a week. Each one looks like this.',
+    title: "Here's how it works",
+    steps: [
+      { title: 'Ask your friends.', body: "They write a line about you, and introduce you to people they think you'd click with." },
+      { title: 'Meet their picks.', body: 'Each pick is asked first, so every intro is someone who wants to meet you. Your first one is free.' },
+      { title: 'Say hi.', body: 'If they say hi too, you chat and plan a date. As many or as few as you like.' },
+    ],
     tag: 'Example',
     name: 'Alex, 31',
     line: 'Kind, sharp, terrible at mini golf. The friend everyone calls first.',
     by: 'Introduced by Priya',
     how: 'Uni friends, 8 years',
-    points: [
-      'Every intro is a friend of a friend.',
-      "No browsing. You only see the people you're introduced to, and only they see you.",
-      'It starts with your friends introducing you. Two is enough.',
-    ],
     cta: 'Get started',
   },
 
@@ -46,24 +53,55 @@ export const copy = {
     iAm: "I'm a",
     wants: "I'd like to meet",
     cta: 'Next',
-    verify: 'Crux is 18+ only. In the real app we check your number and a selfie first.',
+    verifyTitle: 'Two quick checks in the real app',
+    verify: [
+      'We text a code to your mobile, so every member is a real person. Crux is 18+ only.',
+      'You take one selfie, so we can confirm your profile photos are really you. Nobody ever sees it, and it is deleted straight after the check.',
+    ],
+    verifySim: 'Skipped in this prototype.',
   },
 
   friends: {
-    title: 'Get introduced',
-    body: "Ask friends who know you well. Each writes one line on why you're worth meeting. Ask as many as you like. You need at least two to start.",
-    share: 'Send your link',
-    shareText: "Hey! I'm trying Crux, a dating app where friends introduce friends. Would you write a line about me? Takes a minute.",
+    title: 'Ask your friends',
+    body: "Each one writes a line about you and introduces you to people they think you'd click with. Ask as many as you like. Two gets you started.",
+    permTitle: 'Allow Crux to see your contacts?',
+    permBody: "It's the quickest way to pick who to ask. We show you who's already on Crux, and we never message anyone without you.",
+    permSim: "Prototype: nothing is read from your phone. You'll see made-up contacts.",
+    permAllow: 'Allow',
+    permDeny: 'Not now',
+    onCrux: 'Already on Crux',
+    contacts: 'Your contacts',
+    contactsSim: 'Made-up contacts for the demo. In the real app these come from your address book.',
+    noContacts: "No problem. Send your link to friends yourself, or allow contacts to pick from a list.",
+    showContacts: 'Use demo contacts',
     ask: 'Ask',
-    writing: 'Writing',
+    asked: 'Asked',
+    replied: 'Replied',
+    draftLabel: (name: string) => `Your message to ${name}`,
+    message: (name: string) => `Hey ${name}! I'm on Crux, a dating app where friends introduce friends. Would you write a line about me, and introduce me to anyone you think I'd click with? Takes two minutes.`,
+    send: (name: string) => `Send to ${name}`,
+    sendSim: 'Prototype: nothing is really sent.',
+    share: 'Or send your link to a real friend',
+    shareText: "Hey! I'm on Crux, a dating app where friends introduce friends. Would you write a line about me, and introduce me to anyone you think I'd click with? Takes two minutes.",
+    waitTitle: 'Asked. Now you wait.',
+    waitBody: 'In the real app each friend gets your message, and we tell you when they reply. This is a prototype, so nobody got it.',
+    skip: 'Skip ahead to their replies',
+    needTwo: 'Ask at least two friends',
+    introducedBy: (names: string[]) => (names.length ? `Introduced by ${joinNames(names)}` : ''),
+  },
+
+  replies: {
+    title: 'Your friends came through',
+    body: "Here's what each one wrote. Nothing shows on your profile until you keep it.",
     keep: 'Keep',
     hide: 'Hide',
     kept: 'On your profile',
     hidden: 'Hidden',
-    approveNote: 'Nothing shows on your profile until you keep it. You can ask more friends any time.',
-    introducedBy: (names: string[]) => (names.length ? `Introduced by ${joinNames(names)}` : ''),
+    intros: (n: number) => (n === 1 ? 'Also introduced you to 1 person' : `Also introduced you to ${n} people`),
+    introsPending: 'Has people in mind for you',
     cta: 'Continue',
-    sim: 'In the demo, a friend replies a moment after you ask.',
+    needTwo: 'Keep at least two to continue',
+    sim: 'Demo replies. In the real app these arrive as your friends write them.',
   },
 
   blurb: {
@@ -107,14 +145,30 @@ export const copy = {
 
   m1: {
     title: 'Introduce a friend',
+    titleFor: (name: string) => `${name} asked you for an intro`,
     body: "Tell their future date why they're worth meeting.",
+    bodyFor: (name: string) => `Two things: a line about ${name}, then anyone you think they'd click with.`,
     firstName: 'Their first name',
     how: 'How you know them',
     line: 'Your line about them',
+    lineFor: (name: string) => `Your line about ${name}`,
     starters: ['The thing about them is', 'Call them when', 'They are the friend who', 'Nobody is better at'],
     note: 'Your first name will show on their profile. Introducing friends stays free forever.',
+    next: 'Next: who should they meet?',
+    picksTitle: (name: string) => `Who should ${name} meet?`,
+    picksBody: (name: string) => `Pick any single friends you think ${name} would click with. We ask each of them first, and ${name} only meets the ones who say yes. It costs them nothing to look.`,
+    picksSim: 'Made-up contacts for the demo. In the real app these come from your address book.',
     cta: 'Send the invite',
-    shareText: "I just wrote you an introduction on Crux. It's a dating app where friends introduce friends. Have a look:",
+    ctaFor: 'Send',
+    skipPicks: 'Skip for now',
+    shareText: (line: string) => `I just introduced you on Crux, a dating app where friends introduce friends. Here's what I wrote: "${line}" Have a look:`,
+    doneTitle: 'Done. Nice one.',
+    doneSteps: (name: string, n: number) => [
+      `${name} sees your line and decides whether to keep it.`,
+      n > 0 ? `Your ${n === 1 ? 'pick gets' : `${n} picks get`} a heads-up that you have someone in mind. ${name} is only shown to the ones who say they're interested.` : `You can introduce ${name} to people any time from the Friends tab.`,
+      "If two of them hit it off, you'll hear about it. Only if they both agree.",
+    ],
+    doneCta: "See friends I've introduced",
   },
 
   m2: {
@@ -131,6 +185,7 @@ export const copy = {
     title: "Friends you've introduced",
     empty: "You haven't introduced anyone yet.",
     status: { invited: 'Invited', joined: 'Joined', live: 'Live' } as const,
+    picks: (n: number) => (n === 0 ? 'No picks yet' : n === 1 ? 'Introduced to 1 person' : `Introduced to ${n} people`),
     cta: 'Introduce another friend',
     first: 'Introduce a friend',
     note: "You'll never see who your friends are matched with.",
@@ -155,15 +210,18 @@ export const copy = {
   },
 
   intros: {
-    heading: (n: number) => (n === 1 ? '1 new intro this week' : `${n} new intros this week`),
-    sub: 'The odds are stacked in your favour.',
+    heading: (n: number) => (n === 1 ? '1 intro from your friends' : `${n} intros from your friends`),
+    sub: 'No rush. Go at your own pace.',
+    freeSub: 'Your first one is on us. Join to see the rest.',
+    freeMore: (n: number) => (n === 1 ? 'Your friends have 1 more for you.' : `Your friends have ${n} more for you.`),
     notForMe: 'Not for me',
     sayHi: 'Say hi',
-    empty: "That's this week's intros. More arrive Monday.",
+    empty: "That's everyone for now.",
+    more: 'Meet more people: ask more friends',
     seeProfile: 'See full profile',
     locked: 'Your intros start once two friends have introduced you.',
     lockedSub: 'Until then nobody sees you, and you see nobody. Each intro will look like this.',
-    lockedCta: 'Get introduced',
+    lockedCta: 'Ask your friends',
     // Before joining: the friend's line is the tease. Names and faces stay hidden, including
     // the name of the friend who introduced them, so nobody can go around Crux to get the intro.
     paywallHeading: (n: number) => (n === 1 ? '1 intro is waiting for you' : `${n} intros are waiting for you`),
@@ -192,7 +250,7 @@ export const copy = {
   membership: {
     title: 'Crux membership',
     price: (price: string, months: number, week: string) => `${price} once. ${months} months. No monthly fee. About ${week} a week.`,
-    ticks: ['See who your intros are, and say hi to any of them', 'Pause any time you are dating someone', 'Introducing friends stays free forever'],
+    ticks: ['See every intro your friends have for you, and say hi to any of them', "No monthly fee to remind you you're single", 'Go at your own pace. Take a break, come back', 'Introducing friends stays free forever'],
     pay: (price: string) => `Pay ${price} once`,
     notNow: 'Not now',
     simTitle: 'This is a prototype.',
@@ -252,7 +310,7 @@ export const copy = {
     cardNote: 'When this is on, someone who passes on your intro can send your card to a friend.',
     cardPreview: 'This is the card a friend can pass on.',
     membership: 'Membership',
-    free: 'Not a member yet. Join to see who your intros are.',
+    free: 'Not a member yet. Your first intro is free. Join to see the rest.',
     paid: (price: string) => `Member. ${price} paid once.`,
     theme: 'Dark mode',
     reset: 'Reset demo',
@@ -281,7 +339,7 @@ export function subject(g: string) {
   return g === 'woman' ? 'She' : g === 'man' ? 'He' : 'They';
 }
 // The demo friends' genders, for pronouns in copy.
-const FRIEND_GENDER: Record<string, string> = { Priya: 'woman', Tom: 'man', Sam: 'man', Jess: 'woman', Ava: 'woman', Lucia: 'woman' };
+const FRIEND_GENDER: Record<string, string> = { Priya: 'woman', Tom: 'man', Sam: 'man', Jess: 'woman', Ava: 'woman', Lucia: 'woman', Aroha: 'woman', Ben: 'man', Chloe: 'woman', Dev: 'man' };
 export function gender(name: string) {
   return FRIEND_GENDER[name] ?? 'non-binary';
 }

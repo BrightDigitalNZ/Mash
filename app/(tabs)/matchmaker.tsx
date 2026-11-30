@@ -23,6 +23,7 @@ export default function VouchTab() {
               <Stack gap={2} style={{ flex: 1 }}>
                 <T v="bodyStrong">{f.firstName}</T>
                 <T v="caption" muted numberOfLines={1}>“{f.line}”</T>
+                <T v="caption" muted>{copy.m3.picks((f.picks ?? []).length)}</T>
               </Stack>
               <T v="captionStrong" color={f.status === 'live' ? c.success : c.textMuted}>{copy.m3.status[f.status]}</T>
             </Row>

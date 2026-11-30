@@ -11,10 +11,11 @@ import { services, useIntros, useMembership, usePerson } from '@/services';
 export default function Pass() {
   const { c } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const intro = useIntros().find((i) => i.id === id);
+  const intros = useIntros();
+  const intro = intros.find((i) => i.id === id);
   const person = usePerson(intro?.personId);
   const [toast, setToast] = useState<string | null>(null);
-  const paid = useMembership().status === 'paid';
+  const paid = useMembership().status === 'paid' || id === intros[0]?.id;
 
   useEffect(() => {
     if (paid && intro && intro.status === 'new') services.intros.decline(intro.id);

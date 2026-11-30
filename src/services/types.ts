@@ -11,6 +11,8 @@ export interface AuthService {
   startWithPhone(mobile: string, dob: string): Promise<void>;
   /** S2: selfie liveness check. Resolves true when the check passes. */
   selfieCheck(): Promise<boolean>;
+  /** The address book permission. The mock only records the answer; no contacts are read. */
+  allowContacts(allow: boolean): void;
   /** "Reset demo": clear everything on this device. */
   resetDemo(): Promise<void>;
 }
@@ -28,14 +30,16 @@ export interface ProfileService {
 }
 
 export interface VouchService {
-  /** S4: ask a demo friend. The vouch arrives after a short delay. */
-  ask(matchmakerId: string): Promise<void>;
+  /** Ask a friend to write a line and introduce people. The real app sends them a message. */
+  ask(matchmakerId: string, message?: string): Promise<void>;
+  /** Demo only: every friend asked so far replies. The real app receives replies over time. */
+  receiveReplies(): void;
   approve(vouchId: string): void;
   decline(vouchId: string): void;
   askForChange(vouchId: string): void;
   pin(vouchId: string, pinned: boolean): void;
   /** M1: the tester vouches for a friend. */
-  vouchForFriend(input: { firstName: string; howTheyKnow: string; line: string }): VouchedFriend;
+  vouchForFriend(input: { firstName: string; howTheyKnow: string; line: string; picks: string[] }): VouchedFriend;
   /** M2: accept an invite that carried a vouch from `matchmakerFirstName`. */
   acceptInvite(matchmakerFirstName: string): void;
   /** M4: the matchmaker's answer to a suggested pairing. */
@@ -45,8 +49,9 @@ export interface VouchService {
 }
 
 export interface IntrosService {
-  /** Builds this week's intros for the tester once they are live. Idempotent. */
-  ensureWeek(): Intro[];
+  /** Brings the tester's intros up to date with the friends who have introduced them.
+   *  More friends, more intros. There is no weekly limit. Safe to call repeatedly. */
+  sync(): Intro[];
   sayHi(introId: string): { match: Match | null };
   decline(introId: string): void;
   tellMatchmaker(matchId: string, tell: boolean): void;

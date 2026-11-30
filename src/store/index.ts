@@ -32,6 +32,7 @@ export type State = {
   draft: Draft;
   you: Person | null;
 
+  contactsAllowed: boolean | null; // the simulated address book permission
   asked: string[];
   vouches: Vouch[];
   blurbConsented: boolean;
@@ -67,6 +68,7 @@ export const initialState: State = {
   selfieChecked: false,
   draft: emptyDraft,
   you: null,
+  contactsAllowed: null,
   asked: [],
   vouches: [],
   blurbConsented: false,
