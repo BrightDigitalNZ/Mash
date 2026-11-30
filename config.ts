@@ -12,7 +12,7 @@ export const SURVEY_URL = '';
 
 // Public URL of the deployed web build, with no trailing slash. Used in the share
 // sheet text. Empty until deployed.
-export const PROTOTYPE_URL = '';
+export const PROTOTYPE_URL = 'https://crux-prototype-eta.vercel.app';
 
 // How long a tester can use the prototype before the end card appears.
 export const END_CARD_AFTER_MINUTES = 10;

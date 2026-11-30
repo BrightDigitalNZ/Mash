@@ -33,9 +33,9 @@ npm run lint
 npm run build:web
 ```
 
-Writes `dist/`. `scripts/postbuild-web.mjs` adds `robots.txt` and lists any URL found in the bundle so you can confirm nothing is fetched from a third party. The page carries `<meta name="robots" content="noindex">`, and `vercel.json` adds an `X-Robots-Tag` header and rewrites every path to `index.html` so links such as `/vouch` and `/invite` open directly.
+Writes `dist/`. `scripts/postbuild-web.mjs` adds `robots.txt`, writes `<meta name="robots" content="noindex">` into `index.html`, and lists any URL found in the bundle so you can confirm nothing is fetched from a third party. `vercel.json` adds an `X-Robots-Tag` header and rewrites every path to `index.html` so links such as `/vouch` and `/invite` open directly.
 
-Deploy to Vercel by importing the repository (framework: Other). `vercel.json` already sets the build command and output directory.
+The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel project `crux-prototype`. To redeploy, build and then run `npx vercel deploy --prod` from a folder holding the contents of `dist/` plus `vercel.json`, or import the repository in Vercel (framework: Other); `vercel.json` already sets the build command and output directory.
 
 ## Changing the config
 
@@ -92,7 +92,6 @@ app/                    Expo Router screens
   invite.tsx            M2 what your friend sees (the invite link opens this)
   pairing.tsx           M4
   worked.tsx            M5
-  +html.tsx             HTML shell for the web export, with noindex
 config.ts               the values above
 src/theme/              brand tokens, dark and light schemes, type scale
 src/lib/copy.ts         all on-screen copy

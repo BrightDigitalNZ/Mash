@@ -33,7 +33,7 @@ export default function Vouches() {
         </Row>
         <Card onPress={share} accessibilityLabel={copy.vouches.share}>
           <T v="bodyStrong">🔗  {copy.vouches.share}</T>
-          <T v="caption" muted style={{ marginTop: 4 }}>{PROTOTYPE_URL ? `${(PROTOTYPE_URL as string).replace(/^https?:\/\//, '')}/vouch` : 'meetoncrux.com/v/you'}</T>
+          <T v="caption" muted style={{ marginTop: 4 }}>{PROTOTYPE_URL ? `${PROTOTYPE_URL.replace(/^https?:\/\//, '')}/vouch` : 'meetoncrux.com/v/you'}</T>
         </Card>
         {toast ? <T v="caption" color={c.accent}>{toast}</T> : null}
         <Stack gap={10}>

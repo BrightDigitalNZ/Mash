@@ -1,6 +1,5 @@
-// Runs after `expo export --platform web`. Copies robots.txt into the export (Expo's
-// static output already carries the noindex meta from app/+html.tsx) and checks that no
-// external host is referenced by the bundle.
+// Runs after `expo export --platform web`. Copies robots.txt into the export, writes the
+// noindex meta tag into index.html, and lists any external URL found in the bundle.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -10,6 +9,35 @@ if (!fs.existsSync(path.join(dir, 'index.html'))) {
   process.exit(1);
 }
 fs.copyFileSync('public/robots.txt', path.join(dir, 'robots.txt'));
+
+// Hard rule 9: hide the prototype from search engines. The single-page export uses Expo's
+// default HTML shell, so the noindex tag, phone viewport, title and brand background are
+// written into index.html here.
+const indexPath = path.join(dir, 'index.html');
+let html = fs.readFileSync(indexPath, 'utf8');
+html = html
+  .replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />')
+  .replace(/<meta httpEquiv=/, '<meta http-equiv=')
+  .replace(/<title>[^<]*<\/title>/, '<title>Crux prototype</title>')
+  .replace(
+    '</head>',
+    `  <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="theme-color" content="#18210E" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Crux" />
+    <style>
+      html, body, #root { background: #18210E; }
+      body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+      input, textarea { outline: none; }
+    </style>
+  </head>`,
+  );
+if (!html.includes('name="robots" content="noindex')) {
+  console.error('Could not add the noindex meta tag to index.html');
+  process.exit(1);
+}
+fs.writeFileSync(indexPath, html);
 
 // Hard rule 1: nothing leaves the device. Fail the build if the bundle references a
 // third-party host. (Allowed: nothing. Fonts and photos are bundled.)
@@ -27,4 +55,4 @@ if (hits.size) {
   console.warn('URLs found in the bundle (check none are fetched at runtime):');
   for (const h of hits) console.warn('  ' + h);
 }
-console.log(`Web export ready in ${dir}/ (robots.txt added).`);
+console.log(`Web export ready in ${dir}/ (robots.txt and noindex added).`);
