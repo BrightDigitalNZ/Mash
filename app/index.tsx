@@ -29,7 +29,6 @@ export default function Welcome() {
         <View style={{ alignItems: 'center', gap: 6, marginBottom: spacing.lg }}>
           <Wordmark size={56} />
           <Tagline />
-          <Text style={[type.accent, { color: c.text, textAlign: 'center', marginTop: 10, maxWidth: 300 }]}>{copy.oneLine}</Text>
         </View>
         <Button label={copy.welcome.single} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/hook'); }} />
         <Button label={copy.welcome.friend} variant="secondary" onPress={() => { setDoor('friend'); router.push('/introduce'); }} />

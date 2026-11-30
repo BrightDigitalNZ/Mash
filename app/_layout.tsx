@@ -24,7 +24,6 @@ const FONT_FILES = {
   Figtree_700Bold: require('../assets/fonts/Figtree_700Bold.ttf'),
   Figtree_800ExtraBold: require('../assets/fonts/Figtree_800ExtraBold.ttf'),
   Figtree_900Black: require('../assets/fonts/Figtree_900Black.ttf'),
-  InstrumentSerif_400Regular_Italic: require('../assets/fonts/InstrumentSerif_400Regular_Italic.ttf'),
 };
 
 const subscribeHydration = (cb: () => void) => useStore.persist.onFinishHydration(cb);

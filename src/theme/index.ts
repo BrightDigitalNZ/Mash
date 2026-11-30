@@ -100,15 +100,12 @@ export const fonts = {
   bold: family('Figtree_700Bold'),
   extrabold: family('Figtree_800ExtraBold'),
   black: family('Figtree_900Black'),
-  // An elegant italic accent (Instrument Serif), used sparingly: the line under the tagline.
-  accent: Platform.OS === 'web' ? "InstrumentSerif_400Regular_Italic, Georgia, 'Times New Roman', serif" : 'InstrumentSerif_400Regular_Italic',
 } as const;
 
 // Sized to match the survey site: 17 point body, nothing smaller than 12.
 export const type = {
   wordmark: { fontFamily: fonts.black, letterSpacing: -2 },
   tagline: { fontFamily: fonts.semibold, fontSize: 11, letterSpacing: 3.2, lineHeight: 16 },
-  accent: { fontFamily: fonts.accent, fontSize: 23, lineHeight: 28, fontStyle: 'italic' as const },
   display: { fontFamily: fonts.extrabold, fontSize: 34, lineHeight: 38, letterSpacing: -0.8 },
   title: { fontFamily: fonts.extrabold, fontSize: 28, lineHeight: 32, letterSpacing: -0.6 },
   heading: { fontFamily: fonts.extrabold, fontSize: 22, lineHeight: 27, letterSpacing: -0.3 },

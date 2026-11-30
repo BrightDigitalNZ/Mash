@@ -51,6 +51,4 @@ A caution for anything beyond a private test: the Unsplash Licence covers the ph
 
 ## Typeface
 
-Instrument Serif by Instrument (Rodrigo Fuenzalida and Jordan Egstad). SIL Open Font License 1.1. The italic, in `assets/fonts/`, used for the line under the tagline.
-
 Figtree by Erik Kennedy. SIL Open Font License 1.1. The font files are in `assets/fonts/` (app) and `survey/fonts/` (survey) and are served with each site; nothing is loaded from Google Fonts at runtime.

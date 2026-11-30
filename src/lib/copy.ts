@@ -7,7 +7,6 @@
 export const copy = {
   wordmark: 'crux',
   tagline: 'INTRODUCED. NOT SWIPED.',
-  oneLine: 'the dating app where your friends introduce you',
   prototypeLabel: 'Prototype. Demo data. Nothing you type leaves your phone.',
 
   welcome: {

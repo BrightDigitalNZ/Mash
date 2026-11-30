@@ -79,8 +79,8 @@ if (strays.length) {
   process.exit(1);
 }
 const fontsInBuild = fs.readdirSync(path.join(dir, 'assets'), { recursive: true }).filter((f) => String(f).endsWith('.ttf'));
-if (fontsInBuild.length < 7) {
-  console.error(`Expected seven font files in the build (six Figtree, one Instrument Serif), found ${fontsInBuild.length}.`);
+if (fontsInBuild.length < 6) {
+  console.error(`Expected the six Figtree font files in the build, found ${fontsInBuild.length}.`);
   process.exit(1);
 }
 
