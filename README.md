@@ -11,6 +11,10 @@ Tagline: **Vouched for. Not swiped.**
 - Every screen from the brief's 18-screen journey: welcome (S0), Door 1 (S1 to S7), Door 2 (M1 to M5), intros to date (I1 to I8), the tab bar, the Me tab and the end card.
 - All state lives in one store persisted to device storage (AsyncStorage on native, localStorage on web). "Reset demo" on the Me tab clears it.
 
+## The survey
+
+The validation survey is a separate small site in `survey/`, live at https://crux-survey.vercel.app. It writes answers to a Google Sheet. `survey/README.md` explains how it works and how the sheet is connected. `SURVEY_URL` in `config.ts` points the prototype's end card and Me tab at it.
+
 ## Running it
 
 ```bash
@@ -48,8 +52,8 @@ The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel pr
 | `PRICE_PER_WEEK_LABEL` | A$1.90 | Weekly equivalent shown on I4 |
 | `MEMBERSHIP_MONTHS` | 12 | Membership length |
 | `INTROS_PER_WEEK` | 3 | Intros on I1 |
-| `SURVEY_URL` | empty | The 10-question survey. The end card and the Me tab link here |
-| `PROTOTYPE_URL` | empty | Public URL of the web build, used in the share sheet text |
+| `SURVEY_URL` | https://crux-survey.vercel.app | The survey. The end card and the Me tab link here |
+| `PROTOTYPE_URL` | https://crux-prototype-eta.vercel.app | Public URL of the web build, used in the share sheet text |
 | `END_CARD_AFTER_MINUTES` | 10 | When the end card appears on its own |
 
 Brand colours and type are in `src/theme/index.ts`. Every line of copy is in `src/lib/copy.ts`. The typeface is loaded in one place, `app/_layout.tsx`.

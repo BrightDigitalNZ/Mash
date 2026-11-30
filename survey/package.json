@@ -1,0 +1,10 @@
+{
+  "name": "crux-survey",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The Crux validation survey. A static page plus two small serverless functions that write to a Google Sheet.",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "dev": "node dev-server.js"
+  }
+}

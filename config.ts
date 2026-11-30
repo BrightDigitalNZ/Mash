@@ -8,7 +8,7 @@ export const MEMBERSHIP_MONTHS = 12;
 export const INTROS_PER_WEEK = 3;
 
 // Link to the 10-question survey. Empty until the founders supply it.
-export const SURVEY_URL = '';
+export const SURVEY_URL = 'https://crux-survey.vercel.app';
 
 // Public URL of the deployed web build, with no trailing slash. Used in the share
 // sheet text. Empty until deployed.
