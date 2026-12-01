@@ -14,10 +14,10 @@ export default function About() {
   };
   return (
     <Screen back footer={<Button label={copy.about.cta} disabled={!ok} onPress={next} />}>
-      <Stack gap={16}>
+      <Stack gap={14}>
         <T v="title">{copy.about.title}</T>
         {/* A reason to be here, on the first screen someone fills in. */}
-        <Fact {...copy.facts.burnout} />
+        <Fact {...copy.facts.burnout} compact />
         <BasicsFields />
         {!ok ? <T v="caption" faint>{copy.about.incomplete}</T> : null}
       </Stack>

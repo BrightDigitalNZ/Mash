@@ -258,12 +258,12 @@ export function Toggle({ label, note, value, onValueChange }: { label: string; n
 
 // A true, sourced figure shown right after someone does something useful. Never a number
 // we made up: every one is listed with its source in the README.
-export function Fact({ text, source }: { text: string; source: string }) {
+export function Fact({ text, source, compact }: { text: string; source: string; compact?: boolean }) {
   const { c } = useTheme();
   return (
     <View style={{ borderLeftWidth: 3, borderLeftColor: c.accent, paddingLeft: spacing.md, gap: 2 }} accessibilityLabel={`${text} Source: ${source}`}>
-      <T v="bodyMedium">{text}</T>
-      <T v="caption" faint>{source}</T>
+      <T v="bodyMedium" style={compact ? { fontSize: 15, lineHeight: 20 } : undefined}>{text}</T>
+      <T v="caption" faint style={compact ? { fontSize: 12.5, lineHeight: 16 } : undefined}>{source}</T>
     </View>
   );
 }
