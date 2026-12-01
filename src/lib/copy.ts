@@ -464,9 +464,11 @@ export const copy = {
     theme: 'Dark mode',
     settings: 'Settings',
     help: 'Help and legal',
-    tell: 'Tell a friend about Nudge',
+    tell: 'Tell your friends about Nudge',
     tellNote: 'Know someone who knows everyone? Send it their way.',
-    tellText: "Have a look at Nudge. It's a dating app where friends introduce friends, and you know everyone:",
+    // The message people send to spread the word. It has to be something they are happy to
+    // put their name to: a hook first, what it is second, and that it costs them nothing.
+    tellText: "Stop saying \"I can't believe you're single.\" Do something about it. Nudge is a dating app where you introduce your single friends to each other. Takes two minutes and costs you nothing:",
     feedback: 'Send us feedback',
     feedbackTitle: 'What should we fix?',
     feedbackPlaceholder: "What's annoying? What's missing?",
