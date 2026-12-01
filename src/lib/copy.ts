@@ -339,10 +339,26 @@ export const copy = {
     price: () => "One payment. No monthly fee and no time limit. Your membership lasts until you've met your match.",
     ticks: ['See every intro your friends have for you, and say hi to any of them', 'No time limit. It lasts until you meet your match', "No monthly fee to remind you you're single", 'Introducing friends stays free forever'],
     pay: (price: string) => `Pay ${price} once`,
+    guaranteeLink: 'How the guarantee works',
     notNow: 'Not now',
     simTitle: 'This is a prototype.',
     simBody: 'No payment was taken.',
     simCta: 'Continue',
+  },
+
+  // The guarantee in plain words. The conditions sit next to the promise on purpose: a
+  // guarantee whose conditions are hard to find is the thing regulators act on.
+  guarantee: {
+    title: 'The Crux guarantee',
+    lead: (price: string) => `${price} to meet your match. Guaranteed.`,
+    sections: (price: string) => [
+      { title: 'What we promise', body: `Pay ${price} once. We keep bringing you introductions from your friends and their friends until you meet your match. There is no time limit and nothing more to pay.` },
+      { title: 'Who decides you have met your match', body: 'You do. Your membership stays open until you tell us you have met your match.' },
+      { title: 'The one condition', body: 'Introductions come from your friends, so you need to ask at least two of them. We cannot introduce you to anyone until they reply.' },
+      { title: 'If we do not keep our promise', body: `If nobody you are introduced to says yes back, you can ask for your ${price} back at any time. We refund it in full.` },
+      { title: 'Your legal rights', body: 'This guarantee is on top of your rights under consumer law in Australia and New Zealand. It does not replace them.' },
+    ],
+    draft: 'Draft terms for the prototype. A lawyer will check the final wording before launch.',
   },
 
   match: {

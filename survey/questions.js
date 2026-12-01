@@ -71,7 +71,7 @@
       id: 'q7',
       type: 'choice',
       // Until 1 December 2026 this asked about A$99 once. The founders changed the offer.
-      title: 'Crux would cost A$49 once to meet your match, guaranteed. No monthly fee and no time limit. Which is closest to your view?',
+      title: 'Crux would cost $49 once to meet your match, guaranteed. No monthly fee and no time limit. Which is closest to your view?',
       options: [
         { label: 'I would pay that' },
         {
@@ -80,7 +80,7 @@
             id: 'q7_max',
             kind: 'amount',
             label: 'The most I would pay is',
-            prefix: 'A$',
+            prefix: '$',
             placeholder: 'e.g. 30',
             error: 'Add the most you would pay, in dollars.',
           },

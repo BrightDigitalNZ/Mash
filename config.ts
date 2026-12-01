@@ -3,8 +3,10 @@
 
 export const MIN_VOUCHES = 2;
 // The proposition (founders, 2 December 2026): one price to meet your match, guaranteed.
-// There is no time limit, so there is no term and no weekly figure.
-export const PRICE_LABEL = 'A$49';
+// There is no time limit, so there is no term and no weekly figure. No country letter in
+// front of the dollar sign: it is $49 in Australia and $49 in New Zealand, each in the
+// local currency.
+export const PRICE_LABEL = '$49';
 // There is no weekly limit: people go at their own pace. In the demo each friend who
 // replies brings this many intros, with a floor of MIN_INTROS so the first look is not thin.
 export const INTROS_PER_FRIEND = 2;

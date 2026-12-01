@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { PRICE_LABEL } from '../config';
-import { Button, Card, Screen, Sheet, Stack, T, Tick, Wordmark } from '@/components/ui';
+import { Button, Card, Screen, Sheet, Stack, T, TextLink, Tick, Wordmark } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { services, useMembership } from '@/services';
 
@@ -43,6 +43,7 @@ export default function Membership() {
           <T v="heading" style={{ marginTop: 2 }}>{copy.membership.promise}</T>
           <T muted style={{ marginTop: 8 }}>{copy.membership.price()}</T>
         </Card>
+        <TextLink label={copy.membership.guaranteeLink} onPress={() => router.push('/guarantee')} />
         <Stack gap={10}>{copy.membership.ticks.map((t) => <Tick key={t}>{t}</Tick>)}</Stack>
       </Stack>
       <Sheet visible={sheet} title={copy.membership.simTitle} body={copy.membership.simBody} cta={copy.membership.simCta} onClose={() => { setSheet(false); proceed(); }} />
