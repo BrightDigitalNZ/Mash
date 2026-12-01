@@ -12,7 +12,7 @@ const patch = (p: Parameters<ReturnType<typeof useStore.getState>['patch']>[0]) 
 const quiet = (p: Promise<unknown>) => { p.catch(() => {}); };
 
 type ServerIntro = {
-  id: string; via: string | null; why: string | null; myDecision: 'yes' | 'no' | null; matchId: string | null; askedFirst: boolean; locked: boolean;
+  id: string; via: string | null; viaFriendOf?: string | null; why: string | null; myDecision: 'yes' | 'no' | null; matchId: string | null; askedFirst: boolean; locked: boolean;
   age: number | null; city: string; firstName?: string; gender?: Person['gender']; blurb?: string; extras?: Extras; photos?: string[];
   lines?: { by: string; howTheyKnow: string; line: string }[];
 };
@@ -50,7 +50,7 @@ export function sync(opts: { adoptDraft?: boolean } = {}): Promise<void> {
         people[i.id] = { id: i.id, firstName: i.firstName ?? '', age: i.age ?? 0, city: i.city, gender: i.gender ?? 'woman', wantsToMeet: 'everyone', photos: i.photos ?? [], blurb: i.blurb ?? '', dealBreakers: {}, extras: i.extras ?? {}, shareableCardOn: false };
         cardLines[i.id] = (i.lines ?? []).map((l) => ({ by: l.by, how: l.howTheyKnow, line: l.line }));
         meta[i.id] = { locked: i.locked, why: i.why, age: i.age, city: i.city, askedFirst: i.askedFirst, matchId: i.matchId, myDecision: i.myDecision };
-        return { id: i.id, forPersonId: 'you', personId: i.id, purpose: 'date', viaMatchmaker: i.via ?? 'a friend', status: i.matchId ? 'matched' : i.myDecision === 'yes' ? 'saidHi' : i.myDecision === 'no' ? 'declined' : 'new', theySaidHi: !i.askedFirst };
+        return { id: i.id, forPersonId: 'you', personId: i.id, purpose: 'date', viaMatchmaker: i.via ?? 'a friend', chain: i.via && i.viaFriendOf ? `Introduced by ${i.via}, a friend of ${i.viaFriendOf}` : undefined, status: i.matchId ? 'matched' : i.myDecision === 'yes' ? 'saidHi' : i.myDecision === 'no' ? 'declined' : 'new', theySaidHi: !i.askedFirst };
       });
       const matchList: Match[] = matches.map((m: any) => ({ id: m.id, introId: m.introductionId, tellMatchmakerA: m.tellFriend, tellMatchmakerB: false }));
       const friendList: VouchedFriend[] = friends.map((f: any) => ({ id: f.id, firstName: f.firstName ?? '', howTheyKnow: f.howTheyKnow, line: f.line, status: f.status, picks: Array.from({ length: f.picks }, (_, n) => String(n)) }));
@@ -95,12 +95,13 @@ export const account = {
   saveName: async (firstName: string) => { await api('PATCH', '/me', { firstName: firstName.trim() }); await sync(); },
   createAsk: async () => { const out = await api<{ id: string; url: string; code: string }>('POST', '/invitations'); quiet(sync()); return out; },
   cancelAsk: async (id: string) => { await api('DELETE', `/invitations/${id}`); await sync(); },
-  preview: (code: string) => api<{ state: 'open' | 'ended'; kind?: 'ask' | 'join' | 'meet'; from?: string; line?: string; howTheyKnow?: string; why?: string | null }>('GET', `/invitations/by-code/${encodeURIComponent(code)}`),
+  preview: (code: string) => api<{ state: 'open' | 'ended'; kind?: 'ask' | 'join' | 'meet' | 'pass'; from?: string; line?: string; howTheyKnow?: string; why?: string | null }>('GET', `/invitations/by-code/${encodeURIComponent(code)}`),
   replyToAsk: (code: string, howTheyKnow: string, line: string) => api<{ endorsementId: string }>('POST', `/invitations/by-code/${encodeURIComponent(code)}/reply`, { howTheyKnow, line }),
   startLine: (howTheyKnow: string, line: string) => api<{ endorsementId: string; url: string }>('POST', '/endorsements', { howTheyKnow, line }),
+  passOn: (endorsementId: string) => api<{ url: string }>('POST', `/endorsements/${endorsementId}/pass-invitations`),
   inviteToMeet: (endorsementId: string, why?: string) => api<{ url: string }>('POST', `/endorsements/${endorsementId}/meet-invitations`, { ...(why ? { why } : {}) }),
   async accept(code: string) {
-    const out = await api<{ kind: 'join' | 'meet'; introductionId?: string }>('POST', `/invitations/by-code/${encodeURIComponent(code)}/accept`);
+    const out = await api<{ kind: 'join' | 'meet' | 'pass'; introductionId?: string; endorsementId?: string; firstName?: string; line?: string | null }>('POST', `/invitations/by-code/${encodeURIComponent(code)}/accept`);
     patch({ pendingLink: null });
     await sync();
     return out;

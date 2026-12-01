@@ -151,7 +151,7 @@ test('without a membership, the second introduction arrives with no name and no 
   const locked = list.find((i: any) => i.id === two.introId);
   assert.equal(list.find((i: any) => i.id === one.introId).firstName, 'Gus');
   assert.equal(locked.locked, true);
-  assert.deepEqual(Object.keys(locked).sort(), ['age', 'askedFirst', 'city', 'id', 'locked', 'matchId', 'myDecision', 'via', 'why']);
+  assert.deepEqual(Object.keys(locked).sort(), ['age', 'askedFirst', 'city', 'id', 'locked', 'matchId', 'myDecision', 'via', 'viaFriendOf', 'why']);
   assert.ok(!JSON.stringify(locked).includes('Hal'));
   assert.equal((await call('GET', `/intros/${two.introId}`, { token: single.token })).status, 403);
   assert.equal((await call('POST', `/intros/${two.introId}/decision`, { token: single.token, body: { decision: 'yes' } })).status, 403);
@@ -216,4 +216,49 @@ test('a suggested pair waits for a person at Nudge unless automatic approval is 
   const mismatch = await join('Oli', { gender: 'man', wantsToMeet: 'men' });
   const m = await suggest(friend, endorsementId, mismatch);
   assert.equal((await pool.query('select review from introductions where id = $1', [m.introId])).rows[0].review, 'pending');
+});
+
+test('a request can be passed on: the second friend invites, and both names are shown', async () => {
+  config.autoApprove = true;
+  const single = await join('Pia', { gender: 'woman', wantsToMeet: 'men' });
+  const tom = await join('Tom', { single: false });
+  const sam = await join('Sam', { single: false });
+  const outsider = await join('Uli', { single: false });
+  const pick = await join('Raf', { gender: 'man', wantsToMeet: 'women' });
+  const { endorsementId } = await lineFor(single, tom, 'Kind, sharp, terrible at mini golf.');
+
+  // Someone the request was never passed to cannot invite for Pia, or pass it on.
+  assert.equal((await call('POST', `/endorsements/${endorsementId}/meet-invitations`, { token: outsider.token, body: {} })).status, 404);
+  assert.equal((await call('POST', `/endorsements/${endorsementId}/pass-invitations`, { token: outsider.token })).status, 404);
+
+  const pass = await call('POST', `/endorsements/${endorsementId}/pass-invitations`, { token: tom.token });
+  assert.match(pass.json.url, /\/introduce#c=/);
+  // Before signing in, Sam learns who passed it and nothing about Pia.
+  assert.deepEqual((await call('GET', `/invitations/by-code/${pass.json.code}`)).json, { state: 'open', kind: 'pass', from: 'Tom' });
+  const taken = await call('POST', `/invitations/by-code/${pass.json.code}/accept`, { token: sam.token });
+  assert.deepEqual(taken.json, { kind: 'pass', endorsementId, firstName: 'Pia', line: 'Kind, sharp, terrible at mini golf.' });
+  // The link is spent.
+  assert.equal((await call('POST', `/invitations/by-code/${pass.json.code}/accept`, { token: outsider.token })).status, 404);
+
+  // Sam invites Raf. Raf's card for Pia names Sam, and says whose friend Sam is.
+  const inv = await call('POST', `/endorsements/${endorsementId}/meet-invitations`, { token: sam.token, body: { why: 'Just a hunch' } });
+  assert.equal(inv.status, 200);
+  const accepted = await call('POST', `/invitations/by-code/${inv.json.code}/accept`, { token: pick.token });
+  const card = (await call('GET', '/intros', { token: pick.token })).json[0];
+  assert.equal(card.firstName, 'Pia');
+  assert.equal(card.via, 'Sam');
+  assert.equal(card.viaFriendOf, 'Tom');
+  await call('POST', `/intros/${accepted.json.introductionId}/decision`, { token: pick.token, body: { decision: 'yes' } });
+  const hers = (await call('GET', '/intros', { token: single.token })).json[0];
+  assert.equal(hers.via, 'Sam');
+  assert.equal(hers.viaFriendOf, 'Tom');
+  // Sam never sees Pia's profile, her introductions or anything else about her.
+  assert.deepEqual((await call('GET', '/intros', { token: sam.token })).json, []);
+  assert.deepEqual((await call('GET', '/friends', { token: sam.token })).json, []);
+  // An ordinary introduction, straight from the friend, names only the friend.
+  const direct = await join('Vin', { gender: 'man', wantsToMeet: 'women' });
+  await suggest(tom, endorsementId, direct);
+  const plain = (await call('GET', '/intros', { token: direct.token })).json[0];
+  assert.equal(plain.via, 'Tom');
+  assert.equal(plain.viaFriendOf, null);
 });

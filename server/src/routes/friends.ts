@@ -16,10 +16,10 @@ import { Fail, days, randomCode, sha256 } from '../util.js';
 export const friends = new Hono<Env>();
 
 type Invitation = {
-  id: string; kind: 'ask' | 'join' | 'meet'; from_person: string; about_person: string | null; endorsement_id: string | null;
+  id: string; kind: 'ask' | 'join' | 'meet' | 'pass'; from_person: string; about_person: string | null; endorsement_id: string | null;
   why: string | null; expires_at: Date; opened_at: Date | null; used_at: Date | null; cancelled_at: Date | null; created_at: Date;
 };
-const linkFor = (kind: string, code: string) => `${config.appUrl}/${kind === 'ask' ? 'introduce' : kind === 'join' ? 'invite' : 'meet'}#c=${code}`;
+const linkFor = (kind: string, code: string) => `${config.appUrl}/${kind === 'ask' || kind === 'pass' ? 'introduce' : kind === 'join' ? 'invite' : 'meet'}#c=${code}`;
 
 async function makeInvitation(db: Db, kind: Invitation['kind'], from: string, about: string | null, endorsement: string | null, why: string | null) {
   const code = randomCode();
@@ -45,7 +45,8 @@ friends.get('/invitations/by-code/:code', async (c) => {
     await pool.query(`insert into events (person_id, kind, ref) values ($1, 'invitation_opened', $2)`, [inv.from_person, inv.id]);
   }
   const base = { state: 'open', kind: inv.kind, from: from.first_name };
-  if (inv.kind === 'ask') return c.json(base);
+  // A passed-on request says who passed it, and nothing about the single until sign-in.
+  if (inv.kind === 'ask' || inv.kind === 'pass') return c.json(base);
   if (inv.kind === 'meet') return c.json({ ...base, why: inv.why });
   const line = await one<{ line: string; how_they_know: string }>('select line, how_they_know from endorsements where id = $1', [inv.endorsement_id]);
   return c.json({ ...base, line: line?.line, howTheyKnow: line?.how_they_know });
@@ -71,6 +72,14 @@ friends.delete('/invitations/:id', async (c) => {
   await pool.query('update invitations set cancelled_at = now() where id = $1 and from_person = $2 and used_at is null', [uuid(c.req.param('id')), c.get('me').id]);
   return c.json({ ok: true });
 });
+
+// The friend who wrote a line may invite people for it. So may anyone the request was passed to.
+async function mayInviteFor(db: Db, endorsementId: string, personId: string) {
+  const e = await one<{ id: string; about_person: string | null; by_person: string }>('select id, about_person, by_person from endorsements where id = $1', [endorsementId], db);
+  if (!e) throw new Fail(404, 'not_found');
+  if (e.by_person !== personId && !(await one('select 1 from helpers where endorsement_id = $1 and person_id = $2', [e.id, personId], db))) throw new Fail(404, 'not_found');
+  return e;
+}
 
 const lineShape = z.object({ howTheyKnow: z.string().trim().min(1).max(40), line: z.string().trim().min(10).max(150) });
 
@@ -113,13 +122,25 @@ friends.post('/endorsements/:id/meet-invitations', async (c) => {
   const me = c.get('me');
   const input = await body(c, z.object({ why: z.string().trim().max(80).optional() }));
   const out = await tx(async (db) => {
-    const e = await one<{ id: string; about_person: string | null }>('select id, about_person from endorsements where id = $1 and by_person = $2', [uuid(c.req.param('id')), me.id], db);
-    if (!e) throw new Fail(404, 'not_found');
-    const n = await one<{ n: string }>(`select count(*) as n from invitations where endorsement_id = $1 and kind = 'meet'`, [e.id], db);
+    const e = await mayInviteFor(db, uuid(c.req.param('id')), me.id);
+    const n = await one<{ n: string }>(`select count(*) as n from invitations where endorsement_id = $1 and kind = 'meet' and from_person = $2`, [e.id, me.id], db);
     if (Number(n!.n) >= config.maxMeetInvitesPerLine) throw new Fail(429, 'too_many');
     return makeInvitation(db, 'meet', me.id, e.about_person, e.id, input.why ?? null);
   });
   await pool.query(`insert into events (person_id, kind, ref) values ($1, 'suggestion_sent', $2)`, [me.id, out.id]);
+  return c.json(out);
+});
+
+// --- nobody comes to mind: pass the request to a friend who knows more single people ---------
+friends.post('/endorsements/:id/pass-invitations', async (c) => {
+  const me = c.get('me');
+  const out = await tx(async (db) => {
+    const e = await mayInviteFor(db, uuid(c.req.param('id')), me.id);
+    const n = await one<{ n: string }>(`select count(*) as n from invitations where endorsement_id = $1 and kind = 'pass' and from_person = $2`, [e.id, me.id], db);
+    if (Number(n!.n) >= config.maxMeetInvitesPerLine) throw new Fail(429, 'too_many');
+    return makeInvitation(db, 'pass', me.id, e.about_person, e.id, null);
+  });
+  await pool.query(`insert into events (person_id, kind, ref) values ($1, 'passed_on', $2)`, [me.id, out.id]);
   return c.json(out);
 });
 
@@ -131,6 +152,16 @@ friends.post('/invitations/by-code/:code/accept', async (c) => {
     if (!live(inv) || inv.kind === 'ask') throw new Fail(404, 'ended');
     if (inv.from_person === me.id) throw new Fail(409, 'own_link');
     if (await blockedBetween(me.id, inv.from_person, db)) throw new Fail(404, 'ended');
+    if (inv.kind === 'pass') {
+      // This person may now invite people for the single, on the strength of the friend's line.
+      const e = await one<{ id: string; about_person: string | null; by_person: string; line: string; status: string }>('select id, about_person, by_person, line, status from endorsements where id = $1', [inv.endorsement_id], db);
+      const single = e?.about_person ? await person(e.about_person, db) : undefined;
+      if (!e || !single || single.id === me.id || e.by_person === me.id || (await blockedBetween(me.id, single.id, db))) throw new Fail(404, 'ended');
+      await db.query('insert into helpers (endorsement_id, person_id, via_person) values ($1, $2, $3) on conflict do nothing', [e.id, me.id, inv.from_person]);
+      await db.query('update invitations set used_at = now(), used_by = $2 where id = $1', [inv.id, me.id]);
+      // The single's first name, and the friend's line only if the single has kept it.
+      return { kind: 'pass' as const, endorsementId: e.id, firstName: single.first_name, line: e.status === 'approved' ? e.line : null };
+    }
     if (inv.kind === 'join') {
       // The friend's line now belongs to this person. It stays hidden until they keep it.
       const e = await one('update endorsements set about_person = $2 where id = $1 and about_person is null returning id', [inv.endorsement_id, me.id], db);
@@ -141,15 +172,15 @@ friends.post('/invitations/by-code/:code/accept', async (c) => {
       return { kind: 'join' as const };
     }
     // meet: the single may have joined since the link was made, so read the line again.
-    const e = await one<{ about_person: string | null }>('select about_person from endorsements where id = $1', [inv.endorsement_id], db);
+    const e = await one<{ about_person: string | null; by_person: string }>('select about_person, by_person from endorsements where id = $1', [inv.endorsement_id], db);
     const aId = e?.about_person ?? null;
     const a = aId ? await person(aId, db) : undefined;
     if (!a || a.id === me.id || (await blockedBetween(me.id, a.id, db))) throw new Fail(404, 'ended');
     const fresh = (await one<PersonRow>('select * from people where id = $1', [me.id], db))!;
     const intro = await one<{ id: string }>(
-      `insert into introductions (a_person, b_person, via_person, invitation_id, why, review) values ($1, $2, $3, $4, $5, $6)
+      `insert into introductions (a_person, b_person, via_person, invitation_id, why, review, via_friend) values ($1, $2, $3, $4, $5, $6, $7)
        on conflict (a_person, b_person) do update set via_person = introductions.via_person returning id`,
-      [a.id, me.id, inv.from_person, inv.id, inv.why, reviewFor(a, fresh)], db,
+      [a.id, me.id, inv.from_person, inv.id, inv.why, reviewFor(a, fresh), e && e.by_person !== inv.from_person ? e.by_person : null], db,
     );
     await db.query('update invitations set used_at = now(), used_by = $2 where id = $1', [inv.id, me.id]);
     await db.query(`insert into events (person_id, kind, ref) values ($1, 'suggestion_joined', $2)`, [a.id, intro!.id]);

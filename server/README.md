@@ -8,6 +8,7 @@ The app in the folder above talks to it when it is built with `EXPO_PUBLIC_API_U
 - Sign-in by phone number and a texted code. Adults only.
 - Invitation links that carry only a random code, work once, last 14 days and can be cancelled.
 - A friend's line about a single, hidden until the single keeps it.
+- Passing a request on. A friend with nobody in mind can hand it to one of their own friends, who invites people without ever seeing the single's profile. The introduction then names both of them.
 - Introductions. The person a friend thought of answers first. The single is shown them only after a yes, so a "no" is never visible.
 - One free introduction. For the rest, no name and no photo leave the server until the membership is recorded as paid.
 - Chat with hearts, read receipts that need both people to have them on, and an automatic hold on messages that ask for money or are explicit.
@@ -45,7 +46,7 @@ EXPO_PUBLIC_API_URL=http://localhost:8787 npx expo start
 npm test
 ```
 
-24 tests run against a real database (`nudge_test`). Each calls the server the way the app does, including with someone else's sign-in and with none. They cover: signed-out access, under-18 refusal, the full path from ask to chat, the invisible "no", the locked introduction, links that end, review by a person, block, report, the team page, permissions, read receipts, the automatic hold, unmatch, photos, deletion, refunds and request limits.
+25 tests run against a real database (`nudge_test`). Each calls the server the way the app does, including with someone else's sign-in and with none. They cover: signed-out access, under-18 refusal, the full path from ask to chat, the invisible "no", the locked introduction, links that end, review by a person, passing a request on, block, report, the team page, permissions, read receipts, the automatic hold, unmatch, photos, deletion, refunds and request limits.
 
 `../e2e/three-people.mjs` walks three accounts through the whole journey in real browsers: 36 checks.
 
@@ -77,7 +78,6 @@ These need accounts or decisions only the founders can make. None is done.
 
 ## Not built yet
 
-- Passing a request on to a friend of a friend.
 - Suggesting someone to a friend after a pass.
 - Voice and photo messages, and video on profiles.
 - Push notifications.

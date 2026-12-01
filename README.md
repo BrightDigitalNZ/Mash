@@ -23,10 +23,10 @@ EXPO_PUBLIC_API_URL=http://localhost:8787 npx expo start
 
 - The server, its tests and what it needs before real people use it: `server/README.md`.
 - Every piece of personal information held, and why: `server/DATA.md`.
-- Two journeys that drive real browsers against a running server: `e2e/three-people.mjs` (36 checks) and `e2e/second-path.mjs` (28 checks).
+- Two journeys that drive real browsers against a running server: `e2e/three-people.mjs` (36 checks) and `e2e/second-path.mjs` (35 checks).
 - Build settings for the stores: `app.config.js` and `eas.json`. The app's identity, `nz.co.brightdigital.nudge`, becomes permanent at the first store upload.
 
-What the live app does not do yet: passing a request on to a friend of a friend, suggesting someone to a friend after a pass, voice and photo messages, video, date planning, push notifications, and payment inside the app.
+What the live app does not do yet: suggesting someone to a friend after a pass, voice and photo messages, video, date planning, push notifications, and payment inside the app.
 
 ## The survey
 

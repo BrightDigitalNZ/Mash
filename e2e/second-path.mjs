@@ -61,6 +61,8 @@ await zoe.tap('Next', { exact: true });
 await zoe.tap('Invite someone', { wait: 1800 }); const meetAbe = linkIn(await zoe.clip());
 await zoe.tap('Invite someone else', { wait: 1800 }); const meetCal = linkIn(await zoe.clip());
 check('Zoe invites two people, each with their own link', !!meetAbe && !!meetCal && meetAbe !== meetCal && (await zoe.text()).includes('2 people invited'));
+await zoe.tap('Pass it on', { wait: 1800 }); const passLink = linkIn(await zoe.clip());
+check('Zoe can pass the request on, with a third kind of link', !!passLink && passLink !== meetCal && (await zoe.text()).includes('Passed on'));
 await zoe.tap('Done', { exact: true });
 
 // --- Bel follows Zoe's link -----------------------------------------------------------------
@@ -86,6 +88,21 @@ await bel.tap('Deal-breakers'); await bel.tap('They smoke: No'); await bel.tap('
 await bel.tap('Save', { exact: true, wait: 1500 });
 await bel.go('/intro/you');
 check('Bel\'s own profile shows her job and her friend\'s line', (await bel.waitFor('Vet nurse')) && (await bel.text()).includes('She will out-walk'));
+
+// --- Dee was passed the request by Zoe: she invites Eli without ever seeing Bel -----------------
+const dee = await person('Dee'); const eli = await person('Eli');
+await dee.go(passLink);
+check('Dee is told Zoe passed it on, and nothing about Bel yet', (await dee.text()).includes('Zoe thinks you might know someone') && !(await dee.text()).includes('Bel'));
+await dee.tap('Continue', { exact: true }); await dee.signIn(rnd());
+await dee.page.getByLabel('Your first name').fill('Dee'); await dee.tap('Continue', { exact: true, wait: 2200 });
+check('after signing in, Dee learns who it is for and reads what Zoe wrote', (await dee.text()).includes('Who should Bel meet?') && (await dee.text()).includes('She will out-walk and out-laugh you.'));
+await dee.shot('14-dee-picks');
+await dee.tap('Invite someone', { wait: 1800 }); const meetEli = linkIn(await dee.clip());
+await dee.tap('Done', { exact: true }); await dee.go('/intros'); await dee.page.waitForTimeout(1200);
+check('Dee sees nothing of Bel herself', !(await dee.text()).includes('Bel'));
+await eli.go(meetEli); await eli.tap('Create my profile'); await eli.signIn(rnd()); await eli.basics('Eli', 'Man', 'Women');
+check('Eli sees Bel, introduced by Dee, a friend of Zoe', (await eli.waitFor('Bel, 3')) && (await eli.text()).includes('Introduced by Dee, a friend of Zoe'));
+await eli.shot('15-eli-chain');
 
 // --- Abe and Cal each follow their link and say hi ---------------------------------------------
 for (const [who, link, first] of [[abe, meetAbe, 'Abe'], [cal, meetCal, 'Cal']]) {
@@ -131,7 +148,7 @@ await bel.page.waitForTimeout(1500);
 check('Bel signs back in without being asked her date of birth again, and goes straight to her introductions', bel.path() === '/intros' && !(await bel.text()).includes('date of birth'), bel.path());
 await bel.go('/me'); check('her membership status is shown', (await bel.waitFor('Not a member yet')));
 
-for (const p of [zoe, bel, abe, cal]) check(`no script errors for ${p.name}`, p.errors.length === 0, p.errors.slice(0, 2).join(' | '));
+for (const p of [zoe, bel, abe, cal, dee, eli]) check(`no script errors for ${p.name}`, p.errors.length === 0, p.errors.slice(0, 2).join(' | '));
 console.log(`\n${results.filter(Boolean).length} of ${results.length} checks passed`);
 await browser.close();
 process.exit(results.every(Boolean) ? 0 : 1);

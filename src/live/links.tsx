@@ -71,13 +71,19 @@ export function IntroduceLive() {
   const [why, setWhy] = useState<string | null>(null);
   const [invited, setInvited] = useState(0);
   const [sentToFriend, setSentToFriend] = useState(false);
+  // A request that was passed on: who passed it, and the line the first friend wrote.
+  const [passer, setPasser] = useState('');
+  const [passedLine, setPassedLine] = useState<string | null>(null);
+  const [passedOn, setPassedOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const serverName = useStore((s) => s.serverMe) ? you?.firstName ?? '' : '';
   // The name of the person who asked. Kept once known, because the link is spent after the reply.
   const [asker, setAsker] = useState('');
-  const fromPreview = preview && preview !== 'loading' && preview.state === 'open' ? preview.from ?? '' : '';
-  useEffect(() => { if (fromPreview) setAsker(fromPreview); }, [fromPreview]);
+  const open = preview && preview !== 'loading' && preview.state === 'open' ? preview : null;
+  const isPass = open?.kind === 'pass' || !!passer;
+  const fromPreview = open?.from ?? '';
+  useEffect(() => { if (fromPreview) { if (open?.kind === 'pass') setPasser(fromPreview); else setAsker(fromPreview); } }, [fromPreview]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { if (!me && you?.firstName) setMe(you.firstName); }, [you?.firstName]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -89,9 +95,9 @@ export function IntroduceLive() {
     return (
       <Screen back footer={<Button label={copy.links.continue} onPress={() => signInThen('/introduce')} />}>
         <Stack gap={16}>
-          <T v="title">{asker ? copy.m1.titleFor(asker) : copy.m1.title}</T>
-          <T v="bodyMedium" color={c.accent}>{copy.links.job}</T>
-          <Stack gap={12}>{copy.links.friendSteps(name).map((x) => <Tick key={x}>{x}</Tick>)}</Stack>
+          <T v="title">{isPass ? copy.links.passTitle(passer) : asker ? copy.m1.titleFor(asker) : copy.m1.title}</T>
+          <T v="bodyMedium" color={c.accent}>{isPass ? copy.links.passJob : copy.links.job}</T>
+          <Stack gap={12}>{(isPass ? copy.links.passSteps(passer) : copy.links.friendSteps(name)).map((x) => <Tick key={x}>{x}</Tick>)}</Stack>
           <T v="caption" muted>{copy.links.signInWhy}</T>
         </Stack>
       </Screen>
@@ -118,6 +124,14 @@ export function IntroduceLive() {
         setJoinUrl(out.url);
         setStep('send');
       }
+    } catch (e) { setNote(sayError(e)); } finally { setBusy(false); }
+  };
+  const passOn = async () => {
+    if (!endorsementId) return;
+    setBusy(true); setNote(null);
+    try {
+      const { url } = await account.passOn(endorsementId);
+      if (await share(`${copy.links.passText(asker)} ${url}`)) setPassedOn(true);
     } catch (e) { setNote(sayError(e)); } finally { setBusy(false); }
   };
   const invite = async () => {
@@ -167,12 +181,46 @@ export function IntroduceLive() {
         <Stack gap={16}>
           <T v="title">{copy.m1.picksTitle(name)}</T>
           <T muted>{copy.links.picksBody(name)}</T>
+          {passedLine ? <Card><T v="captionStrong" color={c.accent}>{copy.m1.lineVia(passer, name)}</T><T v="quote" style={{ marginTop: 8 }}>“{passedLine}”</T></Card> : null}
           <Stack gap={8}>
             <T v="captionStrong" muted>{copy.links.whyLabel}</T>
             <Row wrap>{copy.m1.whys.map((w) => <Chip key={w.label} label={w.label} selected={why === w.label} onPress={() => setWhy(why === w.label ? null : w.label)} />)}</Row>
           </Stack>
           {invited ? <T v="captionStrong" color={c.success}>{copy.links.invitedCount(invited)} ✓</T> : null}
+          <Card>
+            <T v="bodyStrong">{copy.m1.passTitle}</T>
+            <T v="caption" muted style={{ marginTop: 4 }}>{copy.links.passBody(name)}</T>
+            <Row style={{ marginTop: 12 }}>
+              {passedOn ? <T v="captionStrong" color={c.success}>{copy.m1.passed} ✓</T> : <Button label={copy.m1.passCta} small variant="secondary" onPress={passOn} />}
+            </Row>
+          </Card>
           {note ? <T v="caption" color={c.accent}>{note}</T> : null}
+        </Stack>
+      </Screen>
+    );
+  }
+  // A passed-on request: no line to write. Say who you are and start inviting.
+  if (isPass) {
+    const takeIt = async () => {
+      if (!code) return;
+      setBusy(true); setNote(null);
+      try {
+        if (me.trim() && me.trim() !== serverName) await account.saveName(me);
+        const out = await account.accept(code);
+        if (out.endorsementId) setEndorsementId(out.endorsementId);
+        if (out.firstName) setAsker(out.firstName);
+        setPassedLine(out.line ?? null);
+        setStep('picks');
+      } catch (e) { setNote(sayError(e)); } finally { setBusy(false); }
+    };
+    return (
+      <Screen back footer={<Button label={copy.links.continue} disabled={me.trim().length === 0} loading={busy} onPress={takeIt} />}>
+        <Stack gap={16}>
+          <T v="title">{copy.links.passTitle(passer)}</T>
+          <T v="bodyMedium" color={c.accent}>{copy.links.passJob}</T>
+          {!serverName ? <Field label={copy.m1.yourName} value={me} onChangeText={setMe} autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
+          <Stack gap={12}>{copy.links.passSteps(passer).map((x) => <Tick key={x}>{x}</Tick>)}</Stack>
+          {note ? <T v="caption" color={c.danger}>{note}</T> : null}
         </Stack>
       </Screen>
     );

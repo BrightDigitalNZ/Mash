@@ -21,7 +21,7 @@ export type PersonRow = {
   status: 'active' | 'paused' | 'suspended' | 'deleted'; role: 'member' | 'staff'; created_at: Date;
 };
 export type IntroRow = {
-  id: string; a_person: string; b_person: string; via_person: string | null; why: string | null;
+  id: string; a_person: string; b_person: string; via_person: string | null; via_friend: string | null; why: string | null;
   review: 'pending' | 'approved' | 'rejected'; a_decision: 'yes' | 'no' | null; b_decision: 'yes' | 'no' | null;
   a_decided_at: Date | null; b_decided_at: Date | null; created_at: Date;
 };

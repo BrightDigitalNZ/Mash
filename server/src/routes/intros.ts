@@ -23,7 +23,8 @@ async function summary(intro: IntroRow, viewer: PersonRow) {
   const other = (await getPerson(acc.side === 'a' ? intro.b_person : intro.a_person))!;
   const mine = acc.side === 'a' ? intro.a_decision : intro.b_decision;
   const match = await one<{ id: string }>('select id from matches where introduction_id = $1 and ended_at is null', [intro.id]);
-  const base = { id: intro.id, via: await firstName(intro.via_person), why: intro.why, myDecision: mine, matchId: match?.id ?? null, askedFirst: acc.side === 'b' };
+  // When the request was passed on, both names are shown: who invited, and whose friend they are.
+  const base = { id: intro.id, via: await firstName(intro.via_person), viaFriendOf: await firstName(intro.via_friend), why: intro.why, myDecision: mine, matchId: match?.id ?? null, askedFirst: acc.side === 'b' };
   if (!acc.full) {
     // Not a member yet, and not the free one: no name and no face leave the server.
     return { ...base, locked: true as const, age: age(other), city: other.city };
