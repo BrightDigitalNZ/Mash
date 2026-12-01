@@ -468,7 +468,7 @@ export const copy = {
     tellNote: 'Know someone who knows everyone? Send it their way.',
     // The message people send to spread the word. It has to be something they are happy to
     // put their name to: a hook first, what it is second, and that it costs them nothing.
-    tellText: "Stop saying \"I can't believe you're single.\" Do something about it. Nudge is a dating app where you introduce your single friends to each other. Takes two minutes and costs you nothing:",
+    tellText: "You probably know someone's future partner. Nudge is a dating app where friends do the introducing. No swiping. You'd be dangerously good at it:",
     feedback: 'Send us feedback',
     feedbackTitle: 'What should we fix?',
     feedbackPlaceholder: "What's annoying? What's missing?",
