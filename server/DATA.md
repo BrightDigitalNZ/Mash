@@ -8,7 +8,7 @@ Every piece of personal information the server keeps: what it is for, who can se
 | First name | Shown on the profile and next to a line they wrote | The person, anyone they are introduced to, friends they wrote about | With the account |
 | Date of birth | To confirm the person is an adult | Nobody. Only the age is shown | With the account |
 | City | So introductions are local | Anyone they are introduced to | With the account |
-| Gender, and who they want to meet | To avoid introducing people who cannot fit | Gender: anyone they are introduced to. Who they want to meet: nobody | With the account |
+| Gender, and who they want to meet | To avoid introducing people who cannot fit | Gender: anyone they are introduced to. Who they want to meet: no other member. Staff see both when checking a suggested pair | With the account |
 | Blurb, job, height, prompts, interests | The profile, all optional | Anyone entitled to their full profile | With the account |
 | Deal-breakers | To avoid poor introductions | Nobody | With the account |
 | Photos | The profile, optional | The person. Others only after a staff check and only when entitled to the full profile | With the account, or when the person removes one |

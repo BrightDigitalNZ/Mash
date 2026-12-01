@@ -1,7 +1,7 @@
 // I3. Not for me. If the person is open to being suggested, the tester can invite a friend
 // to meet them. The invitation carries nothing about the person: they are asked first.
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 
 import { PROTOTYPE_URL } from '../../../config';
 import { Avatar, Button, Card, Row, Screen, Stack, T, Tick, useTheme } from '@/components/ui';
@@ -15,7 +15,12 @@ export default function Pass() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const intros = useIntros();
   const intro = intros.find((i) => i.id === id);
-  const person = usePerson(intro?.personId);
+  const current = usePerson(intro?.personId);
+  // In the live app the introduction leaves the list the moment the "no" is recorded.
+  // Keep hold of who it was, so this screen can still say so.
+  const known = useRef(current);
+  if (current) known.current = current;
+  const person = current ?? known.current;
   const [toast, setToast] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const isLocked = useIsLocked();

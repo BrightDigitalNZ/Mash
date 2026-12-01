@@ -22,6 +22,7 @@ export const copy = {
     proof: 'No swiping. No strangers.\nNobody can browse you.',
     single: "I'm single",
     friend: 'Introduce a friend',
+    signIn: 'Already on Nudge? Sign in',
     soundOn: 'Play sound',
     soundOff: 'Mute',
   },

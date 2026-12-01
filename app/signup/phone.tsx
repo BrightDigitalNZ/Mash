@@ -44,7 +44,9 @@ export default function Phone() {
     try {
       await account.verify(phone, code.trim(), needDob ? iso : undefined);
       const s = useStore.getState();
-      const to = next ?? (s.you ? '/(tabs)/intros' : '/signup/about');
+      // Someone who already has a profile skips the basics, wherever they came in from.
+      const hasProfile = !!s.you && !!s.serverMe?.profileComplete;
+      const to = next && !(next === '/signup/about' && hasProfile) ? next : hasProfile ? '/(tabs)/intros' : '/signup/about';
       // Go back to the screen that sent the person here if it is still open underneath,
       // so there is only ever one copy of it.
       if (router.canDismiss()) router.dismissTo(to as Href);

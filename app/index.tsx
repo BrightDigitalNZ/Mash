@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeroVideo } from '@/components/HeroVideo';
-import { Button, FadeToBackground, T, Tagline, Wordmark, useTheme } from '@/components/ui';
+import { Button, FadeToBackground, T, Tagline, Wordmark, useTheme, TextLink } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { LIVE } from '@/live/api';
 import { setDoor, useToken, useYou } from '@/services';
@@ -53,6 +53,7 @@ export default function Welcome() {
         </View>
         <Button label={copy.welcome.single} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/hook'); }} />
         <Button label={copy.welcome.friend} variant="secondary" onPress={() => { setDoor('friend'); router.push('/friend'); }} />
+        {LIVE && !token ? <TextLink label={copy.welcome.signIn} muted onPress={() => router.push('/signup/phone')} /> : null}
       </View>
 
     </View>

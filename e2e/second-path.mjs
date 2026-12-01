@@ -1,0 +1,137 @@
+// The parts of the live app the first journey does not touch: a friend who starts it
+// themselves, a single who joins from that friend's link, profile details and a photo,
+// a second introduction that stays locked until payment, passing on someone, and signing
+// out and back in. Needs the server with DEV_CODES=1, AUTO_APPROVE=1, AUTO_APPROVE_PHOTOS=1.
+import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node-tools/node_modules/playwright/index.js')); }
+
+const APP = process.env.APP ?? 'http://localhost:4174';
+const shots = process.env.SHOTS ?? '';
+const PHOTO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'photos', 'you-1.jpg');
+const results = [];
+const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); };
+
+const browser = await chromium.launch();
+async function person(name) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const page = await ctx.newPage();
+  const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+  const text = () => page.evaluate(() => document.body.innerText);
+  const tap = async (label, o = {}) => { const el = page.getByRole(o.role ?? 'button', { name: label, exact: o.exact ?? false }).first(); await el.waitFor({ timeout: 10000 }); await el.click(); await page.waitForTimeout(o.wait ?? 500); };
+  const go = async (p) => { await page.goto(p.startsWith('http') ? p : APP + p, { waitUntil: 'networkidle' }); await page.waitForTimeout(700); };
+  const clip = () => page.evaluate(() => navigator.clipboard.readText());
+  const shot = (n) => (shots ? page.screenshot({ path: `${shots}/${n}.png` }) : null);
+  const waitFor = async (words, ms = 12000) => { const end = Date.now() + ms; while (Date.now() < end) { if ((await text()).includes(words)) return true; await page.waitForTimeout(400); } return false; };
+  const signIn = async (number, isNew = true) => {
+    await page.getByLabel('Mobile number').fill(number);
+    await tap('Text me a code', { wait: 900 });
+    await tap('Continue', { exact: true, wait: 1200 });
+    if (isNew) { await page.getByLabel('Day').fill('02'); await page.getByLabel('Month').fill('11'); await page.getByLabel('Year').fill('1990'); await tap('Create my account', { wait: 1500 }); }
+  };
+  const basics = async (first, gender, wants) => {
+    await page.getByLabel('Your first name').fill(first);
+    await tap(gender, { exact: true }); await tap(wants, { exact: true });
+    await page.getByRole('checkbox').first().click();
+    await tap('Next', { exact: true, wait: 2200 });
+  };
+  return { name, page, text, tap, go, clip, shot, waitFor, signIn, basics, errors, path: () => new URL(page.url()).pathname };
+}
+const rnd = () => String(2000000 + Math.floor(Math.random() * 7000000));
+const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+/.exec(s)?.[0];
+
+const zoe = await person('Zoe'); const bel = await person('Bel'); const abe = await person('Abe'); const cal = await person('Cal');
+
+// --- Zoe starts it herself ---------------------------------------------------------------
+await zoe.go('/'); await zoe.tap('Introduce a friend'); await zoe.tap('Get started');
+check('Zoe is told what she is about to do before signing in', (await zoe.text()).includes('Write one line about your friend'));
+await zoe.tap('Continue', { exact: true }); await zoe.signIn(rnd());
+await zoe.page.getByLabel('Your first name').fill('Zoe');
+await zoe.page.getByLabel('How you know your friend').fill('Sisters');
+await zoe.page.getByLabel('Your line about them').fill('She will out-walk and out-laugh you.');
+await zoe.tap('Next', { exact: true, wait: 2000 });
+check('Zoe is asked to send it to her friend', (await zoe.text()).includes('Send it to your friend'));
+await zoe.tap('Send to my friend', { wait: 1500 });
+const joinLink = linkIn(await zoe.clip());
+check('Zoe gets a link for her friend', !!joinLink && joinLink.includes('/invite#c='));
+await zoe.tap('Next', { exact: true });
+await zoe.tap('Invite someone', { wait: 1800 }); const meetAbe = linkIn(await zoe.clip());
+await zoe.tap('Invite someone else', { wait: 1800 }); const meetCal = linkIn(await zoe.clip());
+check('Zoe invites two people, each with their own link', !!meetAbe && !!meetCal && meetAbe !== meetCal && (await zoe.text()).includes('2 people invited'));
+await zoe.tap('Done', { exact: true });
+
+// --- Bel follows Zoe's link -----------------------------------------------------------------
+await bel.go(joinLink);
+check('Bel sees what Zoe wrote about her, before signing in', (await bel.text()).includes('Zoe introduced you on Nudge') && (await bel.text()).includes('She will out-walk and out-laugh you.'));
+await bel.shot('10-bel-invite');
+await bel.tap('Accept and join');
+const belNumber = rnd();
+await bel.signIn(belNumber); await bel.basics('Bel', 'Woman', 'Men');
+check('Bel lands on what her friend wrote', bel.path() === '/signup/replies' && (await bel.waitFor('She will out-walk')), bel.path());
+await bel.tap('Keep what Zoe wrote', { wait: 900 }); await bel.tap('Continue', { exact: true, wait: 1200 });
+check('Bel has no introductions yet and is told what to do', bel.path() === '/intros' && (await bel.text()).includes('Time to nudge more friends'));
+
+// --- Bel fills in her profile ---------------------------------------------------------------
+await bel.go('/signup/profile');
+const chooser = bel.page.waitForEvent('filechooser');
+await bel.tap('Add a photo');
+await (await chooser).setFiles(PHOTO);
+check('Bel\'s photo uploads and shows', await bel.page.locator('img[alt="Your photo 1"], [aria-label="Your photo 1"]').first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false));
+await bel.shot('11-bel-photo');
+await bel.tap('More about you'); await bel.page.getByLabel('Job').fill('Vet nurse'); await bel.tap('Save', { exact: true, wait: 1200 });
+await bel.tap('Deal-breakers'); await bel.tap('They smoke: No'); await bel.tap('Save', { exact: true, wait: 1200 });
+await bel.tap('Save', { exact: true, wait: 1500 });
+await bel.go('/intro/you');
+check('Bel\'s own profile shows her job and her friend\'s line', (await bel.waitFor('Vet nurse')) && (await bel.text()).includes('She will out-walk'));
+
+// --- Abe and Cal each follow their link and say hi ---------------------------------------------
+for (const [who, link, first] of [[abe, meetAbe, 'Abe'], [cal, meetCal, 'Cal']]) {
+  await who.go(link); await who.tap('Create my profile'); await who.signIn(rnd()); await who.basics(first, 'Man', 'Women');
+  check(`${first} sees Bel with her photo`, (await who.waitFor('Bel, 3')) && (await who.page.evaluate(() => [...document.querySelectorAll('img')].some((i) => i.src.includes('/photos/') && i.naturalWidth > 0))));
+  if (first === 'Abe') {
+    await who.page.getByRole('button', { name: /^Bel, 3/ }).first().click(); await who.page.waitForTimeout(1200);
+    check('Abe opens Bel\'s full profile', (await who.text()).includes('Vet nurse') && (await who.text()).includes('Introduced by Zoe'));
+    await who.shot('12-abe-profile'); await who.go('/intros');
+  }
+  await who.tap('Say hi', { exact: true, wait: 1800 });
+}
+
+// --- Bel: one free, one locked ---------------------------------------------------------------------
+await bel.go('/intros');
+check('Bel sees two introductions', await bel.waitFor('2 intros from your friends'));
+check('the first is free and named', (await bel.text()).includes('Abe, 3'));
+await bel.tap('Next intro', { wait: 1000 });
+const lockedText = await bel.text();
+check('the second has no name and no face', !lockedText.includes('Cal') && lockedText.includes('Name and face unlock when you join'));
+await bel.shot('13-bel-locked');
+await bel.tap('See who they are', { wait: 1000 });
+check('Bel is shown the launch price', bel.path() === '/membership' && (await bel.text()).includes('LAUNCH PRICE') && (await bel.text()).includes('$49'));
+await bel.tap('Pay $49 once', { wait: 1500 });
+check('with no payment set up yet, she is told nothing was charged', (await bel.text()).includes('Nothing was charged'));
+await bel.tap('Continue', { exact: true, wait: 1200 });
+
+// --- Bel passes on Abe; Abe is not told -----------------------------------------------------------
+await bel.go('/intros'); await bel.tap('Not for me', { exact: true, wait: 1500 });
+check('Bel is told it is noted and private', (await bel.text()).includes('Noted.') && (await bel.text()).includes("won't know"));
+await bel.tap('Not for me', { exact: true, wait: 1500 });
+await bel.go('/intros'); await bel.page.waitForTimeout(1500);
+check('Abe is gone from Bel\'s list', !(await bel.text()).includes('Abe'));
+await abe.go('/intros'); await abe.page.waitForTimeout(1200);
+check('Abe still just sees that he said hi', (await abe.text()).includes('You said hi') && !(await abe.text()).toLowerCase().includes('passed'));
+
+// --- sign out and back in ---------------------------------------------------------------------------
+await bel.go('/me'); await bel.tap('Sign out', { wait: 2000 });
+check('Bel is signed out', bel.path() === '/' && (await bel.text()).includes("I'm single"));
+check('the welcome screen offers a way back in', (await bel.text()).includes('Already on Nudge? Sign in'));
+await bel.tap('Already on Nudge? Sign in', { role: 'link' }); await bel.signIn(belNumber, false);
+await bel.page.waitForTimeout(1500);
+check('Bel signs back in without being asked her date of birth again, and goes straight to her introductions', bel.path() === '/intros' && !(await bel.text()).includes('date of birth'), bel.path());
+await bel.go('/me'); check('her membership status is shown', (await bel.waitFor('Not a member yet')));
+
+for (const p of [zoe, bel, abe, cal]) check(`no script errors for ${p.name}`, p.errors.length === 0, p.errors.slice(0, 2).join(' | '));
+console.log(`\n${results.filter(Boolean).length} of ${results.length} checks passed`);
+await browser.close();
+process.exit(results.every(Boolean) ? 0 : 1);
