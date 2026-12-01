@@ -2,7 +2,7 @@
 import { router } from 'expo-router';
 
 import { BasicsFields, useBasicsReady } from '@/components/BasicsFields';
-import { Button, Screen, Stack, T } from '@/components/ui';
+import { Button, Fact, Screen, Stack, T } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { services } from '@/services';
 
@@ -18,6 +18,8 @@ export default function About() {
         <T v="title">{copy.about.title}</T>
         <BasicsFields />
         {!ok ? <T v="caption" faint>{copy.about.incomplete}</T> : null}
+        {/* A reason to be here, on the first screen someone fills in. */}
+        <Fact {...copy.facts.burnout} />
       </Stack>
     </Screen>
   );
