@@ -256,6 +256,18 @@ export function Toggle({ label, note, value, onValueChange }: { label: string; n
 
 // --- small bits ----------------------------------------------------------------------
 
+// A true, sourced figure shown right after someone does something useful. Never a number
+// we made up: every one is listed with its source in the README.
+export function Fact({ text, source }: { text: string; source: string }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ borderLeftWidth: 3, borderLeftColor: c.accent, paddingLeft: spacing.md, gap: 2 }} accessibilityLabel={`${text} Source: ${source}`}>
+      <T v="bodyMedium">{text}</T>
+      <T v="caption" faint>{source}</T>
+    </View>
+  );
+}
+
 export function Sim({ children }: { children: ReactNode }) {
   return <T v="caption" faint>{children}</T>;
 }

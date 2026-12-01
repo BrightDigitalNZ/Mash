@@ -488,6 +488,14 @@ export const copy = {
     setUp: "I'm single",
   },
 
+  // Real figures, shown after an action as a pat on the back. Each has a published source.
+  // The US is named because that is where the surveys were run.
+  facts: {
+    asked: { text: 'About a third of couples met through friends or family. It is still the most common way.', source: 'Pew Research Center, US survey, 2019' },
+    introduced: { text: 'In 1995 a third of couples met through friends. By 2017 it was one in five. You just pushed it back up.', source: 'Stanford University study of US couples, 2019' },
+    burnout: { text: 'Nearly 8 in 10 people on dating apps say they feel burnt out by them. No swiping here.', source: 'Forbes Health survey of US dating app users, 2024' },
+  },
+
   // Report or block. Plain and calm: this is the one place with no jokes.
   report: {
     open: 'Report or block',

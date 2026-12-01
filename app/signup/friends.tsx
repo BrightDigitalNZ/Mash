@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 
 import { MIN_VOUCHES, PROTOTYPE_URL } from '../../config';
-import { Avatar, Button, Card, Overlay, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
+import { Avatar, Button, Card, Fact, Overlay, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
 import { MATCHMAKERS } from '@/data/demo';
 import { copy } from '@/lib/copy';
 import { linkTo } from '@/lib/linkData';
@@ -119,6 +119,7 @@ export default function AskFriends() {
               <T v="caption" muted style={{ marginTop: 4 }}>{copy.friends.waitBody}</T>
             </Card>
           ) : null}
+          {asked.length > 0 ? <Fact {...copy.facts.asked} /> : null}
 
           {/* One message for everyone picked. Shown before the list so it is clear what goes out. */}
           <Card>

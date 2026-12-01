@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { GENDERS, WANTS } from '@/components/BasicsFields';
-import { Avatar, Button, Card, Chip, Field, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
+import { Avatar, Button, Card, Chip, Fact, Field, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
 import { FRIEND_PICKS, MATCHMAKERS } from '@/data/demo';
 import { copy } from '@/lib/copy';
 import { linkTo, useLinkData } from '@/lib/linkData';
@@ -75,6 +75,7 @@ export default function IntroduceFriend() {
         <Stack gap={18}>
           <T v="title">{copy.m1.doneTitle}</T>
           <Stack gap={12}>{(passedOn ? copy.m1.doneStepsVia(name, via, picks.length) : copy.m1.doneSteps(name, g, picks.length)).map((s) => <Tick key={s}>{s}</Tick>)}</Stack>
+          <Fact {...copy.facts.introduced} />
         </Stack>
       </Screen>
     );
