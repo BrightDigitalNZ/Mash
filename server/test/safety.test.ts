@@ -246,3 +246,30 @@ test('a refund ends the membership, and the money trail is kept', async () => {
   const summary = (await call('GET', '/admin/summary', { token: kane.token })).json;
   assert.ok(summary.refunds >= 1);
 });
+
+test('the staff tool needs the team passphrase as a second step', async () => {
+  const kane = await staff();
+  config.staffKey = 'correct horse battery staple';
+  try {
+    assert.equal((await call('GET', '/admin/summary', { token: kane.token })).status, 404);
+    const res = await (await import('./helpers.js')).app.request('/admin/summary', { headers: { Authorization: `Bearer ${kane.token}`, 'X-Staff-Key': 'wrong guess' } });
+    assert.equal(res.status, 404);
+    const ok = await (await import('./helpers.js')).app.request('/admin/summary', { headers: { Authorization: `Bearer ${kane.token}`, 'X-Staff-Key': 'correct horse battery staple' } });
+    assert.equal(ok.status, 200);
+  } finally {
+    config.staffKey = '';
+  }
+  // With no passphrase set, the tool is off on anything but a test server.
+  config.devCodes = false;
+  try {
+    assert.equal((await call('GET', '/admin/summary', { token: kane.token })).status, 404);
+  } finally {
+    config.devCodes = true;
+  }
+  // The page itself gives nothing away.
+  const page = await (await import('./helpers.js')).app.request('/staff');
+  const html = await page.text();
+  assert.equal(page.status, 200);
+  assert.ok(html.includes('Team sign-in') && !html.includes(kane.phone) && !html.includes(kane.id));
+  assert.match(page.headers.get('content-security-policy') ?? '', /default-src 'none'/);
+});

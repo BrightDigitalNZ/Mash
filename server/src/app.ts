@@ -9,12 +9,13 @@ import { auth } from './routes/auth.js';
 import { friends } from './routes/friends.js';
 import { intros } from './routes/intros.js';
 import { me, photos } from './routes/me.js';
+import { staffPage } from './staff-page.js';
 import { Fail } from './util.js';
 
 export function createApp() {
   const app = new Hono<Env>();
 
-  app.use('*', cors({ origin: config.allowedOrigins, allowHeaders: ['Authorization', 'Content-Type'], allowMethods: ['GET', 'POST', 'PATCH', 'DELETE'], maxAge: 600 }));
+  app.use('*', cors({ origin: config.allowedOrigins, allowHeaders: ['Authorization', 'Content-Type', 'X-Staff-Key'], allowMethods: ['GET', 'POST', 'PATCH', 'DELETE'], maxAge: 600 }));
   // Nothing here should be stored by a browser or indexed by a search engine.
   app.use('*', async (c, next) => {
     await next();
@@ -23,6 +24,12 @@ export function createApp() {
   });
 
   app.get('/health', (c) => c.json({ ok: true }));
+  // The staff page itself holds no information. It is an empty frame that asks the server
+  // for everything, and the server answers only to a signed-in member of the team.
+  app.get('/staff', (c) => {
+    c.header('Content-Security-Policy', "default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    return c.html(staffPage);
+  });
   app.route('/auth', auth);
   app.route('/me', me);
   app.route('/photos', photos);
