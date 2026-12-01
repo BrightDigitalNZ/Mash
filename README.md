@@ -58,7 +58,7 @@ The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel pr
 
 Brand colours and type are in `src/theme/index.ts`. Every line of copy is in `src/lib/copy.ts`. The typeface is loaded in one place, `app/_layout.tsx`, from the files in `assets/fonts/`.
 
-The opening film on the welcome screen is `assets/video/intro.mp4` (H.264, 480 x 854, about 1.6 MB). It plays muted on a loop with a sound button, and only while the welcome screen is in front. Replace the file to change it, and replace `assets/photos/hero.jpg` with its first frame, which shows before the film starts. The web version is `src/components/HeroVideo.web.tsx`; iOS and Android use `src/components/HeroVideo.tsx`.
+The opening film on the welcome screen is `assets/video/intro.mp4` (H.264, 480 x 854, about 1.8 MB). It plays muted on a loop with a sound button, and only while the welcome screen is in front. Replace the file to change it, and replace `assets/photos/hero.jpg` with its first frame, which shows before the film starts. The web version is `src/components/HeroVideo.web.tsx`; iOS and Android use `src/components/HeroVideo.tsx`.
 
 ## Photos
 

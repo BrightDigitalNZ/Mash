@@ -16,7 +16,7 @@ Every image bundled with the prototype, its source and its licence. Hard rule 8 
 
 | File | Original | Used for | Source and licence |
 | --- | --- | --- | --- |
-| `assets/video/intro.mp4` | `Crux_vertical-Small.mp4`, re-encoded to H.264 | Opening film on the welcome screen | Supplied by Tin. A montage of what look like stock clips. **Source and licence of each clip to be confirmed by the founders** |
+| `assets/video/intro.mp4` | `Nudge_vertical-Small.mp4` (2 December 2026, replaces `Crux_vertical-Small.mp4`), re-encoded from HEVC to H.264 | Opening film on the welcome screen | Supplied by Tin. A montage of what look like stock clips, with a new soundtrack. **Source and licence of each clip and of the music to be confirmed by the founders** |
 | `assets/photos/hero.jpg` | First frame of the same video | Poster shown before the film starts | As above |
 | `assets/photos/scene-friends.jpg` | Two people on a couch looking at a phone (top strip with a caption overlay cropped off) | Vouch tab, before the tester has vouched for anyone | Supplied by Tin. **Source and licence to be confirmed** |
 | `assets/photos/scene-date.jpg` | Two people's hands across a table | "Your vouch worked" screen | Supplied by Tin. **Source and licence to be confirmed** |
