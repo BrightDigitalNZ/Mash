@@ -32,7 +32,7 @@ export const copy = {
   hook: {
     title: 'Your friends know someone great.',
     points: [
-      { title: 'Ask two friends.', body: 'They each write a line about you.' },
+      { title: 'Ask your friends.', body: 'They each write a line about you.' },
       { title: 'They introduce you.', body: 'To single people they know. Friends of friends behave better.' },
       { title: 'Say hi, or pass.', body: 'It stays private. Nobody can browse you. Nobody knows if you pass.' },
     ],
@@ -73,7 +73,11 @@ export const copy = {
 
   friends: {
     title: 'Ask your friends',
-    body: 'Tap the friends you want to ask. Each one writes a line about you and introduces you to people they know.',
+    // No number on purpose. The more friends asked, the more intros, so nothing here says "two".
+    body: "Tap everyone you'd trust to set you up. Each one writes a line about you and introduces you to people they know. More friends, more intros.",
+    selectAll: 'Select all',
+    clearAll: 'Clear',
+    picked: (n: number) => (n === 0 ? 'Nobody picked yet' : n === 1 ? '1 friend picked' : `${n} friends picked`),
     privacy: 'Friends only see what they wrote. They never see who you meet or what you decide.',
     messageLabel: 'Your message',
     messageNote: 'Each friend gets this with their own name on it.',
@@ -83,7 +87,7 @@ export const copy = {
     // A little flattery on purpose: the friend is being asked because they know good people.
     messageBody: "I'm on Nudge, a dating app where friends introduce friends. You know great people, so I'm asking you first. Would you write a line about me, and introduce me to anyone you think I'd click with? If nobody comes to mind, pass this on to a friend who might. Takes two minutes.",
     sendAll: (n: number) => (n === 1 ? 'Ask 1 friend' : `Ask ${n} friends`),
-    pickMore: (n: number) => (n === 1 ? 'Pick one more friend' : 'Pick at least two friends'),
+    pickMore: () => 'Pick a few more',
     permTitle: '“Nudge” would like to access your contacts',
     permBody: "It's the quickest way to pick who to ask. We show you who's already on Nudge, and we never message anyone without you.",
     permSim: "Prototype: nothing is read from your phone. You'll see made-up contacts.",
@@ -111,7 +115,7 @@ export const copy = {
     waitTitle: 'Asked. Now act casual.',
     waitBody: 'In the real app each friend gets your message, and we tell you when they reply. This is a prototype, so nobody got it.',
     skip: 'Skip ahead to their replies',
-    needTwo: 'Pick at least two friends',
+    needTwo: 'Pick your friends',
     introducedBy: (names: string[]) => (names.length ? `Introduced by ${joinNames(names)}` : ''),
   },
 
@@ -329,7 +333,7 @@ export const copy = {
     empty: "That's everyone for now. Time to nudge more friends.",
     more: 'Meet more people: ask more friends',
     seeProfile: 'See full profile',
-    locked: 'Your intros start once two friends have introduced you.',
+    locked: 'Your intros start once your friends have introduced you.',
     lockedSub: 'Until then nobody sees you, and you see nobody. Each intro will look like this.',
     lockedCta: 'Ask your friends',
     // Before joining: the friend's line is the tease. Names and faces stay hidden, including

@@ -94,6 +94,9 @@ export default function AskFriends() {
   const onCrux = found.filter((m) => m.onCrux);
   const others = found.filter((m) => !m.onCrux).sort((a, b) => a.firstName.localeCompare(b.firstName));
   const letters = [...new Set(others.map((m) => m.firstName[0]))];
+  // Everyone who can still be asked, for "Select all".
+  const open = MATCHMAKERS.filter((m) => !asked.includes(m.id) && !vouches.some((v) => v.matchmakerFirstName === m.firstName));
+  const allPicked = open.length > 0 && picked.length === open.length;
 
   return (
     <View style={{ flex: 1 }}>
@@ -101,7 +104,7 @@ export default function AskFriends() {
         back
         footer={
           picked.length > 0
-            ? <Button label={total >= MIN_VOUCHES ? copy.friends.sendAll(picked.length) : copy.friends.pickMore(MIN_VOUCHES - total)} disabled={total < MIN_VOUCHES || body.trim().length < 10} onPress={sendAll} />
+            ? <Button label={total >= MIN_VOUCHES ? copy.friends.sendAll(picked.length) : copy.friends.pickMore()} disabled={total < MIN_VOUCHES || body.trim().length < 10} onPress={sendAll} />
             : <Button label={enough ? copy.friends.skip : copy.friends.needTwo} disabled={!enough} onPress={skipAhead} />
         }
       >
@@ -149,6 +152,12 @@ export default function AskFriends() {
                 enterKeyHint="search"
                 style={{ minHeight: 46, borderRadius: radius.pill, backgroundColor: c.field, borderWidth: 1.5, borderColor: c.border, color: c.text, paddingHorizontal: 18, fontFamily: fonts.regular, fontSize: 16 }}
               />
+              <Row style={{ justifyContent: 'space-between' }}>
+                <T v="captionStrong" muted>{copy.friends.picked(picked.length)}</T>
+                <Pressable onPress={() => setPicked(allPicked ? [] : open.map((m) => m.id))} accessibilityRole="button" accessibilityLabel={allPicked ? copy.friends.clearAll : copy.friends.selectAll} hitSlop={10}>
+                  <T v="captionStrong" color={c.accent}>{allPicked ? copy.friends.clearAll : copy.friends.selectAll}</T>
+                </Pressable>
+              </Row>
               {onCrux.length ? (
                 <Stack gap={4}>
                   <T v="label" color={c.accent}>{copy.friends.onCrux.toUpperCase()}</T>

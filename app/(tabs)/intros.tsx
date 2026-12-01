@@ -2,7 +2,7 @@
 // peeking in and a Next button. Yes and no are buttons, always on screen without scrolling.
 // The first intro is free, so a tester sees the whole thing work once. Until they join, every
 // other card shows the line and which friend it came through, but no name and no face.
-// Before two friends have introduced the tester there is nobody to show: Crux is curated,
+// Before friends have introduced the tester there is nobody to show: Crux is curated,
 // so the tab explains that with the made-up example card.
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
