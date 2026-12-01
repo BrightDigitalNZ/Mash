@@ -43,6 +43,9 @@ export type State = {
   intros: Intro[];
   matches: Match[];
   messages: ChatMessage[];
+  // Read receipts are on unless the tester turns them off. Chats the tester has blocked.
+  readReceipts?: boolean;
+  blocked?: string[];
   plans: DatePlan[];
   feedback: Record<string, DateFeedback>;
   membership: Membership;

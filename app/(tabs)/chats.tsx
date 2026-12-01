@@ -9,7 +9,7 @@ export default function Chats() {
   const matches = useMatches();
   return (
     <Screen>
-      <Wordmark size={28} />
+      <Wordmark size={26} />
       <T v="title" style={{ marginTop: 16 }}>{copy.chats.title}</T>
       <Stack style={{ marginTop: 16 }}>
         {matches.length === 0 ? <Card><T muted>{copy.chats.empty}</T></Card> : matches.map((m) => <ChatRow key={m.id} match={m} />)}

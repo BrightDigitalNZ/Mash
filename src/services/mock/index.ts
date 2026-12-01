@@ -220,6 +220,16 @@ function scriptFor(matchId: string) {
   return { personId: intro?.personId ?? 'mia', lines: CHAT_SCRIPTS[intro?.personId ?? 'mia'] ?? CHAT_SCRIPTS.mia };
 }
 
+// The other person's next scripted line, after a pause.
+async function reply(matchId: string) {
+  const { lines } = scriptFor(matchId);
+  const theirs = get().messages.filter((m) => m.matchId === matchId && m.from === 'them').length;
+  if (theirs >= lines.length) return;
+  const next = lines[Math.min(theirs, lines.length - 1)];
+  await wait(CHAT_REPLY_MS);
+  patch((s) => ({ messages: [...s.messages, { id: uid(), matchId, from: 'them', text: next, at: new Date().toISOString() }] }));
+}
+
 const chat: ChatService = {
   async open(matchId) {
     if (get().messages.some((m) => m.matchId === matchId)) return;
@@ -229,12 +239,22 @@ const chat: ChatService = {
   },
   async send(matchId, text) {
     patch((s) => ({ messages: [...s.messages, { id: uid(), matchId, from: 'me', text, at: new Date().toISOString() }] }));
-    const { lines } = scriptFor(matchId);
-    const theirs = get().messages.filter((m) => m.matchId === matchId && m.from === 'them').length;
-    const next = lines[Math.min(theirs, lines.length - 1)];
-    if (theirs >= lines.length) return;
-    await wait(CHAT_REPLY_MS);
-    patch((s) => ({ messages: [...s.messages, { id: uid(), matchId, from: 'them', text: next, at: new Date().toISOString() }] }));
+    await reply(matchId);
+  },
+  async sendMedia(matchId, kind) {
+    const you = get().you;
+    const media = kind === 'voice' ? { kind, seconds: 7, text: 'Voice message' } : { kind, photoId: you?.photos[0] ?? 'you-1', text: 'Photo' };
+    patch((s) => ({ messages: [...s.messages, { id: uid(), matchId, from: 'me' as const, at: new Date().toISOString(), ...media }] }));
+    await reply(matchId);
+  },
+  heart(messageId) {
+    patch((s) => ({ messages: s.messages.map((m) => (m.id === messageId ? { ...m, hearted: !m.hearted } : m)) }));
+  },
+  setReadReceipts(on) {
+    patch({ readReceipts: on });
+  },
+  block(matchId) {
+    patch((s) => ({ blocked: [...(s.blocked ?? []), matchId] }));
   },
   planDate(plan: DatePlan) {
     patch((s) => ({ plans: [...s.plans.filter((p) => p.matchId !== plan.matchId), plan] }));

@@ -1,13 +1,16 @@
-// Me. Own profile, then one plain list: open to being suggested, membership, the guarantee,
-// terms, privacy and dark mode. Then the survey and reset.
+// Profile. Own profile, then a short list: membership, tell a friend, and two groups that
+// open when tapped. Settings holds the switches. Help and legal holds feedback, the guarantee,
+// terms and privacy. Then the survey and reset, which are for the prototype only.
 import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
-import { Alert, Linking, Platform, Pressable, Switch, View } from 'react-native';
+import { Alert, Linking, Platform, Pressable, Switch, TextInput, View } from 'react-native';
 
-import { PRICE_LABEL, SURVEY_URL } from '../../config';
-import { Avatar, Button, Card, Row, Screen, Sheet, Stack, T, Wordmark, useTheme } from '@/components/ui';
+import { PRICE_LABEL, PROTOTYPE_URL, SURVEY_URL } from '../../config';
+import { Avatar, Button, Card, Overlay, Row, Screen, Sheet, Stack, T, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
-import { services, setScheme, useApprovedVouches, useMembership, useScheme, useYou } from '@/services';
+import { shareText } from '@/lib/share';
+import { fonts, radius, spacing } from '@/theme';
+import { services, setScheme, useApprovedVouches, useMembership, useReadReceipts, useScheme, useYou } from '@/services';
 
 export default function Me() {
   const { c } = useTheme();
@@ -15,7 +18,17 @@ export default function Me() {
   const scheme = useScheme();
   const membership = useMembership();
   const approved = useApprovedVouches();
+  const receipts = useReadReceipts();
   const [confirm, setConfirm] = useState(false);
+  const [feedback, setFeedback] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [note, setNote] = useState('');
+  const [toast, setToast] = useState<string | null>(null);
+  const [open, setOpen] = useState<'settings' | 'help' | null>(null);
+  const tell = async () => {
+    const r = await shareText(`${copy.me.tellText} ${PROTOTYPE_URL}`);
+    setToast(r === 'copied' ? copy.share.copied : r === 'unavailable' ? copy.share.unavailable : null);
+  };
 
   const reset = async () => {
     await services.auth.resetDemo();
@@ -33,6 +46,7 @@ export default function Me() {
 
   const join = membership.status !== 'paid';
   return (
+    <View style={{ flex: 1 }}>
     <Screen>
       <Wordmark size={26} />
       <Stack gap={20} style={{ marginTop: 16 }}>
@@ -57,14 +71,27 @@ export default function Me() {
           </Card>
         )}
 
-        {/* One plain list, like a phone's settings, instead of a stack of coloured boxes. */}
+        {/* A short list. Switches and the legal pages are folded away until asked for. */}
         <View>
-          {you ? <Line label={copy.me.card} note={copy.me.cardNote} right={<Switch value={you.shareableCardOn} onValueChange={(v) => services.profile.setShareableCard(v)} accessibilityLabel={copy.me.card} trackColor={{ true: c.accent, false: c.border }} />} /> : null}
           <Line label={copy.me.membership} note={join ? copy.me.free : copy.me.paid(PRICE_LABEL)} onPress={join ? () => router.push('/membership') : undefined} right={join ? <T v="captionStrong" color={c.accent}>{copy.me.join} ›</T> : undefined} />
-          <Line label={copy.membership.guaranteeLink} onPress={() => router.push('/guarantee')} />
-          <Line label={copy.membership.terms} onPress={() => router.push('/terms')} />
-          <Line label={copy.membership.privacy} onPress={() => router.push('/privacy')} />
-          <Line label={copy.me.theme} last right={<Switch value={scheme === 'dark'} onValueChange={(v) => setScheme(v ? 'dark' : 'light')} accessibilityLabel={copy.me.theme} trackColor={{ true: c.accent, false: c.border }} />} />
+          <Line label={copy.me.tell} note={toast ?? copy.me.tellNote} onPress={tell} />
+          <Line label={copy.me.settings} onPress={() => setOpen(open === 'settings' ? null : 'settings')} right={<T muted>{open === 'settings' ? '⌃' : '⌄'}</T>} button />
+          {open === 'settings' ? (
+            <View style={{ paddingLeft: spacing.md }}>
+              {you ? <Line label={copy.me.card} note={copy.me.cardNote} right={<Switch value={you.shareableCardOn} onValueChange={(v) => services.profile.setShareableCard(v)} accessibilityLabel={copy.me.card} trackColor={{ true: c.accent, false: c.border }} />} /> : null}
+              <Line label={copy.me.receipts} note={copy.me.receiptsNote} right={<Switch value={receipts} onValueChange={(v) => services.chat.setReadReceipts(v)} accessibilityLabel={copy.me.receipts} trackColor={{ true: c.accent, false: c.border }} />} />
+              <Line label={copy.me.theme} right={<Switch value={scheme === 'dark'} onValueChange={(v) => setScheme(v ? 'dark' : 'light')} accessibilityLabel={copy.me.theme} trackColor={{ true: c.accent, false: c.border }} />} />
+            </View>
+          ) : null}
+          <Line label={copy.me.help} last={open !== 'help'} onPress={() => setOpen(open === 'help' ? null : 'help')} right={<T muted>{open === 'help' ? '⌃' : '⌄'}</T>} button />
+          {open === 'help' ? (
+            <View style={{ paddingLeft: spacing.md }}>
+              <Line label={copy.me.feedback} onPress={() => { setSent(false); setFeedback(true); }} />
+              <Line label={copy.membership.guaranteeLink} onPress={() => router.push('/guarantee')} />
+              <Line label={copy.membership.terms} onPress={() => router.push('/terms')} />
+              <Line label={copy.membership.privacy} last onPress={() => router.push('/privacy')} />
+            </View>
+          ) : null}
         </View>
 
         <Button label={copy.me.survey} variant="secondary" onPress={survey} />
@@ -72,14 +99,30 @@ export default function Me() {
           <T v="captionStrong" color={c.danger}>{copy.me.reset}</T>
         </Pressable>
       </Stack>
-      <Sheet visible={confirm} title={copy.me.reset} body={copy.me.resetConfirm} cta={copy.me.reset} onClose={() => { setConfirm(false); reset(); }} />
     </Screen>
+    <Sheet visible={confirm} title={copy.me.reset} body={copy.me.resetConfirm} cta={copy.me.reset} onClose={() => { setConfirm(false); reset(); }} />
+    <Overlay visible={feedback} onDismiss={() => setFeedback(false)}>
+      <View style={{ backgroundColor: c.card, borderRadius: radius.xl, padding: spacing.xl, gap: 12 }} accessibilityViewIsModal>
+        <T v="heading">{sent ? copy.me.feedbackThanks : copy.me.feedbackTitle}</T>
+        {sent ? (
+          <Button label={copy.report.done} onPress={() => setFeedback(false)} />
+        ) : (
+          <>
+            <TextInput value={note} onChangeText={setNote} multiline placeholder={copy.me.feedbackPlaceholder} placeholderTextColor={c.placeholder} accessibilityLabel={copy.me.feedbackTitle} style={{ minHeight: 110, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.border, backgroundColor: c.background, color: c.text, padding: 14, fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, textAlignVertical: 'top' }} />
+            <Button label={copy.me.feedbackSend} disabled={note.trim().length < 3} onPress={() => { setNote(''); setSent(true); }} />
+            <Button label={copy.cancel} variant="ghost" small onPress={() => setFeedback(false)} />
+            <T v="caption" faint>{copy.me.feedbackSim}</T>
+          </>
+        )}
+      </View>
+    </Overlay>
+    </View>
   );
 }
 
 // One row of the list: a label, an optional line of small print, and a switch, a link word
 // or an arrow on the right.
-function Line({ label, note, right, onPress, last }: { label: string; note?: string; right?: ReactNode; onPress?: () => void; last?: boolean }) {
+function Line({ label, note, right, onPress, last, button }: { label: string; note?: string; right?: ReactNode; onPress?: () => void; last?: boolean; button?: boolean }) {
   const { c } = useTheme();
   const body = (
     <View style={{ paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.border }}>
@@ -92,7 +135,7 @@ function Line({ label, note, right, onPress, last }: { label: string; note?: str
   );
   if (!onPress) return body;
   return (
-    <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={label} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+    <Pressable onPress={onPress} accessibilityRole={button ? 'button' : 'link'} accessibilityLabel={label} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
       {body}
     </Pressable>
   );

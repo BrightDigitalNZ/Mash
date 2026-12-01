@@ -13,6 +13,8 @@ import type { Gender, WantsToMeet } from '@/types';
 
 const GENDERS: { v: Gender; l: string }[] = [{ v: 'woman', l: 'Woman' }, { v: 'man', l: 'Man' }, { v: 'non-binary', l: 'Non-binary' }];
 const WANTS: { v: WantsToMeet; l: string }[] = [{ v: 'women', l: 'Women' }, { v: 'men', l: 'Men' }, { v: 'everyone', l: 'Everyone' }];
+// Photos and short videos together.
+const MAX_PHOTOS = 12;
 const CITIES = ['Sydney', 'Melbourne', 'Brisbane', 'Auckland'];
 
 export default function EditProfile() {
@@ -22,7 +24,7 @@ export default function EditProfile() {
   const back = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/me'));
   const togglePhoto = (k: string) => {
     const has = d.photos.includes(k);
-    if (!has && d.photos.length >= 3) return;
+    if (!has && d.photos.length >= MAX_PHOTOS) return;
     services.profile.updateDraft({ photos: has ? d.photos.filter((p) => p !== k) : [...d.photos, k] });
   };
 
@@ -46,7 +48,7 @@ export default function EditProfile() {
         <Stack gap={8}>
           <Row style={{ justifyContent: 'space-between' }}>
             <T v="captionStrong" muted>{copy.profile.photos}</T>
-            <T v="captionStrong" muted>{d.photos.length} of 3</T>
+            <T v="captionStrong" muted>{d.photos.length} of {MAX_PHOTOS}</T>
           </Row>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {YOUR_PHOTO_CHOICES.map((k) => {

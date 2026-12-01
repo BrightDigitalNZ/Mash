@@ -18,8 +18,8 @@ From you:
 
 - Your first name, date of birth and city.
 - Your gender and who you would like to meet.
-- Photos, if you add them.
-- Your yes and no decisions, your messages and any report you make.
+- Photos and short videos, if you add them.
+- Your yes and no decisions, your messages, any photos and voice messages you send in a chat, and any report you make.
 
 From a friend you asked:
 
@@ -47,6 +47,7 @@ Who you would like to meet can reveal your sexual orientation. We use that answe
 
 - To arrange introductions and let two people who both say yes talk privately.
 - To keep people safe, including acting on reports and removing accounts.
+- To check messages, photos, videos and voice messages for content that breaks our rules. A specialist provider may do the checking for us, on our instructions.
 - To take payment and give refunds.
 - To answer your requests and meet our legal duties.
 
@@ -59,6 +60,7 @@ We do not use your information for advertising. We do not sell it. We do not use
 - A friend who helps sees only what they wrote. They never see your decisions, your messages or how it went.
 - The other person learns your answer only if you both say yes.
 - Our staff look at a profile or a message only to handle a report or a request, and each look is recorded.
+- If read receipts are on, the person you are chatting with sees when you have read their message. You can turn this off, and then you do not see theirs either.
 
 ## 6. Who we share information with
 
@@ -99,7 +101,11 @@ Nudge is for adults aged 18 and over. We ask for your date of birth to check. If
 
 ## 12. Decisions made by software
 
-Software helps decide which introductions to show you. People, not software, decide whether to remove an account or refuse a refund. You can ask a person to review any decision.
+Software helps decide which introductions to show you.
+
+Software also checks messages, photos, videos and voice messages for content that breaks our rules. It can stop one being delivered, or pause an account, straight away.
+
+A person reviews every report, and every decision to remove an account for good or to refuse a refund. You can ask a person to review any decision.
 
 ## 13. New Zealand
 

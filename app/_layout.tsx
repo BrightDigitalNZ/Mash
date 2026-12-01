@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { Stack, router, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useSyncExternalStore } from 'react';
@@ -12,7 +12,7 @@ import { copy } from '@/lib/copy';
 import { installKeepFieldVisible, installTapToDismiss, useKeyboardOpen } from '@/lib/keyboard';
 import { markOpened } from '@/services';
 import { useStore } from '@/store';
-import { PHONE_HEIGHT, PHONE_WIDTH, brand, type } from '@/theme';
+import { PHONE_HEIGHT, PHONE_WIDTH, brand, fonts, type } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -68,6 +68,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       <View style={{ flex: 1, backgroundColor: c.background }}>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <View style={{ flex: 1 }}>{children}</View>
+        <AppTabs />
         <FeedbackBanner />
         <PrototypeLabel />
       </View>
@@ -78,9 +79,41 @@ function Frame({ children }: { children: React.ReactNode }) {
     <View style={[styles.desk, { backgroundColor: scheme === 'dark' ? '#000000' : '#DDD6C8' }]}>
       <View style={[styles.phone, { width: PHONE_WIDTH, height: h, backgroundColor: c.background }]}>
         <View style={{ flex: 1 }}>{children}</View>
+        <AppTabs />
         <FeedbackBanner />
         <PrototypeLabel />
       </View>
+    </View>
+  );
+}
+
+// The four tabs, on every screen once someone is past the welcome screen and the one-screen
+// introduction, so there is always a way to get anywhere. They step aside for the keyboard.
+const TABS: { key: string; href: '/intros' | '/matchmaker' | '/chats' | '/me'; glyph: string; label: string; starts: string[] }[] = [
+  { key: 'intros', href: '/intros', glyph: '⌂', label: copy.tabs.intros, starts: ['/intros', '/intro/', '/membership', '/guarantee'] },
+  { key: 'friends', href: '/matchmaker', glyph: '+', label: copy.tabs.friends, starts: ['/matchmaker', '/introduce', '/pairing', '/worked', '/vouch'] },
+  { key: 'chats', href: '/chats', glyph: '◠', label: copy.tabs.chats, starts: ['/chats', '/chat/', '/match/', '/plan/', '/feedback/'] },
+  { key: 'me', href: '/me', glyph: '◯', label: copy.tabs.me, starts: ['/me', '/signup/profile', '/signup/more', '/signup/dealbreakers', '/terms', '/privacy'] },
+];
+const NO_TABS = ['/', '/signup/hook', '/friend', '/end'];
+
+function AppTabs() {
+  const { c } = useTheme();
+  const path = usePathname();
+  const typing = useKeyboardOpen();
+  if (typing || NO_TABS.includes(path)) return null;
+  return (
+    <View accessibilityRole="tablist" style={{ flexDirection: 'row', height: 64, paddingTop: 6, backgroundColor: c.tabBar, borderTopWidth: 1, borderTopColor: c.border }}>
+      {TABS.map((t) => {
+        const on = t.starts.some((s) => path === s || path.startsWith(s));
+        const color = on ? c.tabActive : c.tabInactive;
+        return (
+          <Pressable key={t.key} onPress={() => router.navigate(t.href)} accessibilityRole="tab" accessibilityState={{ selected: on }} accessibilityLabel={t.label} style={({ pressed }) => [{ flex: 1, alignItems: 'center', opacity: pressed ? 0.6 : 1 }]}>
+            <Text style={{ color, fontSize: 20, lineHeight: 24 }}>{t.glyph}</Text>
+            <Text style={{ color, fontFamily: fonts.semibold, fontSize: 12.5, marginTop: 2 }}>{t.label}</Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

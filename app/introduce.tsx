@@ -11,8 +11,8 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { GENDERS, WANTS } from '@/components/BasicsFields';
-import { Button, Card, Chip, Field, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
-import { FRIEND_PICKS } from '@/data/demo';
+import { Avatar, Button, Card, Chip, Field, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
+import { FRIEND_PICKS, MATCHMAKERS } from '@/data/demo';
 import { copy } from '@/lib/copy';
 import { linkTo, useLinkData } from '@/lib/linkData';
 import { shareText } from '@/lib/share';
@@ -31,7 +31,10 @@ export default function IntroduceFriend() {
   const via = askedBy ? (params.via ?? '').trim().slice(0, 20) : '';
   const viaLine = via ? (params.line ?? '').trim().slice(0, 150) : '';
   const passedOn = !!via && viaLine.length > 0 && isGender(params.g) && isWants(params.w);
-  const [step, setStep] = useState<'line' | 'picks' | 'tell' | 'done'>('line');
+  // A friend who starts here themselves picks the person from their contacts first, so the
+  // name is never typed. Someone who arrived by a link already has the name.
+  const [step, setStep] = useState<'who' | 'line' | 'picks' | 'tell' | 'done'>(askedBy ? 'line' : 'who');
+  const [search, setSearch] = useState('');
   const [me, setMe] = useState(you?.firstName ?? '');
   const [firstName, setFirstName] = useState(askedBy);
   const [gender, setGender] = useState<Gender | null>(isGender(params.g) ? params.g : null);
@@ -191,10 +194,37 @@ export default function IntroduceFriend() {
     );
   }
 
+  if (step === 'who') {
+    const term = search.trim().toLowerCase();
+    const found = MATCHMAKERS.filter((m) => !term || `${m.firstName} ${m.lastName}`.toLowerCase().includes(term)).sort((a, b) => a.firstName.localeCompare(b.firstName));
+    return (
+      <Screen back>
+        <Stack gap={14}>
+          <T v="title">{copy.m1.whoTitle}</T>
+          <T muted>{copy.m1.whoBody}</T>
+          <Field label={copy.m1.whoSearch} value={search} onChangeText={setSearch} placeholder={copy.friends.search} autoCorrect={false} />
+          <Stack gap={4}>
+            {found.map((m) => (
+              <Pressable key={m.id} onPress={() => { setFirstName(m.firstName); setGender(m.gender); setStep('line'); }} accessibilityRole="button" accessibilityLabel={copy.m1.whoPick(m.firstName)} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
+                <Row gap={12} style={{ minHeight: 54, borderBottomWidth: 1, borderBottomColor: c.border }}>
+                  <Avatar initial={m.firstName[0]} size={38} />
+                  <T v="bodyMedium" style={{ flex: 1 }}>{m.firstName} {m.lastName}</T>
+                  <T muted>›</T>
+                </Row>
+              </Pressable>
+            ))}
+          </Stack>
+          <Button label={copy.m1.whoOther} variant="ghost" small onPress={() => { setFirstName(''); setGender(null); setStep('line'); }} />
+          <Sim>{copy.m1.whoSim}</Sim>
+        </Stack>
+      </Screen>
+    );
+  }
+
   return (
-    <Screen back step="1 of 3" footer={<Button label={copy.m1.next(g)} disabled={!ok} onPress={() => setStep('picks')} />}>
+    <Screen back={askedBy ? true : () => setStep('who')} step="1 of 3" footer={<Button label={copy.m1.next(g)} disabled={!ok} onPress={() => setStep('picks')} />}>
       <Stack gap={16}>
-        <T v="title">{askedBy ? copy.m1.titleFor(askedBy) : copy.m1.title}</T>
+        <T v="title">{askedBy ? copy.m1.titleFor(askedBy) : name ? copy.m1.titleAbout(name) : copy.m1.title}</T>
         <T v="bodyMedium" color={c.accent}>{copy.m1.job}</T>
         <T muted>{askedBy ? copy.m1.bodyFor(askedBy, g) : copy.m1.body}</T>
         {!you ? <Field label={copy.m1.yourName} value={me} onChangeText={setMe} autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}

@@ -21,7 +21,14 @@ export const useDraft = () => useStore((s) => s.draft);
 export const useVouches = () => useStore((s) => s.vouches);
 export const useAsked = () => useStore((s) => s.asked);
 export const useIntros = () => useStore((s) => s.intros);
-export const useMatches = () => useStore((s) => s.matches);
+const NONE: string[] = [];
+export const useBlocked = () => useStore((s) => s.blocked ?? NONE);
+export const useReadReceipts = () => useStore((s) => s.readReceipts ?? true);
+export const useMatches = () => {
+  const all = useStore((s) => s.matches);
+  const blocked = useBlocked();
+  return useMemo(() => all.filter((m) => !blocked.includes(m.id)), [all, blocked]);
+};
 export const useMembership = () => useStore((s) => s.membership);
 export const useVouchedFriends = () => useStore((s) => s.vouchedFriends);
 export const usePairingDecision = () => useStore((s) => s.pairingDecision);

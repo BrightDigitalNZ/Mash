@@ -1,7 +1,10 @@
 // I2. Full profile. Also "how others see you" when id is "you".
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, View } from 'react-native';
 
+import { PhotoZoom } from '@/components/PhotoZoom';
+import { ReportSheet } from '@/components/ReportSheet';
 import { Button, Card, Chip, Photo, Pill, Row, Screen, Stack, T, VouchCard, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { services, useIntros, useMembership, usePerson } from '@/services';
@@ -20,6 +23,8 @@ const DB_LABEL: Record<keyof DealBreakers, (v: string | number) => string> = {
 
 export default function FullProfile() {
   const { c } = useTheme();
+  const [report, setReport] = useState(false);
+  const [zoom, setZoom] = useState<string | null>(null);
   const { id } = useLocalSearchParams<{ id: string }>();
   const intros = useIntros();
   const intro = intros.find((i) => i.id === id);
@@ -41,12 +46,16 @@ export default function FullProfile() {
   };
 
   return (
+    <View style={{ flex: 1 }}>
     <Screen padded={false} back footer={isYou ? undefined : <Button label={copy.profileView.sayHiTo(person.firstName)} onPress={sayHi} />}>
       {person.photos.length === 0 ? <View style={{ paddingHorizontal: spacing.xl }}><Card><T muted>{copy.profileView.noPhotos}</T></Card></View> : null}
       <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }}>
         {person.photos.map((p, i) => (
           <View key={p} style={{ width: 390, maxWidth: '100%', paddingHorizontal: spacing.xl }}>
-            <Photo id={p} label={`${person.firstName}, photo ${i + 1}`} />
+            <Pressable onPress={() => setZoom(p)} accessibilityRole="button" accessibilityLabel={copy.zoom.open(person.firstName, i + 1)}>
+              <Photo id={p} label={`${person.firstName}, photo ${i + 1}`} />
+              <View style={{ position: 'absolute', right: 10, bottom: 10, backgroundColor: c.overlay, borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10 }}><T v="caption">{copy.zoom.tag}</T></View>
+            </Pressable>
           </View>
         ))}
       </ScrollView>
@@ -68,14 +77,24 @@ export default function FullProfile() {
         ))}
         {e.interests?.length ? <Row wrap>{e.interests.map((x) => <Chip key={x} label={x} />)}</Row> : null}
         {e.voiceIntro ? <Card><T v="bodyStrong">▶  Voice intro, {e.voiceIntro.seconds}s</T><T v="caption" faint>Simulated in the prototype.</T></Card> : null}
-        {[['Education', e.education], ['Pets', e.pets], ['Languages', e.languages?.join(', ')], ['Religion', e.religion], ['Politics', e.politics], ['Star sign', e.starSign], ['Music', e.music]].filter(([, v]) => v).map(([k, v]) => (
+        {[['Job', e.job], ['Height', e.height], ['Education', e.education], ['Pets', e.pets], ['Languages', e.languages?.join(', ')], ['Religion', e.religion], ['Politics', e.politics], ['Star sign', e.starSign], ['Music', e.music]].filter(([, v]) => v).map(([k, v]) => (
           <Row key={k as string} style={{ justifyContent: 'space-between' }}>
             <T v="caption" muted>{k}</T>
             <T v="caption">{v}</T>
           </Row>
         ))}
         <View style={{ height: 1, backgroundColor: c.border }} />
+        {!isYou && intro ? (
+          <Pressable onPress={() => setReport(true)} accessibilityRole="button" accessibilityLabel={copy.report.open} hitSlop={10} style={{ alignSelf: 'center' }}>
+            <T v="captionStrong" muted>{copy.report.title(person.firstName)}</T>
+          </Pressable>
+        ) : null}
       </Stack>
     </Screen>
+    {!isYou && intro ? (
+      <ReportSheet visible={report} name={person.firstName} via={intro.viaMatchmaker} onCancel={() => setReport(false)} onDone={() => { setReport(false); services.intros.decline(intro.id); router.replace('/(tabs)/intros'); }} />
+    ) : null}
+    <PhotoZoom id={zoom} onClose={() => setZoom(null)} />
+    </View>
   );
 }

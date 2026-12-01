@@ -60,6 +60,12 @@ export interface IntrosService {
 
 export interface ChatService {
   send(matchId: string, text: string): Promise<void>;
+  /** A simulated voice message or photo. */
+  sendMedia(matchId: string, kind: 'voice' | 'photo'): Promise<void>;
+  heart(messageId: string): void;
+  setReadReceipts(on: boolean): void;
+  /** Ends a chat for good. A reason means it was also reported. */
+  block(matchId: string, reason?: string): void;
   /** Scripted opener from the other person when a chat first opens. */
   open(matchId: string): Promise<void>;
   planDate(plan: DatePlan): void;

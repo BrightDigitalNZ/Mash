@@ -181,6 +181,15 @@ Made on 2 December 2026, after an independent feasibility study.
 - **The small logo is no longer squashed.** Letter spacing now scales with the logo's size.
 - **Deal-breakers are about the other person.** Each row takes several answers ("175 to 185" and "Over 185" together). The rule "you can only filter on things you have answered yourself" is gone. It was a design rule in the brief, not a legal requirement.
 - **The Me tab is called Profile, and it is one plain list.** Open to being suggested, membership, the guarantee, terms, privacy and dark mode are rows in a list instead of separate coloured boxes.
+- **A pink full stop after the logo, and more room at the top.** The logo is "nudge" with a blush circle. Screens with no back button start 20 points lower.
+- **The four tabs show on every screen** after the welcome screen and the two one-screen introductions. They are drawn once in `app/_layout.tsx`.
+- **Chat:** tap one of their messages to heart it; "Delivered" then "Read" under your last message; pretend voice messages and photos; report or block from the top right. Read receipts can be turned off in Profile, Settings.
+- **Report or block** (`src/components/ReportSheet.tsx`) from a chat or a profile. The friend who made the introduction is not told.
+- **Profile extras:** your own job and height in your own words, a prompt you write yourself, interests you type in, and a 12 photo limit. Photos open full screen and zoom.
+- **Profile page:** membership, tell a friend, and two groups that open when tapped: Settings, and Help and legal. In-app feedback lives under Help and legal.
+- **Introduce a friend starts from a contact list.** Picking a contact fills in their first name. The rest of the form follows.
+- **Wording:** the message to friends now says "You know great people, so I'm asking you first." A few dry lines were added elsewhere. The report screen has none.
+- **Draft legal pages** now cover automatic checking of messages and media, unsolicited sexual content, and read receipts.
 
 ## How the demo behaves
 
@@ -214,6 +223,14 @@ Made on 2 December 2026, after an independent feasibility study.
 - Shareable cards and passing an intro on to a friend.
 - Push notifications for new intros, friends' lines and messages.
 - Account deletion, data export and the privacy policy.
+- Chat extras shown here as pretend: voice messages, photos, hearting a message, and read receipts with an off switch.
+- Automatic checking of every photo, video, voice message and written message before delivery, with the power to stop one or pause an account.
+- A help line answered by an AI agent that sends high-risk reports to a person first. At launch it sends every report to a person.
+- An admin website for the founders: sign-ups, payments and refunds, reports and what was done about each, banned accounts, and manual moderation.
+- A support email address and a web address the founders control.
+- Up to 12 photos and short videos per profile, resized and re-encoded on upload, with full-screen pinch zoom.
+- In-app feedback that reaches the founders, and a "tell a friend" share.
+- Picking a friend to introduce from the phone's own contacts. Follower lists from social apps are not available to outside apps.
 
 ## Suggestions not in the brief
 

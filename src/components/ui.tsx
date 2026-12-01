@@ -40,9 +40,11 @@ export function T({ v = 'body', color, muted, faint, center, style, children, nu
 export function Wordmark({ size = 40, color }: { size?: number; color?: string }) {
   const { c } = useTheme();
   return (
-    <RNText style={[type.wordmark, { fontSize: size, lineHeight: Math.round(size * 1.2), letterSpacing: -size * 0.03, color: color ?? c.heading }]} accessibilityRole="header" accessibilityLabel="Nudge">
-      {copy.wordmark}
-    </RNText>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end' }} accessibilityRole="header" accessibilityLabel="Nudge">
+      <RNText style={[type.wordmark, { fontSize: size, lineHeight: Math.round(size * 1.2), letterSpacing: -size * 0.03, color: color ?? c.heading }]}>{copy.wordmark}</RNText>
+      {/* The brand's pink full stop: a plain circle sitting on the baseline. */}
+      <View style={{ width: Math.round(size * 0.2), height: Math.round(size * 0.2), borderRadius: size, backgroundColor: brand.blush, marginLeft: Math.max(2, Math.round(size * 0.05)), marginBottom: Math.round(size * 0.27) }} />
+    </View>
   );
 }
 
@@ -52,6 +54,9 @@ export function Tagline({ color }: { color?: string }) {
 }
 
 // --- layout -------------------------------------------------------------------
+
+// Breathing room above the logo on screens that have no back button.
+const TOP_GAP = 20;
 
 type ScreenProps = {
   children: ReactNode;
@@ -78,7 +83,7 @@ export function Screen({ children, footer, scroll = true, back, step, padded = t
     <View style={[{ flexGrow: 1, paddingHorizontal: pad, paddingBottom: spacing.xl }, contentStyle]}>{children}</View>
   );
   return (
-    <View style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top }}>
+    <View style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top + (back || step || topRight ? 0 : TOP_GAP) }}>
       {(back || step || topRight) && (
         <View style={styles.header}>
           <View style={{ width: TAP_TARGET }}>{back ? <BackChevron onPress={typeof back === 'function' ? back : undefined} /> : null}</View>

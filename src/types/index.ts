@@ -25,6 +25,9 @@ export type Extras = {
   politics?: string;
   starSign?: string;
   music?: string;
+  // The tester's own job and height, typed in their own words. Optional like the rest.
+  job?: string;
+  height?: string;
 };
 
 export type Person = {
@@ -86,6 +89,12 @@ export type ChatMessage = {
   from: 'me' | 'them';
   text: string;
   at: string;
+  // A voice message or a photo instead of words. Both are simulated in the prototype.
+  kind?: 'voice' | 'photo';
+  seconds?: number;
+  photoId?: string;
+  // The tester has hearted this message.
+  hearted?: boolean;
 };
 
 export type DatePlan = {

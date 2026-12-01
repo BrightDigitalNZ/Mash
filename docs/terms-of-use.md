@@ -36,6 +36,7 @@ You own what you write and upload. You allow us to show it only to the people Nu
 You must not:
 
 - Harass, threaten or deceive anyone.
+- Send sexual photos, videos or messages that the other person has not asked for.
 - Pretend to be someone else.
 - Ask anyone for money.
 - Share another person's profile, messages or details outside Nudge without their permission.
@@ -68,6 +69,8 @@ You may have a legal right to cancel within a set time where you live. Examples 
 ## 9. Safety
 
 - You can report, block or unmatch anyone, at any time.
+- Software checks messages, photos, videos and voice messages, and can stop one being delivered.
+- A report that suggests someone is in danger goes to a person first.
 - We read every report and aim to answer within 24 hours.
 - Meet in a public place and tell a friend where you are going.
 - In an emergency, call your local emergency number.

@@ -13,7 +13,9 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarStyle: { backgroundColor: c.tabBar, borderTopColor: c.border, height: 68, paddingTop: 6 },
+        // The bar itself is drawn once for the whole app, in app/_layout.tsx, so it also
+        // shows on screens outside these four.
+        tabBarStyle: { display: 'none' },
         tabBarActiveTintColor: c.tabActive,
         tabBarInactiveTintColor: c.tabInactive,
         tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 12.5, marginTop: 2 },

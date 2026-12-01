@@ -1,169 +1,172 @@
 {
- "title": "Terms of use",
- "status": "Draft for the pilot. Not yet reviewed by a lawyer. No payment is taken in this prototype.",
- "updated": "2 December 2026",
- "intro": "These terms are the agreement between you and {company}, which runs {app}. Using {app} means you accept them. Our privacy policy explains how we handle your information.",
- "sections": [
-  {
-   "heading": "1. Who can use {app}",
-   "blocks": [
+  "title": "Terms of use",
+  "status": "Draft for the pilot. Not yet reviewed by a lawyer. No payment is taken in this prototype.",
+  "updated": "2 December 2026",
+  "intro": "These terms are the agreement between you and {company}, which runs {app}. Using {app} means you accept them. Our privacy policy explains how we handle your information.",
+  "sections": [
     {
-     "list": [
-      "You must be 18 or over.",
-      "You may have one account, in your own name, with true information.",
-      "To receive introductions you must be single.",
-      "Anyone aged 18 or over can help a friend.",
-      "You may not use {app} if we have removed you before, or if you have been convicted of a violent or sexual offence."
-     ]
-    }
-   ]
-  },
-  {
-   "heading": "2. How {app} works",
-   "blocks": [
-    {
-     "p": "Friends introduce people they know. Nobody can browse or search for you. Both people decide privately whether to go ahead, and a conversation opens only when both say yes."
+      "heading": "1. Who can use {app}",
+      "blocks": [
+        {
+          "list": [
+            "You must be 18 or over.",
+            "You may have one account, in your own name, with true information.",
+            "To receive introductions you must be single.",
+            "Anyone aged 18 or over can help a friend.",
+            "You may not use {app} if we have removed you before, or if you have been convicted of a violent or sexual offence."
+          ]
+        }
+      ]
     },
     {
-     "p": "We do not run criminal background checks. Being known to a friend is useful context. It is not a promise about anyone's character."
-    }
-   ]
-  },
-  {
-   "heading": "3. Friends who help",
-   "blocks": [
-    {
-     "list": [
-      "Helping is always free.",
-      "Write only what is true and yours to share. Leave out health, past relationships and anything about other people.",
-      "You send invitations yourself, from your own phone. We never contact your friends for you.",
-      "Do not send invitations to people who would not want them."
-     ]
-    }
-   ]
-  },
-  {
-   "heading": "4. What you share",
-   "blocks": [
-    {
-     "p": "You own what you write and upload. You allow us to show it only to the people {app} is designed to show it to, as described in the privacy policy. We may remove anything that breaks these terms."
-    }
-   ]
-  },
-  {
-   "heading": "5. Rules",
-   "blocks": [
-    {
-     "p": "You must not:"
+      "heading": "2. How {app} works",
+      "blocks": [
+        {
+          "p": "Friends introduce people they know. Nobody can browse or search for you. Both people decide privately whether to go ahead, and a conversation opens only when both say yes."
+        },
+        {
+          "p": "We do not run criminal background checks. Being known to a friend is useful context. It is not a promise about anyone's character."
+        }
+      ]
     },
     {
-     "list": [
-      "Harass, threaten or deceive anyone.",
-      "Pretend to be someone else.",
-      "Ask anyone for money.",
-      "Share another person's profile, messages or details outside {app} without their permission.",
-      "Use {app} to sell or advertise anything.",
-      "Try to get around another person's decision to say no."
-     ]
-    }
-   ]
-  },
-  {
-   "heading": "6. Membership and price",
-   "blocks": [
-    {
-     "list": [
-      "Your first introduction is free. That means you see who they are, say yes or no, and chat if you both say yes.",
-      "Membership costs {price} at the launch price, paid once, in your local currency. There is no monthly fee.",
-     "The launch price is for the first {launch} members. After that the price is {regular}. What you paid never changes.",
-      "Membership has no time limit. It lasts until you tell us you have met your match.",
-      "Only the person receiving introductions from their own friends pays. Responding to an introduction you were invited to is free."
-     ]
-    }
-   ]
-  },
-  {
-   "heading": "7. The guarantee",
-   "blocks": [
-    {
-     "p": "{price} to meet your match. Guaranteed."
+      "heading": "3. Friends who help",
+      "blocks": [
+        {
+          "list": [
+            "Helping is always free.",
+            "Write only what is true and yours to share. Leave out health, past relationships and anything about other people.",
+            "You send invitations yourself, from your own phone. We never contact your friends for you.",
+            "Do not send invitations to people who would not want them."
+          ]
+        }
+      ]
     },
     {
-     "list": [
-      "We keep bringing you introductions from your friends and their friends until you meet your match.",
-      "You decide when you have met your match.",
-      "The one condition: introductions come from your friends, so you need to ask at least two of them, and we cannot introduce you to anyone until they reply.",
-      "If nobody you are introduced to says yes back, you can ask for your {price} back at any time. We refund it in full."
-     ]
+      "heading": "4. What you share",
+      "blocks": [
+        {
+          "p": "You own what you write and upload. You allow us to show it only to the people {app} is designed to show it to, as described in the privacy policy. We may remove anything that breaks these terms."
+        }
+      ]
     },
     {
-     "p": "To claim, write to {email}. We confirm within 5 working days and pay within 10 working days after that. If you paid through an app store, the store processes refunds. We will help you request it, and pay you ourselves if the store declines. A refund ends your membership."
-    }
-   ]
-  },
-  {
-   "heading": "8. Your legal right to cancel",
-   "blocks": [
-    {
-     "p": "You may have a legal right to cancel within a set time where you live. Examples are 14 days in the United Kingdom and three business days in New York and California. Nothing in these terms limits those rights."
-    }
-   ]
-  },
-  {
-   "heading": "9. Safety",
-   "blocks": [
-    {
-     "list": [
-      "You can report, block or unmatch anyone, at any time.",
-      "We read every report and aim to answer within 24 hours.",
-      "Meet in a public place and tell a friend where you are going.",
-      "In an emergency, call your local emergency number."
-     ]
-    }
-   ]
-  },
-  {
-   "heading": "10. Ending your membership",
-   "blocks": [
-    {
-     "p": "You can delete your account at any time. We may suspend or close an account that breaks these terms. If we close an account for a serious breach, the guarantee no longer applies."
-    }
-   ]
-  },
-  {
-   "heading": "11. Our responsibility",
-   "blocks": [
-    {
-     "p": "We will run {app} with reasonable care and skill. We are not responsible for how another member behaves, on {app} or in person."
+      "heading": "5. Rules",
+      "blocks": [
+        {
+          "p": "You must not:"
+        },
+        {
+          "list": [
+            "Harass, threaten or deceive anyone.",
+            "Send sexual photos, videos or messages that the other person has not asked for.",
+            "Pretend to be someone else.",
+            "Ask anyone for money.",
+            "Share another person's profile, messages or details outside {app} without their permission.",
+            "Use {app} to sell or advertise anything.",
+            "Try to get around another person's decision to say no."
+          ]
+        }
+      ]
     },
     {
-     "p": "Nothing in these terms limits rights you have under consumer law, including the Consumer Guarantees Act 1993 and Fair Trading Act 1986 in New Zealand, the Australian Consumer Law, and the Consumer Rights Act 2015 in the United Kingdom."
-    }
-   ]
-  },
-  {
-   "heading": "12. Disputes",
-   "blocks": [
+      "heading": "6. Membership and price",
+      "blocks": [
+        {
+          "list": [
+            "Your first introduction is free. That means you see who they are, say yes or no, and chat if you both say yes.",
+            "Membership costs {price} at the launch price, paid once, in your local currency. There is no monthly fee.",
+            "The launch price is for the first {launch} members. After that the price is {regular}. What you paid never changes.",
+            "Membership has no time limit. It lasts until you tell us you have met your match.",
+            "Only the person receiving introductions from their own friends pays. Responding to an introduction you were invited to is free."
+          ]
+        }
+      ]
+    },
     {
-     "p": "Please write to {email} first and give us the chance to put things right. These terms are governed by New Zealand law. You keep the protection of the consumer laws where you live, and any right those laws give you to bring a claim in your home courts."
-    }
-   ]
-  },
-  {
-   "heading": "13. Terms for particular places",
-   "blocks": [
+      "heading": "7. The guarantee",
+      "blocks": [
+        {
+          "p": "{price} to meet your match. Guaranteed."
+        },
+        {
+          "list": [
+            "We keep bringing you introductions from your friends and their friends until you meet your match.",
+            "You decide when you have met your match.",
+            "The one condition: introductions come from your friends, so you need to ask at least two of them, and we cannot introduce you to anyone until they reply.",
+            "If nobody you are introduced to says yes back, you can ask for your {price} back at any time. We refund it in full."
+          ]
+        },
+        {
+          "p": "To claim, write to {email}. We confirm within 5 working days and pay within 10 working days after that. If you paid through an app store, the store processes refunds. We will help you request it, and pay you ourselves if the store declines. A refund ends your membership."
+        }
+      ]
+    },
     {
-     "p": "[To be completed on legal advice before {app} opens in each place. New York requires a Dating Service Consumer Bill of Rights. California requires specific contract wording. Australia may require set wording for the guarantee.]"
-    }
-   ]
-  },
-  {
-   "heading": "14. Changes and contact",
-   "blocks": [
+      "heading": "8. Your legal right to cancel",
+      "blocks": [
+        {
+          "p": "You may have a legal right to cancel within a set time where you live. Examples are 14 days in the United Kingdom and three business days in New York and California. Nothing in these terms limits those rights."
+        }
+      ]
+    },
     {
-     "p": "If we change these terms in a way that affects you, we will tell you before the change takes effect. We will never reduce the guarantee for someone who has already paid. Contact us at {email}, or by post at {address}."
+      "heading": "9. Safety",
+      "blocks": [
+        {
+          "list": [
+            "You can report, block or unmatch anyone, at any time.",
+            "Software checks messages, photos, videos and voice messages, and can stop one being delivered.",
+            "A report that suggests someone is in danger goes to a person first.",
+            "We read every report and aim to answer within 24 hours.",
+            "Meet in a public place and tell a friend where you are going.",
+            "In an emergency, call your local emergency number."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "10. Ending your membership",
+      "blocks": [
+        {
+          "p": "You can delete your account at any time. We may suspend or close an account that breaks these terms. If we close an account for a serious breach, the guarantee no longer applies."
+        }
+      ]
+    },
+    {
+      "heading": "11. Our responsibility",
+      "blocks": [
+        {
+          "p": "We will run {app} with reasonable care and skill. We are not responsible for how another member behaves, on {app} or in person."
+        },
+        {
+          "p": "Nothing in these terms limits rights you have under consumer law, including the Consumer Guarantees Act 1993 and Fair Trading Act 1986 in New Zealand, the Australian Consumer Law, and the Consumer Rights Act 2015 in the United Kingdom."
+        }
+      ]
+    },
+    {
+      "heading": "12. Disputes",
+      "blocks": [
+        {
+          "p": "Please write to {email} first and give us the chance to put things right. These terms are governed by New Zealand law. You keep the protection of the consumer laws where you live, and any right those laws give you to bring a claim in your home courts."
+        }
+      ]
+    },
+    {
+      "heading": "13. Terms for particular places",
+      "blocks": [
+        {
+          "p": "[To be completed on legal advice before {app} opens in each place. New York requires a Dating Service Consumer Bill of Rights. California requires specific contract wording. Australia may require set wording for the guarantee.]"
+        }
+      ]
+    },
+    {
+      "heading": "14. Changes and contact",
+      "blocks": [
+        {
+          "p": "If we change these terms in a way that affects you, we will tell you before the change takes effect. We will never reduce the guarantee for someone who has already paid. Contact us at {email}, or by post at {address}."
+        }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }
