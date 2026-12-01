@@ -48,9 +48,7 @@ The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel pr
 | Value | Default | What |
 | --- | --- | --- |
 | `MIN_VOUCHES` | 2 | Friends' lines the single must keep before their profile is live |
-| `PRICE_LABEL` | A$99 | Membership price shown on I4 |
-| `PRICE_PER_WEEK_LABEL` | A$1.90 | Weekly equivalent. No longer shown on screen |
-| `MEMBERSHIP_MONTHS` | 12 | Maximum term, for the terms and conditions. On screen the fee is "once, until you've found your person" |
+| `PRICE_LABEL` | A$49 | Membership price shown on I4 |
 | `INTROS_PER_FRIEND` | 2 | Intros each replying friend brings in the demo. There is no weekly limit |
 | `MIN_INTROS` | 3 | Fewest intros shown once two friends have replied |
 | `SURVEY_URL` | https://crux-survey.vercel.app | The survey. The end card and the Me tab link here |
@@ -161,6 +159,10 @@ Made on 1 December 2026 after the first 20 survey responses. The biggest objecti
 - **The film starts on its second shot.** The first second was filmed upside down and testers found it odd.
 - **Price unchanged** at A$99, by the founders' decision.
 
+Made on 2 December 2026.
+
+- **A$49 to meet your match, guaranteed.** The founders set this as the proposition, with no time limit. The membership screen, the hook and the survey's price question all say it. On screen the guarantee is explained as a membership that lasts until you have met your match. The 12-month term and the weekly figure are gone from the config. Survey answers before this date were about A$99.
+
 ## How the demo behaves
 
 - Asking a demo friend opens a draft message. Sending it marks them as asked and nothing else. "Skip ahead to their replies" makes every friend asked so far reply. The tester keeps or hides each line; two kept lines are enough to continue, more is fine.
@@ -185,7 +187,7 @@ Made on 1 December 2026 after the first 20 survey responses. The biggest objecti
 - AI blurb generation from friends' lines and photos, with the consent recorded.
 - Intro selection: who gets introduced to whom, weekly, respecting preferences, mutual friends and the second-hop chain.
 - Matching: both sides saying hi, and the "tell the matchmaker" double consent.
-- Payment: one A$99 purchase through the app stores, with receipts and refunds.
+- Payment: one A$49 purchase through the app stores, with receipts and refunds. The guarantee needs written terms a lawyer has checked.
 - Chat between two devices, with moderation, block and report.
 - Date planning and the "share plan with a friend" safety feature.
 - Post-date check-in and what, if anything, the matchmaker learns.

@@ -2,11 +2,9 @@
 // Copy is in src/lib/copy.ts. Brand tokens are in src/theme/index.ts.
 
 export const MIN_VOUCHES = 2;
-export const PRICE_LABEL = 'A$99';
-// On screen the fee is "once, until you've found your person". The term below is for the
-// terms and conditions, and the weekly figure is no longer shown.
-export const PRICE_PER_WEEK_LABEL = 'A$1.90';
-export const MEMBERSHIP_MONTHS = 12;
+// The proposition (founders, 2 December 2026): one price to meet your match, guaranteed.
+// There is no time limit, so there is no term and no weekly figure.
+export const PRICE_LABEL = 'A$49';
 // There is no weekly limit: people go at their own pace. In the demo each friend who
 // replies brings this many intros, with a floor of MIN_INTROS so the first look is not thin.
 export const INTROS_PER_FRIEND = 2;

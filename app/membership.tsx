@@ -40,7 +40,8 @@ export default function Membership() {
         <T v="title">{copy.membership.title}</T>
         <Card>
           <T v="display">{PRICE_LABEL}</T>
-          <T muted style={{ marginTop: 4 }}>{copy.membership.price(PRICE_LABEL)}</T>
+          <T v="heading" style={{ marginTop: 2 }}>{copy.membership.promise}</T>
+          <T muted style={{ marginTop: 8 }}>{copy.membership.price()}</T>
         </Card>
         <Stack gap={10}>{copy.membership.ticks.map((t) => <Tick key={t}>{t}</Tick>)}</Stack>
       </Stack>

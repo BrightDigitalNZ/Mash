@@ -32,7 +32,7 @@ export const copy = {
       { title: 'It reaches past your own circle.', body: "Friends can pass your ask on to their friends, so you meet people you'd never cross paths with. Every intro still comes with a name you trust." },
       { title: 'It stays private.', body: 'Nobody can browse you. If you pass on someone, they never know, and your friends never see what you decide.' },
       { title: 'People behave better.', body: "Everyone is a friend of a friend, so it's harder to ghost." },
-      { title: 'You pay once.', body: "There's no monthly fee. Go at your own pace." },
+      { title: 'One price to meet your match. Guaranteed.', body: "You pay once. There's no monthly fee and no time limit." },
     ],
     cta: 'Show me how it works',
   },
@@ -334,8 +334,10 @@ export const copy = {
 
   membership: {
     title: 'Crux membership',
-    price: (price: string) => `${price} once. No monthly fee. Yours until you've found your person.`,
-    ticks: ['See every intro your friends have for you, and say hi to any of them', "No monthly fee to remind you you're single", 'Go at your own pace', 'Introducing friends stays free forever'],
+    // The proposition: one price to meet your match, guaranteed, with no time limit.
+    promise: 'to meet your match. Guaranteed.',
+    price: () => "One payment. No monthly fee and no time limit. Your membership lasts until you've met your match.",
+    ticks: ['See every intro your friends have for you, and say hi to any of them', 'No time limit. It lasts until you meet your match', "No monthly fee to remind you you're single", 'Introducing friends stays free forever'],
     pay: (price: string) => `Pay ${price} once`,
     notNow: 'Not now',
     simTitle: 'This is a prototype.',
