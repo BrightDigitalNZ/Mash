@@ -1,5 +1,7 @@
 // M2. What an introduced single sees when a friend's invite arrives. The link carries the
 // friend's name and line; opened without them, it plays a demo invite from Priya.
+import { LIVE } from '@/live/api';
+import { InviteLive } from '@/live/links';
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { Button, Card, Pill, Screen, Stack, T, Wordmark } from '@/components/ui';
@@ -8,7 +10,7 @@ import { copy } from '@/lib/copy';
 import { useLinkData } from '@/lib/linkData';
 import { services } from '@/services';
 
-export default function Invite() {
+function InviteDemo() {
   const p = useLinkData(useLocalSearchParams<{ from?: string; how?: string; line?: string }>());
   const real = !!p.line && !!p.from;
   const from = (real ? p.from! : 'Priya').slice(0, 20);
@@ -43,3 +45,6 @@ export default function Invite() {
     </Screen>
   );
 }
+
+// Real links in the live app, the made-up flow in the demo.
+export default LIVE ? InviteLive : InviteDemo;

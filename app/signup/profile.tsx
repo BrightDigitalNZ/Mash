@@ -7,6 +7,8 @@ import { Pressable, View } from 'react-native';
 import { Button, Chip, Field, Row, Screen, Sim, Stack, T, useTheme } from '@/components/ui';
 import { YOUR_PHOTO_CHOICES, photo } from '@/data/photos';
 import { copy } from '@/lib/copy';
+import { LIVE } from '@/live/api';
+import { PhotosLive } from '@/live/PhotosLive';
 import { services, useDraft } from '@/services';
 import { radius } from '@/theme';
 import type { Gender, WantsToMeet } from '@/types';
@@ -45,6 +47,7 @@ export default function EditProfile() {
           <T v="captionStrong" muted>{copy.profile.wants}</T>
           <Row wrap>{WANTS.map((w) => <Chip key={w.v} label={w.l} selected={d.wantsToMeet === w.v} onPress={() => services.profile.updateDraft({ wantsToMeet: w.v })} />)}</Row>
         </Stack>
+        {LIVE ? <PhotosLive /> : (
         <Stack gap={8}>
           <Row style={{ justifyContent: 'space-between' }}>
             <T v="captionStrong" muted>{copy.profile.photos}</T>
@@ -68,6 +71,7 @@ export default function EditProfile() {
           </View>
           <Sim>{copy.profile.photosSim}</Sim>
         </Stack>
+        )}
         <Stack gap={10}>
           <Button label={copy.profile.dealBreakers} variant="secondary" onPress={() => router.push('/signup/dealbreakers')} />
           <Button label={copy.profile.more} variant="secondary" onPress={() => router.push('/signup/more')} />

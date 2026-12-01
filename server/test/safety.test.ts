@@ -160,18 +160,29 @@ test('a photo is seen only by its owner and by someone entitled to the full prof
   assert.equal(up.json.status, 'pending');
   const { endorsementId } = await lineFor(single, friend);
   await suggest(friend, endorsementId, pick);
-  const path = `/photos/${up.json.id}`;
-  assert.equal((await call('GET', path, { token: single.token })).status, 200);
+  const { signPhoto } = await import('../src/util.js');
+  const as = (who: Who) => signPhoto(config.photoSecret, up.json.id, who.id);
+  assert.equal((await call('GET', up.json.url)).status, 200); // her own, from the address she was given
   // Not yet checked by a person: nobody else gets it, and it is not on her card.
-  assert.equal((await call('GET', path, { token: pick.token })).status, 404);
+  assert.equal((await call('GET', as(pick))).status, 404);
   assert.deepEqual((await call('GET', '/intros', { token: pick.token })).json[0].photos, []);
   const kane = await staff();
   await call('POST', `/admin/photos/${up.json.id}/review`, { token: kane.token, body: { status: 'approved' } });
-  assert.equal((await call('GET', path, { token: pick.token })).status, 200);
-  assert.deepEqual((await call('GET', '/intros', { token: pick.token })).json[0].photos, [up.json.id]);
-  assert.equal((await call('GET', path, { token: outsider.token })).status, 404);
-  assert.equal((await call('GET', path, { token: friend.token })).status, 404);
-  assert.equal((await call('GET', path)).status, 401);
+  const onCard = (await call('GET', '/intros', { token: pick.token })).json[0].photos;
+  assert.equal(onCard.length, 1);
+  assert.equal((await call('GET', onCard[0])).status, 200);
+  // A correctly signed address for someone with no introduction still gets nothing.
+  assert.equal((await call('GET', as(outsider))).status, 404);
+  assert.equal((await call('GET', as(friend))).status, 404);
+  // No signature, a changed signature, another viewer's signature, an expired one: nothing.
+  assert.equal((await call('GET', `/photos/${up.json.id}`)).status, 404);
+  assert.equal((await call('GET', onCard[0].replace(/s=.{6}/, 's=AAAAAA'))).status, 404);
+  assert.equal((await call('GET', onCard[0].replace(`v=${pick.id}`, `v=${outsider.id}`))).status, 404);
+  assert.equal((await call('GET', signPhoto(config.photoSecret, up.json.id, pick.id, Date.now() - 2 * 3600_000))).status, 404);
+  // Once blocked, the address she already holds stops working.
+  const list = (await call('GET', '/intros', { token: pick.token })).json;
+  await call('POST', `/intros/${list[0].id}/block`, { token: single.token });
+  assert.equal((await call('GET', onCard[0])).status, 404);
   // Twelve at most.
   for (let i = 1; i < 12; i++) assert.equal((await call('POST', '/me/photos', { token: single.token, body: { contentType: 'image/png', dataBase64: PNG } })).status, 200);
   assert.equal((await call('POST', '/me/photos', { token: single.token, body: { contentType: 'image/png', dataBase64: PNG } })).status, 409);

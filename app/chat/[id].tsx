@@ -8,6 +8,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, type ScrollViewI
 import { ReportSheet } from '@/components/ReportSheet';
 import { Avatar, BackChevron, Card, Photo, Row, Sim, Stack, T, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
+import { LIVE } from '@/live/api';
 import { services, useMatch, useMessages, usePlans, useReadReceipts } from '@/services';
 import { brand, fonts, radius, spacing, TAP_TARGET } from '@/theme';
 import type { ChatMessage } from '@/types';
@@ -26,7 +27,16 @@ export default function Chat() {
   const [report, setReport] = useState(false);
   const list = useRef<ScrollViewInstance>(null);
 
-  useEffect(() => { if (match) services.chat.open(match.id); }, [match]);
+  // Live: fetch the conversation now, and again every few seconds while this screen is open.
+  const matchId = match?.id;
+  useEffect(() => {
+    if (!matchId) return;
+    const pull = () => { services.chat.open(matchId).catch(() => {}); };
+    pull();
+    if (!LIVE) return;
+    const timer = setInterval(pull, 4000);
+    return () => clearInterval(timer);
+  }, [matchId]);
   useEffect(() => { list.current?.scrollToEnd({ animated: true }); }, [messages.length]);
 
   if (!match || !intro || !person) return null;
@@ -34,11 +44,11 @@ export default function Chat() {
     const t = text.trim();
     if (!t) return;
     setText('');
-    services.chat.send(match.id, t);
+    services.chat.send(match.id, t).catch(() => setText(t));
   };
   // Your last message is "Read" once they have replied after it.
   const lastMine = [...messages].reverse().find((m) => m.from === 'me');
-  const lastMineRead = !!lastMine && messages.indexOf(lastMine) < messages.length - 1;
+  const lastMineRead = LIVE ? !!lastMine?.read : !!lastMine && messages.indexOf(lastMine) < messages.length - 1;
   const iconButton = (glyph: string, label: string, onPress: () => void) => (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={4} style={({ pressed }) => [{ width: 40, height: TAP_TARGET + 4, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 }]}>
       <Text style={{ fontSize: 22 }}>{glyph}</Text>
@@ -49,7 +59,7 @@ export default function Chat() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Row gap={12} style={{ paddingHorizontal: spacing.lg, height: 60 }}>
         <BackChevron onPress={() => router.replace('/(tabs)/chats')} />
-        <Avatar id={person.photos[0]} size={36} />
+        <Avatar id={person.photos[0]} size={36} initial={person.firstName[0]} />
         <Stack gap={0} style={{ flex: 1 }}>
           <T v="bodyStrong">{person.firstName}</T>
           <T v="caption" muted>{copy.chat.via(intro.viaMatchmaker)}</T>
@@ -60,9 +70,10 @@ export default function Chat() {
       </Row>
       <ScrollView ref={list} style={{ flex: 1 }} contentContainerStyle={{ padding: spacing.xl, gap: 12 }}>
         <Sim>{copy.chat.sim}</Sim>
+        {LIVE && messages.length === 0 ? <T v="caption" faint center>{copy.chat.first}</T> : null}
         {messages.map((m) => <Bubble key={m.id} m={m} name={person.firstName} />)}
-        {lastMine && receipts ? <T v="caption" faint style={{ alignSelf: 'flex-end', marginTop: -6 }}>{lastMineRead ? copy.chat.read : copy.chat.delivered}</T> : null}
-        {messages.length >= 2 ? (
+        {lastMine?.held ? <T v="caption" color={c.danger} style={{ alignSelf: 'flex-end', marginTop: -6 }}>{copy.chat.held}</T> : lastMine && receipts && (!LIVE || lastMine.read !== undefined) ? <T v="caption" faint style={{ alignSelf: 'flex-end', marginTop: -6 }}>{lastMineRead ? copy.chat.read : copy.chat.delivered}</T> : null}
+        {messages.length >= 2 && !LIVE ? (
           <Card onPress={() => router.push(`/plan/${match.id}`)} accessibilityLabel={copy.chat.plan} style={{ marginTop: 6, borderWidth: 1, borderColor: c.accent }}>
             <T v="bodyStrong">📅  {plan ? `${plan.day}, ${plan.time} at ${plan.venue}` : copy.chat.plan}</T>
             <T v="caption" muted style={{ marginTop: 2 }}>{plan ? copy.plan.sent(person.firstName) : copy.chat.planSub}</T>
@@ -70,8 +81,8 @@ export default function Chat() {
         ) : null}
       </ScrollView>
       <Row gap={4} style={{ paddingHorizontal: spacing.md, paddingTop: 8, paddingBottom: Math.max(insets.bottom, spacing.md) }}>
-        {iconButton('📷', copy.chat.photo, () => services.chat.sendMedia(match.id, 'photo'))}
-        {iconButton('🎤', copy.chat.voice, () => services.chat.sendMedia(match.id, 'voice'))}
+        {LIVE ? null : iconButton('📷', copy.chat.photo, () => services.chat.sendMedia(match.id, 'photo'))}
+        {LIVE ? null : iconButton('🎤', copy.chat.voice, () => services.chat.sendMedia(match.id, 'voice'))}
         <TextInput value={text} onChangeText={setText} onSubmitEditing={send} placeholder={copy.chat.placeholder} placeholderTextColor={c.placeholder} accessibilityLabel={copy.chat.placeholder} returnKeyType="send" style={{ flex: 1, minWidth: 0, minHeight: 48, borderRadius: radius.pill, backgroundColor: c.field, color: c.text, paddingHorizontal: 16, marginRight: 4, fontFamily: fonts.regular, fontSize: 17, borderWidth: 1, borderColor: c.border }} />
         <Pressable onPress={send} accessibilityRole="button" accessibilityLabel="Send" style={({ pressed }) => [{ width: 48, height: TAP_TARGET + 4, borderRadius: 24, backgroundColor: c.primaryBg, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1 }]}>
           <Text style={{ color: c.primaryText, fontSize: 18 }}>➤</Text>
@@ -108,15 +119,17 @@ function Bubble({ m, name }: { m: ChatMessage; name: string }) {
   );
   const style = { alignSelf: mine ? ('flex-end' as const) : ('flex-start' as const), maxWidth: '82%' as const, backgroundColor: mine ? c.primaryBg : c.card, borderRadius: radius.lg, paddingVertical: m.kind === 'photo' ? 6 : 10, paddingHorizontal: m.kind === 'photo' ? 6 : 14 };
   const label = `${mine ? 'You' : name}: ${m.text}${m.hearted ? ', hearted' : ''}`;
-  if (mine) return <View style={style} accessibilityLabel={label}>{inner}</View>;
+  const heart = m.hearted ? (
+    <View style={{ position: 'absolute', right: -6, bottom: -10, width: 26, height: 26, borderRadius: 13, backgroundColor: c.background, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ color: brand.blush, fontSize: 15, lineHeight: 18 }}>♥</Text>
+    </View>
+  ) : null;
+  // Your own message shows the heart the other person gave it. Only theirs can be tapped.
+  if (mine) return <View style={[style, { marginBottom: m.hearted ? 8 : 0 }]} accessibilityLabel={label}>{inner}{heart}</View>;
   return (
     <Pressable onPress={() => services.chat.heart(m.id)} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={copy.chat.heartHint} style={[style, { marginBottom: m.hearted ? 8 : 0 }]}>
       {inner}
-      {m.hearted ? (
-        <View style={{ position: 'absolute', right: -6, bottom: -10, width: 26, height: 26, borderRadius: 13, backgroundColor: c.background, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ color: brand.blush, fontSize: 15, lineHeight: 18 }}>♥</Text>
-        </View>
-      ) : null}
+      {heart}
     </Pressable>
   );
 }

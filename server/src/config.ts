@@ -30,5 +30,7 @@ export const config = {
   consentVersion: env.CONSENT_VERSION ?? '2026-12-02',
   sms: { accountSid: env.TWILIO_ACCOUNT_SID ?? '', authToken: env.TWILIO_AUTH_TOKEN ?? '', from: env.TWILIO_FROM ?? '' },
   staffAlertWebhook: env.STAFF_ALERT_WEBHOOK ?? '',
+  // Signs the short-lived addresses photos are fetched from. Must be set, long and random, in production.
+  photoSecret: env.PHOTO_SECRET ?? 'development-only-photo-secret',
 };
 export type Config = typeof config;

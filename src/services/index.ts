@@ -7,10 +7,13 @@ import { MIN_VOUCHES } from '../../config';
 import { SINGLES } from '@/data/demo';
 import { useStore } from '@/store';
 import type { Match, Person } from '@/types';
+import { LIVE } from '@/live/api';
+import { liveServices } from './live';
 import { mockServices } from './mock';
 import type { Services } from './types';
 
-export const services: Services = mockServices;
+// Real accounts when the app was built with a server address, the made-up demo otherwise.
+export const services: Services = LIVE ? liveServices : mockServices;
 export type { Services } from './types';
 
 // --- read hooks ---------------------------------------------------------------
@@ -47,8 +50,22 @@ export const useApprovedVouches = () => {
 export const useIsLive = () => {
   const you = useYou();
   const approved = useApprovedVouches();
-  return !!you && approved.length >= MIN_VOUCHES;
+  // In the live app, introductions show as soon as a friend has made one.
+  return LIVE ? !!you : !!you && approved.length >= MIN_VOUCHES;
 };
+// Locked means the person's name and face are not shown yet. The live server decides this
+// and simply does not send them. The demo works it out from the first card.
+export const useIsLocked = () => {
+  const paid = useMembership().status === 'paid';
+  const intros = useIntros();
+  const meta = useStore((s) => s.introMeta);
+  return (introId: string) => (LIVE ? !!meta[introId]?.locked : !paid && introId !== intros[0]?.id);
+};
+export const useToken = () => useStore((s) => s.token);
+export const useIntroMeta = () => useStore((s) => s.introMeta);
+export const useAsks = () => useStore((s) => s.asks);
+export const useServerMe = () => useStore((s) => s.serverMe);
+export const usePendingLink = () => useStore((s) => s.pendingLink);
 export const useMessages = (matchId: string) => {
   const all = useStore((s) => s.messages);
   return useMemo(() => all.filter((m) => m.matchId === matchId), [all, matchId]);
@@ -57,6 +74,8 @@ export const usePerson = (id: string | undefined): Person | undefined => {
   const you = useYou();
   if (!id) return undefined;
   if (id === 'you') return you ?? undefined;
+  // eslint-disable-next-line react-hooks/rules-of-hooks -- LIVE never changes while the app runs
+  if (LIVE) return useStore.getState().people[id];
   return SINGLES.find((p) => p.id === id);
 };
 export const useMatch = (matchId: string | undefined) => {

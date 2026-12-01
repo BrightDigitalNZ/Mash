@@ -1,11 +1,15 @@
-import { router } from 'expo-router';
+import { useCallback } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 
 import { Avatar, Card, Row, Screen, Stack, T, Wordmark } from '@/components/ui';
+import { LIVE } from '@/live/api';
+import { sync } from '@/services/live';
 import { copy } from '@/lib/copy';
 import { useIntros, useMatches, usePerson } from '@/services';
 import type { Match } from '@/types';
 
 export default function Chats() {
+  useFocusEffect(useCallback(() => { if (LIVE) sync().catch(() => {}); }, []));
   const matches = useMatches();
   return (
     <Screen>
@@ -26,7 +30,7 @@ function ChatRow({ match }: { match: Match }) {
   return (
     <Card onPress={() => router.push(`/chat/${match.id}`)} accessibilityLabel={`Chat with ${person.firstName}`}>
       <Row gap={14}>
-        <Avatar id={person.photos[0]} size={48} />
+        <Avatar id={person.photos[0]} size={48} initial={person.firstName[0]} />
         <Stack gap={2} style={{ flex: 1 }}>
           <T v="bodyStrong">{person.firstName}</T>
           <T v="caption" muted>{copy.chat.via(intro.viaMatchmaker)}</T>

@@ -1,0 +1,157 @@
+// The whole journey with three real accounts, each in its own browser, against a running
+// server and a live build of the app. Mia is single. Tom is her friend. Leo is someone Tom
+// knows. Nothing is faked on the way: every step is a tap or a typed field, and every link
+// is the one the app produced.
+//
+// Needs: the server running with DEV_CODES=1 and AUTO_APPROVE=1, and the live web build
+// served at APP. See server/README.md.
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require('/opt/node-tools/node_modules/playwright/index.js')); }
+
+const APP = process.env.APP ?? 'http://localhost:4174';
+const shots = process.env.SHOTS ?? '';
+const results = [];
+const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); };
+
+const browser = await chromium.launch();
+async function person(name) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const text = () => page.evaluate(() => document.body.innerText);
+  const tap = async (label, o = {}) => { const el = page.getByRole(o.role ?? 'button', { name: label, exact: o.exact ?? false }).first(); await el.waitFor({ timeout: 10000 }); await el.click(); await page.waitForTimeout(o.wait ?? 500); };
+  const go = async (path) => { await page.goto(path.startsWith('http') ? path : APP + path, { waitUntil: 'networkidle' }); await page.waitForTimeout(700); };
+  const clip = () => page.evaluate(() => navigator.clipboard.readText());
+  const shot = (n) => (shots ? page.screenshot({ path: `${shots}/${n}.png` }) : null);
+  const waitFor = async (words, ms = 12000) => { const end = Date.now() + ms; while (Date.now() < end) { if ((await text()).includes(words)) return true; await page.waitForTimeout(400); } return false; };
+  // Sign in with a fresh number. The test server hands the code back, so it is already filled in.
+  const signIn = async (number) => {
+    await page.getByLabel('Mobile number').fill(number);
+    await tap('Text me a code', { wait: 900 });
+    await tap('Continue', { exact: true, wait: 900 });
+    await page.getByLabel('Day').fill('14'); await page.getByLabel('Month').fill('05'); await page.getByLabel('Year').fill('1992');
+    await tap('Create my account', { wait: 1500 });
+  };
+  const basics = async (first, gender, wants) => {
+    await page.getByLabel('Your first name').fill(first);
+    await tap(gender, { exact: true }); await tap(wants, { exact: true });
+    await page.getByRole('checkbox').first().click();
+    await tap('Next', { exact: true, wait: 2000 });
+  };
+  return { name, page, text, tap, go, clip, shot, waitFor, signIn, basics, errors, path: () => new URL(page.url()).pathname };
+}
+const rnd = () => String(2000000 + Math.floor(Math.random() * 7000000));
+const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+/.exec(s)?.[0];
+
+const mia = await person('Mia'); const tom = await person('Tom'); const leo = await person('Leo');
+
+// --- Mia signs up and asks a friend -----------------------------------------------------
+await mia.go('/');
+check('no prototype banner in the live app', !(await mia.text()).includes('Prototype') && !(await mia.text()).includes('Give feedback any time'));
+await mia.tap("I'm single"); await mia.tap('Get started');
+check('Mia is asked to sign in', mia.path() === '/signup/phone');
+await mia.signIn(rnd());
+check('Mia lands on the basics after creating her account', mia.path() === '/signup/about');
+await mia.basics('Mia', 'Woman', 'Men');
+check('Mia reaches Ask your friends', mia.path() === '/signup/friends', mia.path());
+await mia.tap('Ask a friend', { wait: 1500 });
+const askLink = linkIn(await mia.clip());
+check('Mia gets a private link carrying only a code', !!askLink && !/Mia|woman|men/i.test(askLink.split('#')[1]), askLink ? askLink.replace(/c=.{6}.*/, 'c=…') : 'no link');
+await mia.shot('01-mia-asked');
+
+// --- Tom opens the link, writes a line, invites Leo ----------------------------------------
+await tom.go(askLink);
+check('Tom sees who is asking before signing in', (await tom.text()).includes('Mia asked you for an intro'));
+await tom.tap('Continue', { exact: true });
+await tom.signIn(rnd());
+check('Tom comes back to the same request after signing in', tom.path() === '/introduce' && (await tom.text()).includes('Mia asked you for an intro'), tom.path());
+await tom.page.getByLabel('Your first name').fill('Tom');
+await tom.page.getByLabel('How you know Mia').fill('Flatmates, 3 years');
+await tom.page.getByLabel('Your line about Mia').fill('Best cook I know. Terrible at karaoke.');
+await tom.shot('02-tom-line');
+await tom.tap('Next', { exact: true, wait: 2000 });
+check('Tom is asked who Mia should meet', (await tom.text()).includes('Who should Mia meet?'));
+await tom.tap('Same sense of humour'); await tom.tap('Invite someone', { wait: 1800 });
+const meetLink = linkIn(await tom.clip());
+check('Tom gets a link for Leo', !!meetLink && meetLink !== askLink);
+check('the message to Leo says nothing private about Mia beyond her first name', !/cook|karaoke/i.test(await tom.clip()));
+await tom.tap('Done', { exact: true }); await tom.shot('03-tom-done');
+await tom.tap("See friends I've introduced", { wait: 1500 });
+check('Tom sees Mia on his Friends tab', (await tom.text()).includes('Mia'));
+
+// --- the used link is dead ------------------------------------------------------------------
+const stranger = await person('Stranger');
+await stranger.go(askLink);
+check('the used link shows "ended" to anyone else', (await stranger.text()).includes('This link has ended.') && !(await stranger.text()).includes('Mia'));
+
+// --- Mia reads what Tom wrote and keeps it ----------------------------------------------------
+await mia.go('/signup/replies');
+check('Mia sees Tom\'s line waiting for her', await mia.waitFor('Best cook I know. Terrible at karaoke.'));
+await mia.tap('Keep what Tom wrote', { wait: 900 });
+await mia.go('/intros');
+check('Mia has no introductions yet: Leo has not answered', !(await mia.text()).includes('Leo'));
+
+// --- Leo follows Tom's link ------------------------------------------------------------------
+await leo.go(meetLink);
+const teaser = await leo.text();
+check('Leo is told Tom has someone in mind, and not who', teaser.includes("Tom thinks you'd be great with someone") && !teaser.includes('Mia'));
+await leo.shot('04-leo-teaser');
+await leo.tap('Create my profile');
+await leo.signIn(rnd());
+await leo.basics('Leo', 'Man', 'Women');
+check('Leo lands on his introductions', leo.path() === '/intros', leo.path());
+check('Leo sees Mia, with the line she kept and who it came through', await leo.waitFor('Mia, 3') && (await leo.text()).includes('Best cook I know') && (await leo.text()).includes('Introduced by Tom'));
+await leo.shot('05-leo-sees-mia');
+await leo.tap('Say hi', { exact: true, wait: 1800 });
+check('Leo has said hi and waits', (await leo.text()).includes('You said hi'));
+
+// --- now Mia sees Leo --------------------------------------------------------------------------
+await mia.go('/intros');
+check('Mia now sees Leo', await mia.waitFor('Leo, 3'));
+await mia.shot('06-mia-sees-leo');
+await mia.tap('Say hi', { exact: true, wait: 2200 });
+check('both said hi: Mia gets the match screen', mia.path().startsWith('/match/') && (await mia.text()).includes('You both said hi'), mia.path());
+await mia.tap('Start chatting', { wait: 1500 });
+await mia.page.getByLabel('Say something').fill('Hi Leo. Tom says you can take a joke.');
+await mia.tap('Send', { exact: true, wait: 1500 });
+check('Mia\'s message shows as delivered', (await mia.text()).includes('Delivered'));
+
+// --- Leo replies; Mia sees it without doing anything -------------------------------------------
+await leo.go('/chats');
+check('Leo has a chat with Mia', await leo.waitFor('Mia'));
+await leo.tap('Chat with Mia', { wait: 1800 });
+check('Leo reads Mia\'s message', await leo.waitFor('Tom says you can take a joke'));
+await leo.page.getByRole('button', { name: /^Mia: Hi Leo/ }).first().click(); await leo.page.waitForTimeout(600);
+await leo.page.getByLabel('Say something').fill('He would say that. Dinner Thursday?');
+await leo.tap('Send', { exact: true, wait: 1500 });
+check('Mia sees the reply arrive on its own', await mia.waitFor('Dinner Thursday?', 15000));
+check('Mia sees that Leo read her message', await mia.waitFor('Read', 8000));
+await mia.page.waitForTimeout(4500);
+check('Mia sees the heart Leo put on her message', (await mia.page.locator('[aria-label^="You: Hi Leo"][aria-label$=", hearted"]').count()) === 1);
+await mia.shot('07-mia-chat'); await leo.shot('08-leo-chat');
+
+// --- Tom cannot see any of it -------------------------------------------------------------------
+await tom.go('/chats');
+check('Tom has no chats', (await tom.text()).includes('Quiet in here'));
+await tom.go('/intros');
+check('Tom sees no introductions of theirs', !(await tom.text()).includes('Leo'));
+
+// --- report and block -----------------------------------------------------------------------------
+await mia.tap('Report or block'); await mia.tap('Made me feel unsafe'); await mia.tap('Report and block'); await mia.tap('Done', { exact: true, wait: 2000 });
+check('after Mia reports, the chat is gone for her', mia.path() === '/chats' && !(await mia.text()).includes('Leo'));
+await leo.go('/chats'); await leo.page.waitForTimeout(1500);
+check('and gone for Leo', !(await leo.text()).includes('Mia'));
+
+// --- Mia deletes her account -----------------------------------------------------------------------
+await mia.go('/me'); await mia.tap('Help and legal'); await mia.tap('Delete my account', { role: 'link' }); await mia.tap('Delete everything', { wait: 2500 });
+check('Mia is signed out and back at the start', mia.path() === '/' && (await mia.text()).includes("I'm single"), mia.path());
+await tom.go('/matchmaker'); await tom.page.waitForTimeout(1500);
+check('Mia is gone from Tom\'s Friends tab', !(await tom.text()).includes('Mia'));
+
+for (const p of [mia, tom, leo, stranger]) check(`no script errors for ${p.name}`, p.errors.length === 0, p.errors.slice(0, 2).join(' | '));
+console.log(`\n${results.filter(Boolean).length} of ${results.length} checks passed`);
+await browser.close();
+process.exit(results.every(Boolean) ? 0 : 1);

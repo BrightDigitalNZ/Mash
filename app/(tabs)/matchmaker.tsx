@@ -1,11 +1,15 @@
 // M3. The Friends tab: people the tester has introduced. Status only, never who a friend was matched with.
-import { router } from 'expo-router';
+import { useCallback } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 
 import { Avatar, Button, Card, Photo, Row, Screen, Stack, T, Wordmark, useTheme } from '@/components/ui';
+import { sync } from '@/services/live';
 import { copy } from '@/lib/copy';
+import { LIVE } from '@/live/api';
 import { usePairingDecision, useVouchedFriends } from '@/services';
 
 export default function VouchTab() {
+  useFocusEffect(useCallback(() => { if (LIVE) sync().catch(() => {}); }, []));
   const { c } = useTheme();
   const friends = useVouchedFriends();
   const pairing = usePairingDecision();
@@ -19,9 +23,9 @@ export default function VouchTab() {
         {friends.map((f) => (
           <Card key={f.id}>
             <Row gap={14}>
-              <Avatar initial={f.firstName[0]} size={44} />
+              <Avatar initial={f.firstName[0] ?? '?'} size={44} />
               <Stack gap={2} style={{ flex: 1 }}>
-                <T v="bodyStrong">{f.firstName}</T>
+                <T v="bodyStrong">{f.firstName || copy.m3.notJoined}</T>
                 <T v="caption" muted numberOfLines={1}>“{f.line}”</T>
                 <T v="caption" muted>{copy.m3.picks((f.picks ?? []).length)}</T>
               </Stack>
@@ -29,7 +33,7 @@ export default function VouchTab() {
             </Row>
           </Card>
         ))}
-        {friends.length && pairing !== 'yes' ? (
+        {!LIVE && friends.length && pairing !== 'yes' ? (
           <Card onPress={() => router.push('/pairing')} accessibilityLabel={copy.m4.title} style={{ borderWidth: 1, borderColor: c.accent }}>
             <T v="bodyStrong">{copy.m4.title}</T>
             <T v="caption" muted style={{ marginTop: 4 }}>{copy.m3.pairingCard}</T>

@@ -192,7 +192,7 @@ const intros: IntrosService = {
     if (list.length !== s.intros.length) patch({ intros: list });
     return list;
   },
-  sayHi(introId) {
+  async sayHi(introId) {
     const intro = get().intros.find((i) => i.id === introId);
     if (!intro) return { match: null };
     if (intro.theySaidHi) {

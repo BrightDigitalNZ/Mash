@@ -13,6 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { copy } from '@/lib/copy';
 import { useKeyboardOpen } from '@/lib/keyboard';
 import { photo } from '@/data/photos';
+import { imageSource } from '@/lib/image';
+import { LIVE } from '@/live/api';
 import { useScheme } from '@/services';
 import { brand, fonts, radius, schemes, spacing, TAP_TARGET, type Colors, type } from '@/theme';
 
@@ -269,6 +271,7 @@ export function Fact({ text, source, compact }: { text: string; source: string; 
 }
 
 export function Sim({ children }: { children: ReactNode }) {
+  if (LIVE) return null;
   return <T v="caption" faint>{children}</T>;
 }
 
@@ -297,11 +300,11 @@ export function Photo({ id, style, radiusValue = radius.xl, label, blur }: { id:
   if (blur) {
     return (
       <View style={[{ width: '100%', aspectRatio: 4 / 5, borderRadius: radiusValue, overflow: 'hidden' }, style as ViewStyle]}>
-        <Image source={photo(id)} style={{ width: '100%', height: '100%', transform: [{ scale: 1.14 }] }} contentFit="cover" blurRadius={Platform.OS === 'web' ? 11 : 22} accessible={false} />
+        <Image source={imageSource(id)} style={{ width: '100%', height: '100%', transform: [{ scale: 1.14 }] }} contentFit="cover" blurRadius={Platform.OS === 'web' ? 11 : 22} accessible={false} />
       </View>
     );
   }
-  return <Image source={photo(id)} style={[{ width: '100%', aspectRatio: 4 / 5, borderRadius: radiusValue }, style]} contentFit="cover" transition={150} accessibilityLabel={label ?? ''} accessible={!!label} />;
+  return <Image source={imageSource(id)} style={[{ width: '100%', aspectRatio: 4 / 5, borderRadius: radiusValue }, style]} contentFit="cover" transition={150} accessibilityLabel={label ?? ''} accessible={!!label} />;
 }
 
 export function Avatar({ id, size = 48, initial }: { id?: string; size?: number; initial?: string }) {
@@ -313,7 +316,7 @@ export function Avatar({ id, size = 48, initial }: { id?: string; size?: number;
       </View>
     );
   }
-  return <Image source={photo(id)} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" />;
+  return <Image source={imageSource(id)} style={{ width: size, height: size, borderRadius: size / 2 }} contentFit="cover" />;
 }
 
 export function VouchCard({ name, how, line, pinned, children }: { name: string; how?: string; line: string; pinned?: boolean; children?: ReactNode }) {

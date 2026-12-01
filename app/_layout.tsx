@@ -3,14 +3,16 @@ import { Stack, router, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useSyncExternalStore } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AppState, Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { SURVEY_URL } from '../config';
 import { PrototypeLabel, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { installKeepFieldVisible, installTapToDismiss, useKeyboardOpen } from '@/lib/keyboard';
+import { LIVE } from '@/live/api';
 import { markOpened } from '@/services';
+import { sync } from '@/services/live';
 import { useStore } from '@/store';
 import { PHONE_HEIGHT, PHONE_WIDTH, brand, fonts, type } from '@/theme';
 
@@ -46,6 +48,17 @@ export default function RootLayout() {
     }
   }, [ready]);
 
+  // Live: fetch what the server has for this person when the app opens, when it comes back
+  // to the front, and every twenty seconds while it is open.
+  useEffect(() => {
+    if (!LIVE || !ready) return;
+    const pull = () => { sync().catch(() => {}); };
+    pull();
+    const timer = setInterval(() => { if (AppState.currentState === 'active') pull(); }, 20_000);
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') pull(); });
+    return () => { clearInterval(timer); sub.remove(); };
+  }, [ready]);
+
   if (!ready) return <View style={{ flex: 1, backgroundColor: brand.black }} />;
 
   return (
@@ -70,7 +83,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         <View style={{ flex: 1 }}>{children}</View>
         <AppTabs />
         <FeedbackBanner />
-        <PrototypeLabel />
+        {LIVE ? null : <PrototypeLabel />}
       </View>
     );
   }
@@ -81,7 +94,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         <View style={{ flex: 1 }}>{children}</View>
         <AppTabs />
         <FeedbackBanner />
-        <PrototypeLabel />
+        {LIVE ? null : <PrototypeLabel />}
       </View>
     </View>
   );
@@ -123,7 +136,7 @@ function AppTabs() {
 // only one link ever needs sending. It steps aside while the keyboard is up.
 function FeedbackBanner() {
   const typing = useKeyboardOpen();
-  if (typing || !SURVEY_URL) return null;
+  if (LIVE || typing || !SURVEY_URL) return null;
   return (
     <Pressable onPress={() => Linking.openURL(SURVEY_URL).catch(() => {})} accessibilityRole="link" accessibilityLabel={copy.feedbackBanner} style={({ pressed }) => [styles.banner, { opacity: pressed ? 0.85 : 1 }]}>
       <Text style={[type.captionStrong, { color: brand.olive }]}>{copy.feedbackBanner}  →</Text>

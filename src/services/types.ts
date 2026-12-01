@@ -53,7 +53,8 @@ export interface IntrosService {
   /** Brings the tester's intros up to date with the friends who have introduced them.
    *  More friends, more intros. There is no weekly limit. Safe to call repeatedly. */
   sync(): Intro[];
-  sayHi(introId: string): { match: Match | null };
+  /** Yes to an introduction. Resolves with the match if the other person had already said yes. */
+  sayHi(introId: string): Promise<{ match: Match | null }>;
   decline(introId: string): void;
   tellMatchmaker(matchId: string, tell: boolean): void;
 }

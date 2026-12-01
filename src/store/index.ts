@@ -53,7 +53,20 @@ export type State = {
   vouchedFriends: VouchedFriend[];
   pairingDecision: 'yes' | 'no' | null;
   invitedBy: string | null;
+
+  // --- live only: what the server has told this phone --------------------------------
+  token: string | null;                       // the sign-in for this device
+  people: Record<string, Person>;             // other people's cards, keyed by introduction id
+  lines: Record<string, { by: string; how: string; line: string }[]>;
+  introMeta: Record<string, IntroMeta>;
+  asks: Ask[];                                // links this person has sent
+  pendingLink: { kind: 'ask' | 'join' | 'meet'; code: string } | null; // a link opened before signing in
+  serverMe: ServerMe | null;
 };
+
+export type IntroMeta = { locked: boolean; why: string | null; age: number | null; city: string; askedFirst: boolean; matchId: string | null; myDecision: 'yes' | 'no' | null };
+export type Ask = { id: string; kind: string; state: 'sent' | 'opened' | 'replied' | 'expired' | 'cancelled'; createdAt: string };
+export type ServerMe = { profileComplete: boolean; consents: string[]; photos: { id: string; status: string; url: string }[]; staff: boolean; paused: boolean; isSingle: boolean };
 
 export const emptyDraft: Draft = {
   firstName: '',
@@ -87,6 +100,13 @@ export const initialState: State = {
   vouchedFriends: [],
   pairingDecision: null,
   invitedBy: null,
+  token: null,
+  people: {},
+  lines: {},
+  introMeta: {},
+  asks: [],
+  pendingLink: null,
+  serverMe: null,
 };
 
 type Actions = {

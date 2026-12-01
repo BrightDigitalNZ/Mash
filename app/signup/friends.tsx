@@ -12,11 +12,13 @@ import { Avatar, Button, Card, Fact, Overlay, Row, Screen, Sim, Stack, T, Tick, 
 import { MATCHMAKERS } from '@/data/demo';
 import { copy } from '@/lib/copy';
 import { linkTo } from '@/lib/linkData';
+import { LIVE } from '@/live/api';
+import { AskFriendsLive } from '@/live/AskFriendsLive';
 import { shareText } from '@/lib/share';
 import { services, useAsked, useContactsAllowed, useDraft, useVouches } from '@/services';
 import { fonts, radius } from '@/theme';
 
-export default function AskFriends() {
+function AskFriendsDemo() {
   const { c } = useTheme();
   const d = useDraft();
   const asked = useAsked();
@@ -214,3 +216,6 @@ export default function AskFriends() {
     </View>
   );
 }
+
+// Real links in the live app, the made-up address book in the demo.
+export default LIVE ? AskFriendsLive : AskFriendsDemo;

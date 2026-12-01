@@ -7,7 +7,9 @@ import { PhotoZoom } from '@/components/PhotoZoom';
 import { ReportSheet } from '@/components/ReportSheet';
 import { Button, Card, Chip, Photo, Pill, Row, Screen, Stack, T, VouchCard, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
-import { services, useIntros, useMembership, usePerson } from '@/services';
+import { LIVE } from '@/live/api';
+import { services, useIntros, useIsLocked, usePerson } from '@/services';
+import { reportIntro } from '@/services/live';
 import { spacing } from '@/theme';
 import type { DealBreakers } from '@/types';
 
@@ -30,19 +32,22 @@ export default function FullProfile() {
   const intro = intros.find((i) => i.id === id);
   const personId = id === 'you' ? 'you' : intro?.personId;
   const person = usePerson(personId);
-  const membership = useMembership();
+  const isLocked = useIsLocked();
   // Names and faces are for members, plus the one free intro. Anything else goes to membership.
-  if (id !== 'you' && membership.status !== 'paid' && id !== intros[0]?.id) return <Redirect href="/membership" />;
+  if (id !== 'you' && id && isLocked(id)) return <Redirect href="/membership" />;
   if (!person) return <Screen back><T muted>Not found.</T></Screen>;
   const vouches = services.vouch.pinnedFor(person.id);
   const chips = (Object.keys(person.dealBreakers) as (keyof DealBreakers)[]).filter((k) => person.dealBreakers[k] !== undefined).map((k) => DB_LABEL[k](person.dealBreakers[k] as string | number));
   const e = person.extras;
   const isYou = id === 'you';
 
-  const sayHi = () => {
+  const sayHi = async () => {
     if (!intro) return;
-    const { match } = services.intros.sayHi(intro.id);
-    if (match) router.replace(`/match/${match.id}`);
+    try {
+      const { match } = await services.intros.sayHi(intro.id);
+      if (match) router.replace(`/match/${match.id}`);
+      else router.replace('/(tabs)/intros');
+    } catch { router.replace('/(tabs)/intros'); }
   };
 
   return (
@@ -92,7 +97,7 @@ export default function FullProfile() {
       </Stack>
     </Screen>
     {!isYou && intro ? (
-      <ReportSheet visible={report} name={person.firstName} via={intro.viaMatchmaker} onCancel={() => setReport(false)} onDone={() => { setReport(false); services.intros.decline(intro.id); router.replace('/(tabs)/intros'); }} />
+      <ReportSheet visible={report} name={person.firstName} via={intro.viaMatchmaker} onCancel={() => setReport(false)} onDone={(reason) => { setReport(false); if (LIVE) reportIntro(intro.id, reason); else services.intros.decline(intro.id); router.replace('/(tabs)/intros'); }} />
     ) : null}
     <PhotoZoom id={zoom} onClose={() => setZoom(null)} />
     </View>

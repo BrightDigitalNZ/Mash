@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 
 import { T } from '@/components/ui';
-import { photo } from '@/data/photos';
+import { imageSource } from '@/lib/image';
 import { copy } from '@/lib/copy';
 import { PHONE_WIDTH } from '@/theme';
 
@@ -27,7 +27,7 @@ export function PhotoZoom({ id, onClose }: { id: string | null; onClose: () => v
       <ScrollView style={{ flex: 1 }} maximumZoomScale={4} minimumZoomScale={1} showsVerticalScrollIndicator={false}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <Pressable onPress={() => setBig(!big)} accessibilityRole="button" accessibilityLabel={big ? copy.zoom.out : copy.zoom.in}>
-            <Image source={photo(id)} style={{ width: w * k, height: h * k }} contentFit="contain" />
+            <Image source={imageSource(id)} style={{ width: w * k, height: h * k }} contentFit="contain" />
           </Pressable>
         </ScrollView>
       </ScrollView>

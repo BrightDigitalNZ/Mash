@@ -2,6 +2,8 @@
 // links here with the single's name and the line about them. The pick makes their own
 // profile first (always free), then sees the single and says yes or no with buttons.
 // Both people stay in control of how they are shown.
+import { LIVE } from '@/live/api';
+import { MeetLive } from '@/live/links';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
@@ -16,7 +18,7 @@ import { radius } from '@/theme';
 // Stand-in photos by gender. In the real app this is the single's own photo.
 const DEMO_PHOTO: Record<string, string> = { man: 'dan-1', woman: 'ruby-1', 'non-binary': 'jordan-1' };
 
-export default function Meet() {
+function MeetDemo() {
   const { c } = useTheme();
   const you = useYou();
   const ready = useBasicsReady();
@@ -112,3 +114,6 @@ export default function Meet() {
     </Screen>
   );
 }
+
+// Real links in the live app, the made-up flow in the demo.
+export default LIVE ? MeetLive : MeetDemo;

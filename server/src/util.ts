@@ -27,5 +27,18 @@ export function validDate(dob: string): boolean {
 export class Fail extends Error {
   constructor(public status: 400 | 401 | 403 | 404 | 409 | 413 | 429, public code: string) { super(code); }
 }
+// A photo address that works for one viewer for one hour, so an image can load without the
+// sign-in token ever appearing in an address. The server still checks, on every fetch, that
+// this viewer may see this photo right now.
+export function signPhoto(secret: string, photoId: string, viewerId: string, now = Date.now()): string {
+  const e = Math.floor(now / 1000) + 3600;
+  const s = crypto.createHmac('sha256', secret).update(`${photoId}.${viewerId}.${e}`).digest('base64url');
+  return `/photos/${photoId}?v=${viewerId}&e=${e}&s=${s}`;
+}
+export function checkPhotoSignature(secret: string, photoId: string, viewerId: string, e: string, s: string): boolean {
+  if (!/^\d+$/.test(e) || Number(e) < Date.now() / 1000) return false;
+  const want = crypto.createHmac('sha256', secret).update(`${photoId}.${viewerId}.${e}`).digest('base64url');
+  return want.length === s.length && crypto.timingSafeEqual(Buffer.from(want), Buffer.from(s));
+}
 export const days = (n: number) => new Date(Date.now() + n * 86_400_000);
 export const minutes = (n: number) => new Date(Date.now() + n * 60_000);

@@ -7,7 +7,8 @@ import { PROTOTYPE_URL } from '../../../config';
 import { Avatar, Button, Card, Row, Screen, Stack, T, Tick, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { shareText } from '@/lib/share';
-import { services, useIntros, useMembership, usePerson } from '@/services';
+import { LIVE } from '@/live/api';
+import { services, useIntros, usePerson, useIsLocked } from '@/services';
 
 export default function Pass() {
   const { c } = useTheme();
@@ -17,7 +18,8 @@ export default function Pass() {
   const person = usePerson(intro?.personId);
   const [toast, setToast] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
-  const paid = useMembership().status === 'paid' || id === intros[0]?.id;
+  const isLocked = useIsLocked();
+  const paid = !!id && !isLocked(id);
 
   useEffect(() => {
     if (paid && intro && intro.status === 'new') services.intros.decline(intro.id);
@@ -48,7 +50,7 @@ export default function Pass() {
     );
   }
 
-  if (!person.shareableCardOn) {
+  if (LIVE || !person.shareableCardOn) {
     return (
       <Screen footer={<Button label={copy.intros.notForMe} onPress={done} />}>
         <Stack gap={12}>

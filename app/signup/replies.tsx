@@ -1,34 +1,38 @@
 // Your friends came through. Each friend's line, with Keep and Hide, and how many people
 // they introduced. Nothing shows on the profile until the single keeps it.
-import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useEffect, useCallback } from 'react';
 import { View } from 'react-native';
 
 import { MIN_VOUCHES } from '../../config';
 import { Avatar, Button, Card, Row, Screen, Sim, Stack, T, useTheme } from '@/components/ui';
+import { sync } from '@/services/live';
 import { copy } from '@/lib/copy';
+import { LIVE } from '@/live/api';
 import { services, useIntros, useVouches, useYou } from '@/services';
 
 export default function Replies() {
+  useFocusEffect(useCallback(() => { if (LIVE) sync().catch(() => {}); }, []));
   const { c } = useTheme();
   const you = useYou();
   const vouches = useVouches();
   const intros = useIntros();
   const kept = vouches.filter((v) => v.status === 'approved');
-  const enough = kept.length >= MIN_VOUCHES;
+  const enough = LIVE || kept.length >= MIN_VOUCHES;
 
   // Each friend the single keeps brings intros with them.
   useEffect(() => {
     if (enough) services.intros.sync();
   }, [enough, kept.length]);
 
-  const next = () => router.push(you?.blurb ? '/(tabs)/intros' : '/signup/blurb');
+  const next = () => router.push(LIVE || you?.blurb ? '/(tabs)/intros' : '/signup/blurb');
 
   return (
     <Screen back footer={<Button label={enough ? copy.replies.cta : copy.replies.needTwo} disabled={!enough} onPress={next} />}>
       <Stack gap={16}>
         <T v="title">{copy.replies.title}</T>
         <T muted>{copy.replies.body}</T>
+        {LIVE && vouches.length === 0 ? <Card><T muted>{copy.replies.empty}</T></Card> : null}
         {vouches.map((v) => {
           const isKept = v.status === 'approved';
           const isHidden = v.status === 'declined';
@@ -45,7 +49,7 @@ export default function Replies() {
               </Row>
               <T v="label" color={c.accent} style={{ marginTop: 14 }}>{copy.replies.label(v.matchmakerFirstName).toUpperCase()}</T>
               <T v="quote" style={{ marginTop: 6 }}>“{v.line}”</T>
-              {!isHidden ? <T v="captionStrong" color={c.accent} style={{ marginTop: 10 }}>{isKept && n > 0 ? copy.replies.intros(n) : copy.replies.introsPending}</T> : null}
+              {!isHidden && !LIVE ? <T v="captionStrong" color={c.accent} style={{ marginTop: 10 }}>{isKept && n > 0 ? copy.replies.intros(n) : copy.replies.introsPending}</T> : null}
               <Row style={{ marginTop: 14 }}>
                 {!isKept ? <Button label={copy.replies.keep} small onPress={() => services.vouch.approve(v.id)} accessibilityLabel={`Keep what ${v.matchmakerFirstName} wrote`} /> : null}
                 {!isHidden ? <Button label={copy.replies.hide} small variant={isKept ? 'ghost' : 'secondary'} onPress={() => services.vouch.decline(v.id)} accessibilityLabel={`Hide what ${v.matchmakerFirstName} wrote`} /> : null}

@@ -9,7 +9,7 @@ before(fresh);
 after(() => pool.end());
 
 test('nothing about anyone is reachable without signing in', async () => {
-  for (const path of ['/me', '/me/export', '/intros', '/matches', '/endorsements', '/friends', '/invitations', '/photos/00000000-0000-0000-0000-000000000000', '/admin/summary', '/admin/people']) {
+  for (const path of ['/me', '/me/export', '/intros', '/matches', '/endorsements', '/friends', '/invitations', '/admin/summary', '/admin/people']) {
     const r = await call('GET', path);
     assert.equal(r.status, 401, path);
     assert.deepEqual(r.json, { error: 'sign_in_needed' }, path);

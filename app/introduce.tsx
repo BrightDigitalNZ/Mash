@@ -6,6 +6,8 @@
 // A friend with nobody in mind can pass the ask on to one of their own friends. That link
 // adds &via=Tom&line=..., and the person who opens it does not know the single, so they
 // skip the line and only pick. This is how an intro reaches past the single's own circle.
+import { LIVE } from '@/live/api';
+import { IntroduceLive } from '@/live/links';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -23,7 +25,7 @@ import type { Gender, WantsToMeet } from '@/types';
 const isGender = (v?: string): v is Gender => v === 'woman' || v === 'man' || v === 'non-binary';
 const isWants = (v?: string): v is WantsToMeet => v === 'women' || v === 'men' || v === 'everyone';
 
-export default function IntroduceFriend() {
+function IntroduceFriendDemo() {
   const { c } = useTheme();
   const you = useYou();
   const params = useLinkData(useLocalSearchParams<{ for?: string; g?: string; w?: string; via?: string; line?: string }>());
@@ -267,3 +269,6 @@ export default function IntroduceFriend() {
     </Screen>
   );
 }
+
+// Real links in the live app, the made-up flow in the demo.
+export default LIVE ? IntroduceLive : IntroduceFriendDemo;

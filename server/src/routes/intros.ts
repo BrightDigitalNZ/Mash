@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { type Db, one, pool, q, tx } from '../db.js';
 import { type Env, body, signedIn, uuid } from '../http.js';
 import { alertStaff, checkText } from '../outside.js';
-import { type IntroRow, type PersonRow, access, age, blockedBetween, card } from '../rules.js';
+import { type IntroRow, type PersonRow, access, age, blockedBetween, card, photoUrl } from '../rules.js';
 import { Fail } from '../util.js';
 
 export const intros = new Hono<Env>();
@@ -28,7 +28,7 @@ async function summary(intro: IntroRow, viewer: PersonRow) {
     // Not a member yet, and not the free one: no name and no face leave the server.
     return { ...base, locked: true as const, age: age(other), city: other.city };
   }
-  return { ...base, locked: false as const, ...(await card(other)) };
+  return { ...base, locked: false as const, ...(await card(other, viewer.id)) };
 }
 
 intros.get('/intros', async (c) => {
@@ -103,7 +103,7 @@ intros.get('/matches', async (c) => {
       const unread = await one<{ n: string }>('select count(*) as n from messages where match_id = $1 and from_person <> $2 and read_at is null and held = false', [r.id, viewer.id]);
       const photo = await one<{ id: string }>(`select id from photos where person_id = $1 and status = 'approved' order by position, created_at limit 1`, [ctx.other.id]);
       out.push({
-        id: r.id, introductionId: ctx.intro.id, firstName: ctx.other.first_name, photo: photo?.id ?? null, via: await firstName(ctx.intro.via_person),
+        id: r.id, introductionId: ctx.intro.id, firstName: ctx.other.first_name, photo: photo ? photoUrl(photo.id, viewer.id) : null, via: await firstName(ctx.intro.via_person),
         last: last ? { kind: last.kind, text: last.kind === 'text' ? last.body : '', at: last.created_at, mine: last.from_person === viewer.id } : null,
         unread: Number(unread!.n), tellFriend: ctx.side === 'a' ? ctx.match.tell_friend_a : ctx.match.tell_friend_b,
       });

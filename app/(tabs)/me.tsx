@@ -9,8 +9,10 @@ import { PRICE_LABEL, PROTOTYPE_URL, SURVEY_URL } from '../../config';
 import { Avatar, Button, Card, Overlay, Row, Screen, Sheet, Stack, T, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { shareText } from '@/lib/share';
+import { LIVE } from '@/live/api';
+import { account } from '@/services/live';
 import { fonts, radius, spacing } from '@/theme';
-import { services, setScheme, useApprovedVouches, useMembership, useReadReceipts, useScheme, useYou } from '@/services';
+import { services, setScheme, useApprovedVouches, useMembership, useReadReceipts, useScheme, useToken, useYou } from '@/services';
 
 export default function Me() {
   const { c } = useTheme();
@@ -19,12 +21,22 @@ export default function Me() {
   const membership = useMembership();
   const approved = useApprovedVouches();
   const receipts = useReadReceipts();
+  const token = useToken();
   const [confirm, setConfirm] = useState(false);
   const [feedback, setFeedback] = useState(false);
   const [sent, setSent] = useState(false);
   const [note, setNote] = useState('');
   const [toast, setToast] = useState<string | null>(null);
   const [open, setOpen] = useState<'settings' | 'help' | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  const download = async () => {
+    try {
+      const data = await account.exportData();
+      const r = await shareText(JSON.stringify(data, null, 2));
+      setDownloaded(r === 'copied');
+    } catch { /* nothing to show */ }
+  };
   const tell = async () => {
     const r = await shareText(`${copy.me.tellText} ${PROTOTYPE_URL}`);
     setToast(r === 'copied' ? copy.share.copied : r === 'unavailable' ? copy.share.unavailable : null);
@@ -67,7 +79,7 @@ export default function Me() {
         ) : (
           <Card>
             <T muted>{copy.me.notSetUp}</T>
-            <Button label={copy.me.setUp} small style={{ marginTop: 12 }} onPress={() => router.push('/signup/hook')} />
+            <Button label={copy.me.setUp} small style={{ marginTop: 12 }} onPress={() => router.push(LIVE && token ? '/signup/about' : '/signup/hook')} />
           </Card>
         )}
 
@@ -87,19 +99,29 @@ export default function Me() {
           {open === 'help' ? (
             <View style={{ paddingLeft: spacing.md }}>
               <Line label={copy.me.feedback} onPress={() => { setSent(false); setFeedback(true); }} />
+              {LIVE ? <Line label={copy.me.download} note={downloaded ? copy.me.downloaded : undefined} onPress={download} /> : null}
               <Line label={copy.membership.guaranteeLink} onPress={() => router.push('/guarantee')} />
               <Line label={copy.membership.terms} onPress={() => router.push('/terms')} />
-              <Line label={copy.membership.privacy} last onPress={() => router.push('/privacy')} />
+              <Line label={copy.membership.privacy} last={!LIVE} onPress={() => router.push('/privacy')} />
+              {LIVE ? <Line label={copy.me.deleteAccount} last onPress={() => setDeleting(true)} /> : null}
             </View>
           ) : null}
         </View>
 
-        <Button label={copy.me.survey} variant="secondary" onPress={survey} />
-        <Pressable onPress={askReset} accessibilityRole="button" accessibilityLabel={copy.me.reset} hitSlop={10} style={{ alignSelf: 'center' }}>
-          <T v="captionStrong" color={c.danger}>{copy.me.reset}</T>
+        {LIVE ? null : <Button label={copy.me.survey} variant="secondary" onPress={survey} />}
+        <Pressable onPress={LIVE ? () => { account.signOut().then(() => router.replace('/')); } : askReset} accessibilityRole="button" accessibilityLabel={LIVE ? copy.me.signOut : copy.me.reset} hitSlop={10} style={{ alignSelf: 'center' }}>
+          <T v="captionStrong" color={LIVE ? c.textMuted : c.danger}>{LIVE ? copy.me.signOut : copy.me.reset}</T>
         </Pressable>
       </Stack>
     </Screen>
+    <Overlay visible={deleting} onDismiss={() => setDeleting(false)}>
+      <View style={{ backgroundColor: c.card, borderRadius: radius.xl, padding: spacing.xl, gap: 12 }} accessibilityViewIsModal>
+        <T v="heading">{copy.me.deleteTitle}</T>
+        <T muted>{copy.me.deleteBody}</T>
+        <Button label={copy.me.deleteCta} variant="danger" onPress={() => { account.deleteAccount().then(() => router.replace('/')).catch(() => setDeleting(false)); }} />
+        <Button label={copy.cancel} variant="ghost" small onPress={() => setDeleting(false)} />
+      </View>
+    </Overlay>
     <Sheet visible={confirm} title={copy.me.reset} body={copy.me.resetConfirm} cta={copy.me.reset} onClose={() => { setConfirm(false); reset(); }} />
     <Overlay visible={feedback} onDismiss={() => setFeedback(false)}>
       <View style={{ backgroundColor: c.card, borderRadius: radius.xl, padding: spacing.xl, gap: 12 }} accessibilityViewIsModal>
@@ -109,9 +131,9 @@ export default function Me() {
         ) : (
           <>
             <TextInput value={note} onChangeText={setNote} multiline placeholder={copy.me.feedbackPlaceholder} placeholderTextColor={c.placeholder} accessibilityLabel={copy.me.feedbackTitle} style={{ minHeight: 110, borderRadius: radius.md, borderWidth: 1.5, borderColor: c.border, backgroundColor: c.background, color: c.text, padding: 14, fontFamily: fonts.regular, fontSize: 16, lineHeight: 22, textAlignVertical: 'top' }} />
-            <Button label={copy.me.feedbackSend} disabled={note.trim().length < 3} onPress={() => { setNote(''); setSent(true); }} />
+            <Button label={copy.me.feedbackSend} disabled={note.trim().length < 3} onPress={() => { if (LIVE) account.sendFeedback(note.trim()).catch(() => {}); setNote(''); setSent(true); }} />
             <Button label={copy.cancel} variant="ghost" small onPress={() => setFeedback(false)} />
-            <T v="caption" faint>{copy.me.feedbackSim}</T>
+            {LIVE ? null : <T v="caption" faint>{copy.me.feedbackSim}</T>}
           </>
         )}
       </View>

@@ -18,14 +18,14 @@ let html = fs.readFileSync(indexPath, 'utf8');
 html = html
   .replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />')
   .replace(/<meta httpEquiv=/, '<meta http-equiv=')
-  .replace(/<title>[^<]*<\/title>/, '<title>Nudge prototype</title>')
+  .replace(/<title>[^<]*<\/title>/, `<title>${process.env.EXPO_PUBLIC_API_URL ? 'Nudge' : 'Nudge prototype'}</title>`)
   .replace(
     '</head>',
     `  <meta name="robots" content="noindex, nofollow, noarchive" />
     <meta name="theme-color" content="#0F100E" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Crux" />
+    <meta name="apple-mobile-web-app-title" content="Nudge" />
     <style>
       html, body, #root { background: #0F100E; }
       body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }

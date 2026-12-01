@@ -7,7 +7,8 @@ import { type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollVie
 
 import { Photo, Pill, T, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
-import { services, usePerson } from '@/services';
+import { LIVE } from '@/live/api';
+import { services, usePerson, useIntroMeta } from '@/services';
 import { PHONE_WIDTH, radius, spacing } from '@/theme';
 
 export type PagerItem = { id: string; personId: string; viaMatchmaker: string; chain?: string };
@@ -83,7 +84,7 @@ function demoWhy(personId: string) {
 
 // Photo on top, words underneath. With a height, the card is exactly that tall and the photo
 // takes whatever the words leave. Without one, the photo keeps a fixed shape.
-function CardShell({ photoId, blur, chip, aspect, height, children }: { photoId: string; blur?: boolean; chip?: string; aspect?: number; height?: number; children: ReactNode }) {
+function CardShell({ photoId, blur, chip, aspect, height, children }: { photoId?: string; blur?: boolean; chip?: string; aspect?: number; height?: number; children: ReactNode }) {
   const { c } = useTheme();
   const chipView = chip ? (
     <View style={{ position: 'absolute', top: 12, left: 12 }}>
@@ -96,7 +97,7 @@ function CardShell({ photoId, blur, chip, aspect, height, children }: { photoId:
     return (
       <View style={{ height, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.card }}>
         <View style={{ flex: 1, minHeight: 64 }}>
-          <Photo id={photoId} radiusValue={0} blur={blur} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
+          {photoId ? <Photo id={photoId} radiusValue={0} blur={blur} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} /> : <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.field, alignItems: 'center', justifyContent: 'center' }}><T v="display" faint>?</T></View>}
           {chipView}
         </View>
         <View style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: 6 }}>{children}</View>
@@ -106,7 +107,7 @@ function CardShell({ photoId, blur, chip, aspect, height, children }: { photoId:
   return (
     <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.card }}>
       <View>
-        <Photo id={photoId} radiusValue={0} style={{ aspectRatio: aspect }} blur={blur} />
+        <Photo id={photoId ?? 'hero'} radiusValue={0} style={{ aspectRatio: aspect }} blur={blur} />
         {chipView}
       </View>
       <View style={{ padding: spacing.lg, gap: 8 }}>{children}</View>
@@ -117,15 +118,17 @@ function CardShell({ photoId, blur, chip, aspect, height, children }: { photoId:
 function IntroCard({ item, onOpen, height, compact }: { item: PagerItem; onOpen?: (item: PagerItem) => void; height: number; compact: boolean }) {
   const person = usePerson(item.personId);
   if (!person) return null;
-  const line = services.vouch.pinnedFor(person.id)[0]?.line ?? '';
+  const meta = useIntroMeta()[item.id];
+  const line = services.vouch.pinnedFor(person.id)[0]?.line ?? (LIVE ? person.blurb : '');
+  const why = LIVE ? meta?.why ?? '' : demoWhy(person.id);
   const pill = item.chain ?? `Introduced by ${item.viaMatchmaker}`;
   const label = `${person.firstName}, ${person.age}. ${pill}. ${copy.intros.seeProfile}`;
 
   const card = (
     <CardShell photoId={person.photos[0]} height={height}>
       <T v="heading" numberOfLines={1}>{person.firstName}, {person.age}</T>
-      <T v="quote" numberOfLines={compact ? 1 : 2}>“{line}”</T>
-      {compact ? null : <T v="captionStrong" muted numberOfLines={1}>{copy.intros.why(demoWhy(person.id))}</T>}
+      {line ? <T v="quote" numberOfLines={compact ? 1 : 2}>“{line}”</T> : null}
+      {compact || !why ? null : <T v="captionStrong" muted numberOfLines={1}>{copy.intros.why(why)}</T>}
       <Pill label={pill} small />
     </CardShell>
   );
@@ -142,8 +145,10 @@ function IntroCard({ item, onOpen, height, compact }: { item: PagerItem; onOpen?
 // friends it came through. The person's name and face stay hidden.
 function LockedCard({ item, height, compact }: { item: PagerItem; height: number; compact: boolean }) {
   const person = usePerson(item.personId);
+  const meta = useIntroMeta()[item.id];
   if (!person) return null;
-  const line = services.vouch.pinnedFor(person.id)[0]?.line ?? '';
+  // Live: the server has sent no name, no photo and nobody's words about this person.
+  const line = LIVE ? meta?.why ?? copy.intros.lockedLine : services.vouch.pinnedFor(person.id)[0]?.line ?? '';
   return (
     <View accessible accessibilityLabel={`${person.age}, ${person.city}. ${line} ${copy.intros.paywallPill(item.viaMatchmaker)}. ${copy.intros.paywallChip}.`}>
       <CardShell photoId={person.photos[0]} blur chip={copy.intros.paywallChip} height={height}>

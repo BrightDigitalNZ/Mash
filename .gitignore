@@ -13,3 +13,4 @@ expo-env.d.ts
 .env
 .vercel
 .env*.local
+dist-live

@@ -1,5 +1,5 @@
 // S0. Welcome. The opening film plays as soon as the app opens.
-import { router, useFocusEffect } from 'expo-router';
+import { Redirect, router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,13 +7,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HeroVideo } from '@/components/HeroVideo';
 import { Button, FadeToBackground, T, Tagline, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
-import { setDoor, useYou } from '@/services';
+import { LIVE } from '@/live/api';
+import { setDoor, useToken, useYou } from '@/services';
 import { brand, radius, spacing, type } from '@/theme';
 
 export default function Welcome() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const you = useYou();
+  const token = useToken();
   const [muted, setMuted] = useState(true);
   const [inFront, setInFront] = useState(true);
 
@@ -28,6 +30,8 @@ export default function Welcome() {
       };
     }, []),
   );
+
+  if (LIVE && token && you) return <Redirect href="/(tabs)/intros" />;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.background }}>

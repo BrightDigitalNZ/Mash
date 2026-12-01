@@ -6,8 +6,8 @@ import { z } from 'zod';
 import { config } from '../config.js';
 import { one, pool, q, tx } from '../db.js';
 import { type Env, body, signedIn, uuid } from '../http.js';
-import { type PersonRow, age, blockedBetween, hasConsent, profileComplete } from '../rules.js';
-import { Fail, randomCode } from '../util.js';
+import { type IntroRow, type PersonRow, access, age, blockedBetween, hasConsent, photoUrl, profileComplete } from '../rules.js';
+import { Fail, checkPhotoSignature, randomCode } from '../util.js';
 
 export const me = new Hono<Env>();
 me.use('*', signedIn);
@@ -30,7 +30,7 @@ async function view(p: PersonRow) {
     firstName: p.first_name, age: age(p), city: p.city, gender: p.gender, wantsToMeet: p.wants_to_meet, isSingle: p.is_single,
     blurb: p.blurb, extras: p.extras, dealPrefs: p.deal_prefs, openToSuggestions: p.open_to_suggestions, readReceipts: p.read_receipts,
     membership: p.membership, paidAt: p.paid_at, paused: p.status === 'paused', staff: p.role === 'staff',
-    profileComplete: profileComplete(p), photos, consents: consents.map((x) => x.purpose),
+    profileComplete: profileComplete(p), photos: photos.map((x) => ({ ...x, url: photoUrl(x.id, p.id) })), consents: consents.map((x) => x.purpose),
     price: { cents: config.priceCents, currency: config.currency },
   };
 }
@@ -87,7 +87,7 @@ me.post('/photos', async (c) => {
       [p.id, key, input.contentType, Number(count!.n), config.autoApprovePhotos ? 'approved' : 'pending'], db,
     );
   });
-  return c.json(row);
+  return c.json({ ...row, url: photoUrl(row!.id, p.id) });
 });
 me.delete('/photos/:id', async (c) => {
   const row = await one<{ storage_key: string }>('delete from photos where id = $1 and person_id = $2 returning storage_key', [uuid(c.req.param('id')), c.get('me').id]);
@@ -143,18 +143,21 @@ me.delete('/', async (c) => {
   return c.json({ deleted: true });
 });
 
-// A photo. The owner can always see their own. Anyone else needs a current introduction
-// with the owner that entitles them to the full profile.
+// A photo. It is fetched from a signed address that names the viewer and lasts an hour, so
+// an image can load in a browser without the sign-in token. The signature only proves who
+// is asking. Whether they may see it is checked again here, every time: the owner always
+// can, and anyone else needs a current introduction that entitles them to the full profile.
 export const photos = new Hono<Env>();
-photos.use('*', signedIn);
 photos.get('/:id', async (c) => {
-  const viewer = c.get('me');
-  const photo = await one<{ person_id: string; storage_key: string; content_type: string; status: string }>('select * from photos where id = $1', [uuid(c.req.param('id'))]);
-  if (!photo) throw new Fail(404, 'not_found');
+  const id = uuid(c.req.param('id'));
+  const { v = '', e = '', s = '' } = c.req.query();
+  if (!checkPhotoSignature(config.photoSecret, id, v, e, s)) throw new Fail(404, 'not_found');
+  const viewer = await one<PersonRow>(`select * from people where id = $1 and status in ('active', 'paused')`, [uuid(v)]);
+  const photo = await one<{ person_id: string; storage_key: string; content_type: string; status: string }>('select * from photos where id = $1', [id]);
+  if (!viewer || !photo) throw new Fail(404, 'not_found');
   if (photo.person_id !== viewer.id) {
     if (photo.status !== 'approved' || (await blockedBetween(viewer.id, photo.person_id))) throw new Fail(404, 'not_found');
-    const { access } = await import('../rules.js');
-    const intros = await q('select * from introductions where (a_person = $1 and b_person = $2) or (a_person = $2 and b_person = $1)', [viewer.id, photo.person_id]);
+    const intros = await q<IntroRow>('select * from introductions where (a_person = $1 and b_person = $2) or (a_person = $2 and b_person = $1)', [viewer.id, photo.person_id]);
     let ok = false;
     for (const i of intros) { const a = await access(i, viewer); if (a.visible && a.full) ok = true; }
     if (!ok) throw new Fail(404, 'not_found');

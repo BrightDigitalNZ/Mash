@@ -80,6 +80,8 @@ export type Match = {
 export type Membership = {
   status: 'free' | 'paid';
   paidAt?: string;
+  // Live only: where to send the person to pay, straight after they tap the button.
+  checkoutUrl?: string | null;
   lastPaymentButton?: 'pay' | 'notNow';
 };
 
@@ -95,6 +97,9 @@ export type ChatMessage = {
   photoId?: string;
   // The tester has hearted this message.
   hearted?: boolean;
+  // Live only: the other person has read it, or the automatic check stopped it.
+  read?: boolean;
+  held?: boolean;
 };
 
 export type DatePlan = {

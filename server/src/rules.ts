@@ -11,7 +11,7 @@
 //   5. Someone who has withdrawn their permission for matching is shown to nobody.
 import { config } from './config.js';
 import { type Db, one, pool, q } from './db.js';
-import { ageOn } from './util.js';
+import { ageOn, signPhoto } from './util.js';
 
 export type PersonRow = {
   id: string; phone: string | null; first_name: string; date_of_birth: string | null; city: string;
@@ -85,7 +85,9 @@ export async function access(intro: IntroRow, viewer: PersonRow, db: Db = pool):
 export const age = (p: PersonRow) => (p.date_of_birth ? ageOn(p.date_of_birth) : null);
 
 // What one person's profile looks like to someone entitled to see it.
-export async function card(other: PersonRow, db: Db = pool) {
+export const photoUrl = (photoId: string, viewerId: string) => signPhoto(config.photoSecret, photoId, viewerId);
+
+export async function card(other: PersonRow, viewerId: string, db: Db = pool) {
   const lines = await q<{ first_name: string; how_they_know: string; line: string; pinned: boolean }>(
     `select p.first_name, e.how_they_know, e.line, e.pinned from endorsements e join people p on p.id = e.by_person
      where e.about_person = $1 and e.status = 'approved' order by e.pinned desc, e.created_at asc`, [other.id], db,
@@ -98,7 +100,7 @@ export async function card(other: PersonRow, db: Db = pool) {
     gender: other.gender,
     blurb: other.blurb,
     extras: other.extras,
-    photos: photos.map((p) => p.id),
+    photos: photos.map((p) => photoUrl(p.id, viewerId)),
     lines: lines.map((l) => ({ by: l.first_name, howTheyKnow: l.how_they_know, line: l.line, pinned: l.pinned })),
   };
 }

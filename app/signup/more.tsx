@@ -5,12 +5,14 @@ import { View } from 'react-native';
 
 import { Button, Card, Chip, Field, Row, Screen, Sim, Stack, T } from '@/components/ui';
 import { copy } from '@/lib/copy';
+import { LIVE } from '@/live/api';
 import { services, useDraft } from '@/services';
 import type { Extras, Prompt } from '@/types';
 
 const INTERESTS = ['Cooking', 'Surfing', 'Hiking', 'Live music', 'Film', 'Reading', 'Climbing', 'Football', 'Dogs', 'Travel', 'Ceramics', 'Running', 'Board games', 'Theatre', 'Cycling', 'Gardening'];
 const PROMPTS = ['A perfect Sunday', 'Call me when', "I'm weirdly good at", 'The thing about me is', 'Two truths and a lie'];
-const GROUPS = ['The basics', 'Prompts', 'Interests', 'Voice intro'] as const;
+// A voice intro needs real recording, which the live app does not have yet.
+const GROUPS = (LIVE ? ['The basics', 'Prompts', 'Interests'] : ['The basics', 'Prompts', 'Interests', 'Voice intro']) as readonly ('The basics' | 'Prompts' | 'Interests' | 'Voice intro')[];
 const OWN = 'Write your own';
 type Group = (typeof GROUPS)[number];
 
@@ -107,8 +109,9 @@ export default function More() {
                 <Field label="Education" value={e.education ?? ''} onChangeText={(t) => setE({ ...e, education: t })} placeholder="e.g. UNSW" />
                 <Field label="Pets" value={e.pets ?? ''} onChangeText={(t) => setE({ ...e, pets: t })} placeholder="e.g. A dog called Biscuit" />
                 <Field label="Languages" value={(e.languages ?? []).join(', ')} onChangeText={(t) => setE({ ...e, languages: t.split(',').map((s) => s.trim()).filter(Boolean) })} placeholder="e.g. English, Mandarin" />
-                <Field label="Religion" value={e.religion ?? ''} onChangeText={(t) => setE({ ...e, religion: t })} />
-                <Field label="Politics" value={e.politics ?? ''} onChangeText={(t) => setE({ ...e, politics: t })} />
+                {/* Religion and politics are protected kinds of information. The live app does not ask. */}
+                {LIVE ? null : <Field label="Religion" value={e.religion ?? ''} onChangeText={(t) => setE({ ...e, religion: t })} />}
+                {LIVE ? null : <Field label="Politics" value={e.politics ?? ''} onChangeText={(t) => setE({ ...e, politics: t })} />}
                 <Field label="Star sign" value={e.starSign ?? ''} onChangeText={(t) => setE({ ...e, starSign: t })} />
                 <Field label="Music" value={e.music ?? ''} onChangeText={(t) => setE({ ...e, music: t })} placeholder="e.g. Anything with a horn section" />
               </Stack>
