@@ -1,16 +1,16 @@
-# Crux: privacy policy
+# Nudge: privacy policy
 
 **Draft for the pilot. Not yet reviewed by a lawyer. This prototype stores nothing you type, so the policy below describes how the live service will work.**
 
 Last updated 2 December 2026.
 
-Crux introduces people through friends who know them. That only works if you can trust us with personal information, so this policy is written to be read. It covers singles, friends who help, and anyone a friend invites.
+Nudge introduces people through friends who know them. That only works if you can trust us with personal information, so this policy is written to be read. It covers singles, friends who help, and anyone a friend invites.
 
 ## 1. Who we are
 
-Crux is run by [company legal name], [registered address], New Zealand. Our privacy officer is Kane [surname]. For anything in this policy, write to [contact email address].
+Nudge is run by Enclosure Bay Limited, [registered address], New Zealand. Our privacy officer is Kane McErvale. For anything in this policy, write to kanealexander@gmail.com.
 
-We offer Crux in New Zealand and Australia. The United Kingdom and United States sections below apply from the day we open in those countries.
+We offer Nudge in New Zealand and Australia. The United Kingdom and United States sections below apply from the day we open in those countries.
 
 ## 2. What we collect, and where it comes from
 
@@ -91,11 +91,11 @@ In settings you can:
 - Block or report someone.
 - Download your information, correct it or delete your account.
 
-You can also write to [contact email address]. We answer within 20 working days in New Zealand, 30 days in Australia, one month in the United Kingdom and 45 days in the United States.
+You can also write to kanealexander@gmail.com. We answer within 20 working days in New Zealand, 30 days in Australia, one month in the United Kingdom and 45 days in the United States.
 
 ## 11. Age
 
-Crux is for adults aged 18 and over. We ask for your date of birth to check. If you believe someone under 18 is using Crux, tell us at [contact email address] and we will act on it.
+Nudge is for adults aged 18 and over. We ask for your date of birth to check. If you believe someone under 18 is using Nudge, tell us at kanealexander@gmail.com and we will act on it.
 
 ## 12. Decisions made by software
 
@@ -111,7 +111,7 @@ We handle your information in line with the Australian Privacy Principles. Sensi
 
 ## 15. United Kingdom
 
-This section applies when Crux opens in the United Kingdom. [company legal name] is the controller of your information. Our UK representative is [to be appointed before launch].
+This section applies when Nudge opens in the United Kingdom. Enclosure Bay Limited is the controller of your information. Our UK representative is [to be appointed before launch].
 
 Our legal grounds are: our contract with you, to run the service; your explicit consent, for sensitive matching; our legitimate interest in keeping members safe and the service secure; and legal obligation.
 
@@ -119,7 +119,7 @@ You have the right to see, correct, erase, restrict and move your information, t
 
 ## 16. United States
 
-This section applies when Crux opens in the United States.
+This section applies when Nudge opens in the United States.
 
 - We do not sell personal information or share it for advertising.
 - We process sensitive information, such as who you would like to meet, only with your consent.

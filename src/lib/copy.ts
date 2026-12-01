@@ -1,15 +1,18 @@
 // Every line of on-screen copy. Plain, warm, short. A friend talking, not a brand.
 // Never names another dating app. No exclamation marks in buttons.
 //
+// The name on screen changed from Crux to Nudge on 2 December 2026, by the founders' decision.
+// Nudge is a working title. Code names such as onCrux keep the old word.
+//
 // Wording rule (30 November 2026, from the founders): the word "vouch" is not used on
 // screen. A friend "introduces" you, and what they write is their "line" about you.
 
 export const copy = {
-  wordmark: 'crux',
+  wordmark: 'nudge',
   tagline: 'INTRODUCED. NOT SWIPED.',
   // True as written: there is no server, and share links keep their details after the "#",
   // which a browser never sends. What a tester shares is sent by their own messaging app.
-  prototypeLabel: 'Prototype. Demo data. Crux stores nothing you type.',
+  prototypeLabel: 'Prototype. Demo data. Nudge stores nothing you type.',
   feedbackBanner: 'Give feedback any time. It takes two minutes',
 
   welcome: {
@@ -27,7 +30,7 @@ export const copy = {
   // The hook. Benefits, not rules. This screen has to earn the next tap.
   hook: {
     title: 'Your friends know someone great.',
-    sub: "They've just never thought to introduce you. Crux gives them the nudge.",
+    sub: "They've just never thought to introduce you. So give them a nudge.",
     // Full sentences, because testers found the clipped ones hard to follow. Reach comes
     // first: it is the answer to "why not just ask a mate?".
     points: [
@@ -39,7 +42,7 @@ export const copy = {
     cta: 'Show me how it works',
   },
 
-  // How it works, with one made-up example. Never a real member: Crux is curated, so
+  // How it works, with one made-up example. Never a real member: Nudge is curated, so
   // nobody is on show before they are introduced.
   example: {
     title: "Here's how it works",
@@ -74,20 +77,20 @@ export const copy = {
     editMessage: 'Edit',
     doneEditing: 'Done',
     greeting: (name: string) => `Hey ${name}!`,
-    messageBody: "I'm on Crux, a dating app where friends introduce friends. Would you write a line about me, and introduce me to anyone you think I'd click with? If nobody comes to mind, you can pass this on to a friend who might. Takes two minutes.",
+    messageBody: "I'm on Nudge, a dating app where friends introduce friends. Would you write a line about me, and introduce me to anyone you think I'd click with? If nobody comes to mind, you can pass this on to a friend who might. Takes two minutes.",
     sendAll: (n: number) => (n === 1 ? 'Ask 1 friend' : `Ask ${n} friends`),
     pickMore: (n: number) => (n === 1 ? 'Pick one more friend' : 'Pick at least two friends'),
-    permTitle: '“Crux” would like to access your contacts',
-    permBody: "It's the quickest way to pick who to ask. We show you who's already on Crux, and we never message anyone without you.",
+    permTitle: '“Nudge” would like to access your contacts',
+    permBody: "It's the quickest way to pick who to ask. We show you who's already on Nudge, and we never message anyone without you.",
     permSim: "Prototype: nothing is read from your phone. You'll see made-up contacts.",
     permAllow: 'Allow',
     permDeny: "Don't allow",
-    onCrux: 'Already on Crux',
+    onCrux: 'Already on Nudge',
     contacts: 'Your contacts',
     search: 'Search contacts',
-    onCruxTag: 'On Crux',
-    liveTitle: 'When Crux is live',
-    live: ['Your own contacts appear here, after you allow it once.', 'Friends already on Crux are listed first.', 'Each friend gets your message as a text from you.', 'We never message anyone without you.'],
+    onCruxTag: 'On Nudge',
+    liveTitle: 'When Nudge is live',
+    live: ['Your own contacts appear here, after you allow it once.', 'Friends already on Nudge are listed first.', 'Each friend gets your message as a text from you.', 'We never message anyone without you.'],
     contactsSim: 'These contacts are made up for the prototype.',
     noContacts: "No problem. Send your link to friends yourself, or allow contacts to pick from a list.",
     showContacts: 'Use demo contacts',
@@ -95,11 +98,12 @@ export const copy = {
     asked: 'Asked',
     replied: 'Replied',
     draftLabel: (name: string) => `Your message to ${name}`,
-    message: (name: string) => `Hey ${name}! I'm on Crux, a dating app where friends introduce friends. Would you write a line about me, and introduce me to anyone you think I'd click with? Takes two minutes.`,
+    message: (name: string) => `Hey ${name}! I'm on Nudge, a dating app where friends introduce friends. Would you write a line about me, and introduce me to anyone you think I'd click with? Takes two minutes.`,
     send: (name: string) => `Send to ${name}`,
     sendSim: 'Prototype: nothing is really sent.',
     share: 'Or send your link to a real friend',
-    shareText: "Hey! I'm on Crux, a dating app where friends introduce friends. Would you write a line about me, and introduce me to anyone you think I'd click with? If nobody comes to mind, you can pass this on to a friend who might. Takes two minutes.",
+    shareNote: 'Send it any way you like: text, WhatsApp, Messenger.',
+    shareText: "Hey! I'm on Nudge, a dating app where friends introduce friends. Would you write a line about me, and introduce me to anyone you think I'd click with? If nobody comes to mind, you can pass this on to a friend who might. Takes two minutes.",
     waitTitle: 'Asked. Now you wait.',
     waitBody: 'In the real app each friend gets your message, and we tell you when they reply. This is a prototype, so nobody got it.',
     skip: 'Skip ahead to their replies',
@@ -125,7 +129,7 @@ export const copy = {
   blurb: {
     title: "Here's how we'd introduce you",
     label: 'Drafted by AI from what your friends said',
-    consent: 'Crux uses AI to draft this from what your friends said. You approve every word.',
+    consent: 'Nudge uses AI to draft this from what your friends said. You approve every word.',
     tones: { warm: 'Warm', funny: 'Funny', straight: 'Straight' } as const,
     use: 'Use this',
     another: 'Try another',
@@ -179,7 +183,7 @@ export const copy = {
     passBody: (name: string, g?: string) => `Pass it on to a friend who knows more single people. ${name} still gets an intro with a name ${pro(g).subj} can trust.`,
     passCta: 'Pass it on',
     passed: 'Passed on',
-    passText: (name: string, g: string | undefined, line: string) => `Hey! My friend ${name} is single and on Crux, a dating app where friends introduce friends. I couldn't think of anyone for ${pro(g).obj}, but you might. Here's what I wrote about ${pro(g).obj}: "${line}" It takes two minutes:`,
+    passText: (name: string, g: string | undefined, line: string) => `Hey! My friend ${name} is single and on Nudge, a dating app where friends introduce friends. I couldn't think of anyone for ${pro(g).obj}, but you might. Here's what I wrote about ${pro(g).obj}: "${line}" It takes two minutes:`,
     // Why these two. One tap, so the intro is about the pair and not a line sent to everyone.
     whyLabel: (pick: string, name: string) => `Why ${pick} and ${name}? Tap one.`,
     whys: [
@@ -208,13 +212,13 @@ export const copy = {
     tellTitle: 'Let them know',
     tellBody: 'Each message goes from your own phone, so it arrives from you, not from an app.',
     toSingleLabel: (name: string, g?: string) => `To ${name}, so ${pro(g).subj} can OK what you wrote`,
-    toSingle: (name: string, line: string) => `Hey ${name}! I've introduced you on Crux, a dating app where friends introduce friends. Here's what I said about you: "${line}" It only goes on your profile if you OK it. Have a look:`,
+    toSingle: (name: string, line: string) => `Hey ${name}! I've introduced you on Nudge, a dating app where friends introduce friends. Here's what I said about you: "${line}" It only goes on your profile if you OK it. Have a look:`,
     toPickLabel: (pick: string, name: string) => `To ${pick}, about ${name}`,
-    toPick: (pick: string, name: string, g: string | undefined, line: string, why?: string) => `Hey ${pick}! I think you and my friend ${name} would be great together. ${why ? `${why} ` : ''}Here's what I wrote about ${pro(g).obj}: "${line}" Have a look at ${pro(g).obj} on Crux. It's free and takes a minute:`,
-    toPickVia: (pick: string, name: string, via: string, g: string | undefined, line: string, why?: string) => `Hey ${pick}! My friend ${via} has a friend, ${name}, who I think you'd be great with. ${why ? `${why} ` : ''}Here's what ${via} wrote about ${pro(g).obj}: "${line}" Have a look at ${pro(g).obj} on Crux. It's free and takes a minute:`,
+    toPick: (pick: string, name: string, g: string | undefined, line: string, why?: string) => `Hey ${pick}! I think you and my friend ${name} would be great together. ${why ? `${why} ` : ''}Here's what I wrote about ${pro(g).obj}: "${line}" Have a look at ${pro(g).obj} on Nudge. It's free and takes a minute:`,
+    toPickVia: (pick: string, name: string, via: string, g: string | undefined, line: string, why?: string) => `Hey ${pick}! My friend ${via} has a friend, ${name}, who I think you'd be great with. ${why ? `${why} ` : ''}Here's what ${via} wrote about ${pro(g).obj}: "${line}" Have a look at ${pro(g).obj} on Nudge. It's free and takes a minute:`,
     send: 'Send',
     sent: 'Sent',
-    linkNote: 'Plus a link that opens Crux.',
+    linkNote: 'Plus a link that opens Nudge.',
     finish: 'Done',
     doneTitle: 'Done. Nice one.',
     doneSteps: (name: string, g: string | undefined, n: number) => [
@@ -232,12 +236,12 @@ export const copy = {
 
   // What the introduced single sees when a friend's invite arrives.
   m2: {
-    title: (from: string) => `${from} introduced you on Crux`,
+    title: (from: string) => `${from} introduced you on Nudge`,
     body: (from: string) => `Here's what ${from} said about you.`,
     label: (from: string) => `What ${from} wrote about you`,
     accept: 'Accept and join',
     notNow: 'Not now',
-    note: (from: string) => `Accept to join Crux. Nobody sees what ${from} wrote until you OK it.`,
+    note: (from: string) => `Accept to join Nudge. Nobody sees what ${from} wrote until you OK it.`,
   },
 
   // What a pick sees: someone their friend thinks they would be great with. They make
@@ -250,7 +254,7 @@ export const copy = {
     teaser: (name: string, g?: string) => `It's free and takes a minute. ${name} only sees you if you say you're interested, and ${pro(g).subj} made ${pro(g).poss} profile the same way.`,
     cta: 'Create my profile',
     profileTitle: 'First, you',
-    profileBody: (name: string) => `Everyone on Crux makes a profile, so you choose how you're shown and ${name} is looking at a real person too. It's always free.`,
+    profileBody: (name: string) => `Everyone on Nudge makes a profile, so you choose how you're shown and ${name} is looking at a real person too. It's always free.`,
     profileSim: 'In the real app you add your photos here.',
     profileCta: (name: string) => `Show me ${name}`,
     reveal: (name: string) => `Meet ${name}`,
@@ -262,7 +266,7 @@ export const copy = {
     noTitle: 'No problem.',
     noBody: (name: string) => `${name} won't be told why. Want someone who is your type? Ask your own friends. Your first intro from them is free too.`,
     ask: 'Ask my friends',
-    explore: 'Look around Crux',
+    explore: 'Look around Nudge',
   },
 
   m3: {
@@ -273,7 +277,7 @@ export const copy = {
     cta: 'Introduce another friend',
     first: 'Introduce a friend',
     note: "You'll never see who your friends are matched with.",
-    pairingCard: 'Crux thinks two people you know could work.',
+    pairingCard: 'Nudge thinks two people you know could work.',
     workedCard: 'Both of them agreed to tell you.',
   },
 
@@ -282,7 +286,7 @@ export const copy = {
     body: (a: string, b: string) => `We think ${a} and ${b} could work. You know both. Agree?`,
     yes: 'Yes, introduce them',
     no: 'Not these two',
-    sim: 'In the real app, Crux suggests pairs from friends you have introduced.',
+    sim: 'In the real app, Nudge suggests pairs from friends you have introduced.',
   },
 
   m5: {
@@ -310,7 +314,7 @@ export const copy = {
     lockedSub: 'Until then nobody sees you, and you see nobody. Each intro will look like this.',
     lockedCta: 'Ask your friends',
     // Before joining: the friend's line is the tease. Names and faces stay hidden, including
-    // the name of the friend who introduced them, so nobody can go around Crux to get the intro.
+    // the name of the friend who introduced them, so nobody can go around Nudge to get the intro.
     paywallHeading: (n: number) => (n === 1 ? '1 intro is waiting for you' : `${n} intros are waiting for you`),
     paywallSub: "Here's what a friend says about each. Join to see who they are.",
     paywallChip: 'Name and face unlock when you join',
@@ -329,13 +333,13 @@ export const copy = {
     body: 'Passing on is free. They see the same card you did.',
     passOn: (gender: string) => `Pass ${pronoun(gender)} on`,
     noThanks: 'No thanks',
-    shareText: (name: string) => `I saw ${name} on Crux and thought of you. A friend introduced ${name}, so there is a reference. Have a look:`,
+    shareText: (name: string) => `I saw ${name} on Nudge and thought of you. A friend introduced ${name}, so there is a reference. Have a look:`,
     notedTitle: 'Noted.',
     notedBody: (name: string) => `${name} won't know. Nobody is told why.`,
   },
 
   membership: {
-    title: 'Crux membership',
+    title: 'Nudge membership',
     // The proposition: one price to meet your match, guaranteed, with no time limit.
     promise: 'to meet your match. Guaranteed.',
     price: () => "One payment. No monthly fee and no time limit. Your membership lasts until you've met your match.",
@@ -353,7 +357,7 @@ export const copy = {
   // The guarantee in plain words. The conditions sit next to the promise on purpose: a
   // guarantee whose conditions are hard to find is the thing regulators act on.
   guarantee: {
-    title: 'The Crux guarantee',
+    title: 'The Nudge guarantee',
     lead: (price: string) => `${price} to meet your match. Guaranteed.`,
     sections: (price: string) => [
       { title: 'What we promise', body: `Pay ${price} once. We keep bringing you introductions from your friends and their friends until you meet your match. There is no time limit and nothing more to pay.` },
@@ -392,13 +396,13 @@ export const copy = {
     cta: (name: string) => `Send to ${name}`,
     sent: (name: string) => `Sent to ${name}.`,
     afterTitle: 'Plan sent',
-    afterBody: 'In the real app, Crux checks in with you after the date.',
+    afterBody: 'In the real app, Nudge checks in with you after the date.',
     afterCta: 'Skip ahead to after the date',
   },
 
   feedback: {
     title: (day: string) => `How was ${day}?`,
-    note: 'Only Crux sees this.',
+    note: 'Only Nudge sees this.',
     options: (g?: string) => ({ loved: `Loved it, seeing ${pro(g).obj} again`, nice: 'Nice, not a match', wrong: "Something wasn't right" }),
   },
 

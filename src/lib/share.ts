@@ -5,7 +5,7 @@ import { Platform, Share } from 'react-native';
 
 export type ShareResult = 'shared' | 'copied' | 'dismissed' | 'unavailable';
 
-export async function shareText(text: string, title = 'Crux'): Promise<ShareResult> {
+export async function shareText(text: string, title = 'Nudge'): Promise<ShareResult> {
   if (Platform.OS !== 'web') {
     try {
       const r = await Share.share({ message: text, title });

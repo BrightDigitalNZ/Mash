@@ -1,10 +1,10 @@
-# The Crux guarantee: draft terms
+# The Nudge guarantee: draft terms
 
 Draft of 2 December 2026. Written in plain English for the founders to review. It has not been checked by a lawyer. Text in [square brackets] needs filling in.
 
 ## 1. Who gives this guarantee
 
-[Company legal name] of [registered address] gives this guarantee to every person who buys a Crux membership. "We" and "us" mean that company. Contact us at [support email address].
+Enclosure Bay Limited of [registered address] gives this guarantee to every person who buys a Nudge membership. "We" and "us" mean that company. Contact us at kanealexander@gmail.com.
 
 ## 2. What we promise
 
@@ -14,13 +14,13 @@ There is no time limit. There is no monthly fee and nothing more to pay.
 
 ## 3. What the words mean
 
-- An **introduction** is a person a friend, or a friend of a friend, has chosen for you through Crux.
+- An **introduction** is a person a friend, or a friend of a friend, has chosen for you through Nudge.
 - A **mutual yes** is an introduction where you and the other person have both said yes, so a chat opens between you.
 - You have **met your match** when you tell us you have. Nobody else decides this for you.
 
 ## 4. The one condition
 
-Introductions come from your friends. You need to ask at least two friends through Crux, and at least two of them need to write a line about you. Until that happens we have nobody to introduce you to.
+Introductions come from your friends. You need to ask at least two friends through Nudge, and at least two of them need to write a line about you. Until that happens we have nobody to introduce you to.
 
 There are no other conditions. You do not need to log in a set number of times, reply within a set time, or keep any streak.
 
@@ -30,7 +30,7 @@ If you have met the condition in section 4 and you have not had a mutual yes, yo
 
 How to ask:
 
-1. Email [support email address] from the address on your account, or use the form in the app.
+1. Email kanealexander@gmail.com from the address on your account, or use the form in the app.
 2. We confirm within 5 working days.
 3. We pay within 10 working days of confirming.
 
@@ -53,9 +53,9 @@ Your membership ends only when one of these happens:
 - You receive a refund under section 5.
 - We close your account because you seriously broke our community rules. In that case this guarantee no longer applies.
 
-## 8. If Crux closes
+## 8. If Nudge closes
 
-If we stop running Crux, every member who has not had a mutual yes can claim a full refund under section 5 for 60 days after we announce the closure.
+If we stop running Nudge, every member who has not had a mutual yes can claim a full refund under section 5 for 60 days after we announce the closure.
 
 ## 9. Your rights under consumer law
 

@@ -177,7 +177,7 @@ export default function AskFriends() {
 
           <Card onPress={share} accessibilityLabel={copy.friends.share}>
             <T v="bodyStrong">🔗  {copy.friends.share}</T>
-            <T v="caption" muted style={{ marginTop: 4 }}>{PROTOTYPE_URL ? `${PROTOTYPE_URL.replace(/^https?:\/\//, '')}/introduce` : 'meetoncrux.com/i/you'}</T>
+            <T v="caption" muted style={{ marginTop: 4 }}>{copy.friends.shareNote}</T>
           </Card>
           {toast ? <T v="caption" color={c.accent}>{toast}</T> : null}
         </Stack>

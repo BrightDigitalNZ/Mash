@@ -1,20 +1,20 @@
-# Crux: terms of use
+# Nudge: terms of use
 
 **Draft for the pilot. Not yet reviewed by a lawyer. No payment is taken in this prototype.**
 
 Last updated 2 December 2026.
 
-These terms are the agreement between you and [company legal name], which runs Crux. Using Crux means you accept them. Our privacy policy explains how we handle your information.
+These terms are the agreement between you and Enclosure Bay Limited, which runs Nudge. Using Nudge means you accept them. Our privacy policy explains how we handle your information.
 
-## 1. Who can use Crux
+## 1. Who can use Nudge
 
 - You must be 18 or over.
 - You may have one account, in your own name, with true information.
 - To receive introductions you must be single.
 - Anyone aged 18 or over can help a friend.
-- You may not use Crux if we have removed you before, or if you have been convicted of a violent or sexual offence.
+- You may not use Nudge if we have removed you before, or if you have been convicted of a violent or sexual offence.
 
-## 2. How Crux works
+## 2. How Nudge works
 
 Friends introduce people they know. Nobody can browse or search for you. Both people decide privately whether to go ahead, and a conversation opens only when both say yes.
 
@@ -29,7 +29,7 @@ We do not run criminal background checks. Being known to a friend is useful cont
 
 ## 4. What you share
 
-You own what you write and upload. You allow us to show it only to the people Crux is designed to show it to, as described in the privacy policy. We may remove anything that breaks these terms.
+You own what you write and upload. You allow us to show it only to the people Nudge is designed to show it to, as described in the privacy policy. We may remove anything that breaks these terms.
 
 ## 5. Rules
 
@@ -38,8 +38,8 @@ You must not:
 - Harass, threaten or deceive anyone.
 - Pretend to be someone else.
 - Ask anyone for money.
-- Share another person's profile, messages or details outside Crux without their permission.
-- Use Crux to sell or advertise anything.
+- Share another person's profile, messages or details outside Nudge without their permission.
+- Use Nudge to sell or advertise anything.
 - Try to get around another person's decision to say no.
 
 ## 6. Membership and price
@@ -58,7 +58,7 @@ $49 to meet your match. Guaranteed.
 - The one condition: introductions come from your friends, so you need to ask at least two of them, and we cannot introduce you to anyone until they reply.
 - If nobody you are introduced to says yes back, you can ask for your $49 back at any time. We refund it in full.
 
-To claim, write to [contact email address]. We confirm within 5 working days and pay within 10 working days after that. If you paid through an app store, the store processes refunds. We will help you request it, and pay you ourselves if the store declines. A refund ends your membership.
+To claim, write to kanealexander@gmail.com. We confirm within 5 working days and pay within 10 working days after that. If you paid through an app store, the store processes refunds. We will help you request it, and pay you ourselves if the store declines. A refund ends your membership.
 
 ## 8. Your legal right to cancel
 
@@ -77,18 +77,18 @@ You can delete your account at any time. We may suspend or close an account that
 
 ## 11. Our responsibility
 
-We will run Crux with reasonable care and skill. We are not responsible for how another member behaves, on Crux or in person.
+We will run Nudge with reasonable care and skill. We are not responsible for how another member behaves, on Nudge or in person.
 
 Nothing in these terms limits rights you have under consumer law, including the Consumer Guarantees Act 1993 and Fair Trading Act 1986 in New Zealand, the Australian Consumer Law, and the Consumer Rights Act 2015 in the United Kingdom.
 
 ## 12. Disputes
 
-Please write to [contact email address] first and give us the chance to put things right. These terms are governed by New Zealand law. You keep the protection of the consumer laws where you live, and any right those laws give you to bring a claim in your home courts.
+Please write to kanealexander@gmail.com first and give us the chance to put things right. These terms are governed by New Zealand law. You keep the protection of the consumer laws where you live, and any right those laws give you to bring a claim in your home courts.
 
 ## 13. Terms for particular places
 
-[To be completed on legal advice before Crux opens in each place. New York requires a Dating Service Consumer Bill of Rights. California requires specific contract wording. Australia may require set wording for the guarantee.]
+[To be completed on legal advice before Nudge opens in each place. New York requires a Dating Service Consumer Bill of Rights. California requires specific contract wording. Australia may require set wording for the guarantee.]
 
 ## 14. Changes and contact
 
-If we change these terms in a way that affects you, we will tell you before the change takes effect. We will never reduce the guarantee for someone who has already paid. Contact us at [contact email address], or by post at [registered address], New Zealand.
+If we change these terms in a way that affects you, we will tell you before the change takes effect. We will never reduce the guarantee for someone who has already paid. Contact us at kanealexander@gmail.com, or by post at [registered address], New Zealand.

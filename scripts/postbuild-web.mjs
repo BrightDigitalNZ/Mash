@@ -18,7 +18,7 @@ let html = fs.readFileSync(indexPath, 'utf8');
 html = html
   .replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no" />')
   .replace(/<meta httpEquiv=/, '<meta http-equiv=')
-  .replace(/<title>[^<]*<\/title>/, '<title>Crux prototype</title>')
+  .replace(/<title>[^<]*<\/title>/, '<title>Nudge prototype</title>')
   .replace(
     '</head>',
     `  <meta name="robots" content="noindex, nofollow, noarchive" />

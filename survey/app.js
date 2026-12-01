@@ -105,7 +105,7 @@
     return h('section', { class: 'screen intro' }, [
       h('div', { class: 'body' }, [
         h('div', null, [
-          h('p', { class: 'wordmark', 'aria-label': 'Crux', text: 'crux' }),
+          h('p', { class: 'wordmark', 'aria-label': 'Nudge', text: 'nudge' }),
           h('p', { class: 'tagline', text: 'INTRODUCED. NOT SWIPED.' }),
         ]),
         h('div', null, [
@@ -117,7 +117,7 @@
       h('div', { class: 'foot' }, [
         h('button', { class: 'btn', type: 'button', text: Object.keys(state.answers).length ? 'Carry on' : 'Start', onclick: function () { go(firstUnanswered()); } }),
         h('a', { class: 'btn ghost', href: PROTOTYPE_URL, target: '_blank', rel: 'noopener', text: "Haven't tried the prototype yet? Open it first" }),
-        h('p', { class: 'small', text: 'Your answers go to the Crux team and nobody else. We do not ask for your name.' }),
+        h('p', { class: 'small', text: 'Your answers go to the Nudge team and nobody else. We do not ask for your name.' }),
       ]),
     ]);
   }

@@ -40,7 +40,7 @@ export function T({ v = 'body', color, muted, faint, center, style, children, nu
 export function Wordmark({ size = 40, color }: { size?: number; color?: string }) {
   const { c } = useTheme();
   return (
-    <RNText style={[type.wordmark, { fontSize: size, lineHeight: size * 1.05, color: color ?? c.heading }]} accessibilityRole="header" accessibilityLabel="Crux">
+    <RNText style={[type.wordmark, { fontSize: size, lineHeight: size * 1.05, color: color ?? c.heading }]} accessibilityRole="header" accessibilityLabel="Nudge">
       {copy.wordmark}
     </RNText>
   );

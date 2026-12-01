@@ -42,13 +42,13 @@
     {
       id: 'q3',
       type: 'choice',
-      title: 'How many single friends could you name right now that you would happily introduce on Crux?',
+      title: 'How many single friends could you name right now that you would happily introduce on Nudge?',
       options: [{ label: 'None' }, { label: '1 or 2' }, { label: '3 to 5' }, { label: '6 or more' }],
     },
     {
       id: 'q4',
       type: 'scale',
-      title: 'If a close friend asked you today to introduce them on Crux, how likely are you to write a line about them?',
+      title: 'If a close friend asked you today to introduce them on Nudge, how likely are you to write a line about them?',
       low: 'Would not',
       high: 'Would do it today',
     },
@@ -62,7 +62,7 @@
     {
       id: 'q6',
       type: 'scale',
-      title: 'If a friend introduced you on Crux and sent you an invite, how likely are you to join?',
+      title: 'If a friend introduced you on Nudge and sent you an invite, how likely are you to join?',
       note: 'Answer as if you were single if you are not.',
       low: 'Would ignore it',
       high: 'Would join that day',
@@ -71,7 +71,7 @@
       id: 'q7',
       type: 'choice',
       // Until 1 December 2026 this asked about A$99 once. The founders changed the offer.
-      title: 'Crux would cost $49 once to meet your match, guaranteed. No monthly fee and no time limit. Which is closest to your view?',
+      title: 'Nudge would cost $49 once to meet your match, guaranteed. No monthly fee and no time limit. Which is closest to your view?',
       options: [
         { label: 'I would pay that' },
         {
@@ -98,14 +98,15 @@
     {
       id: 'q9',
       type: 'text',
-      title: 'What is the main reason you would not use Crux?',
+      title: 'What is the main reason you would not use Nudge?',
       placeholder: 'Be blunt',
     },
     {
-      // Added 30 November 2026. Stored at the front of the comments column as "Name: ...".
+      // Added 30 November 2026, asking about Crux. From 2 December 2026 it asks about Nudge, and
+      // the answer is stored as "Name (Nudge): ..." so the two sets of answers stay apart.
       id: 'q12',
       type: 'choice',
-      title: 'What do you think of the name Crux for a dating app?',
+      title: 'What do you think of the name Nudge for a dating app?',
       options: [{ label: 'Love it' }, { label: 'Like it' }, { label: 'Not sure' }, { label: "Don't like it" }],
     },
     {
@@ -113,14 +114,14 @@
       // answer, as "Instead: ...".
       id: 'q13',
       type: 'text',
-      title: "If it wasn't called Crux, what would you call it?",
+      title: "If it wasn't called Nudge, what would you call it?",
       placeholder: 'Optional. Any name that comes to mind',
     },
     {
       id: 'q10',
       type: 'choice',
-      title: 'Would you like to be a founding member when Crux launches?',
-      note: 'We will only use your email to contact you about Crux. Ask us to delete it at any time.',
+      title: 'Would you like to be a founding member when Nudge launches?',
+      note: 'We will only use your email to contact you about Nudge. Ask us to delete it at any time.',
       options: [
         { label: 'Yes', follow: EMAIL },
         { label: 'Yes, as a matchmaker only', follow: EMAIL },
