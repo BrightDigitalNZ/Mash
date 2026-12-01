@@ -9,6 +9,7 @@ import { auth } from './routes/auth.js';
 import { friends } from './routes/friends.js';
 import { intros } from './routes/intros.js';
 import { me, photos } from './routes/me.js';
+import { limit } from './limit.js';
 import { staffPage } from './staff-page.js';
 import { Fail } from './util.js';
 
@@ -24,6 +25,8 @@ export function createApp() {
   });
 
   app.get('/health', (c) => c.json({ ok: true }));
+  app.use('*', limit(() => config.requestsPerMinute, 60_000));
+  app.use('/auth/start', limit(() => config.codesPerHour, 3_600_000, 'codes:'));
   // The staff page itself holds no information. It is an empty frame that asks the server
   // for everything, and the server answers only to a signed-in member of the team.
   app.get('/staff', (c) => {

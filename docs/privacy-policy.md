@@ -1,6 +1,6 @@
 # Nudge: privacy policy
 
-**Draft for the pilot. Not yet reviewed by a lawyer. This prototype stores nothing you type, so the policy below describes how the live service will work.**
+**Draft for the pilot. Not yet reviewed by a lawyer.**
 
 Last updated 2 December 2026.
 

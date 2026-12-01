@@ -1,6 +1,6 @@
 # Nudge: terms of use
 
-**Draft for the pilot. Not yet reviewed by a lawyer. No payment is taken in this prototype.**
+**Draft for the pilot. Not yet reviewed by a lawyer.**
 
 Last updated 2 December 2026.
 

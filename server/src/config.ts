@@ -18,6 +18,10 @@ export const config = {
   autoApprove: flag(env.AUTO_APPROVE),
   // While true, photos show as soon as they are uploaded. Otherwise staff approve each one.
   autoApprovePhotos: flag(env.AUTO_APPROVE_PHOTOS),
+  // How many requests one person, or one address, may make in a minute. 0 turns the limit off.
+  requestsPerMinute: Number(env.REQUESTS_PER_MINUTE ?? (env.NODE_ENV === 'production' ? 120 : 0)),
+  // How many sign-in codes one address may ask for in an hour.
+  codesPerHour: Number(env.CODES_PER_HOUR ?? (env.NODE_ENV === 'production' ? 10 : 0)),
   paymentUrl: env.PAYMENT_URL ?? '',
   priceCents: Number(env.PRICE_CENTS ?? 4900),
   currency: env.PRICE_CURRENCY ?? 'NZD',

@@ -484,7 +484,7 @@ export const copy = {
       { title: 'If we do not keep our promise', body: `If nobody you are introduced to says yes back, you can ask for your ${price} back at any time. We refund it in full.` },
       { title: 'Your legal rights', body: 'This guarantee is on top of your rights under consumer law in Australia and New Zealand. It does not replace them.' },
     ],
-    draft: 'Draft terms for the prototype. A lawyer will check the final wording before launch.',
+    draft: 'Draft terms. A lawyer will check the final wording before launch.',
   },
 
   match: {

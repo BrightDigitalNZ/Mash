@@ -45,7 +45,7 @@ EXPO_PUBLIC_API_URL=http://localhost:8787 npx expo start
 npm test
 ```
 
-22 tests run against a real database (`nudge_test`). Each calls the server the way the app does, including with someone else's sign-in and with none. They cover: signed-out access, under-18 refusal, the full path from ask to chat, the invisible "no", the locked introduction, links that end, review by a person, block, report, the team page, permissions, read receipts, the automatic hold, unmatch, photos, deletion and refunds.
+24 tests run against a real database (`nudge_test`). Each calls the server the way the app does, including with someone else's sign-in and with none. They cover: signed-out access, under-18 refusal, the full path from ask to chat, the invisible "no", the locked introduction, links that end, review by a person, block, report, the team page, permissions, read receipts, the automatic hold, unmatch, photos, deletion, refunds and request limits.
 
 `../e2e/three-people.mjs` walks three accounts through the whole journey in real browsers: 36 checks.
 
@@ -82,5 +82,3 @@ These need accounts or decisions only the founders can make. None is done.
 - Voice and photo messages, and video on profiles.
 - Push notifications.
 - Resizing photos on upload.
-- Limits on how often one person can call each route, beyond sign-in codes and invitations.
-- Automatic clean-up of expired codes and links.

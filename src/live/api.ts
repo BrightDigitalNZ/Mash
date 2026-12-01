@@ -54,6 +54,7 @@ export function sayError(e: unknown): string {
     photo_too_large: 'That photo is too large. Try a smaller one.',
     photo_limit: 'You have reached the limit of 12.',
     too_many: 'That is the limit for now.',
+    slow_down: 'Too many tries. Give it a minute.',
   };
   return words[code] ?? 'Something went wrong. Please try again.';
 }

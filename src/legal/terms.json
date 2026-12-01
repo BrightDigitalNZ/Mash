@@ -1,6 +1,7 @@
 {
   "title": "Terms of use",
-  "status": "Draft for the pilot. Not yet reviewed by a lawyer. No payment is taken in this prototype.",
+  "status": "Draft for the pilot. Not yet reviewed by a lawyer.",
+  "demoNote": "No payment is taken in this prototype.",
   "updated": "2 December 2026",
   "intro": "These terms are the agreement between you and {company}, which runs {app}. Using {app} means you accept them. Our privacy policy explains how we handle your information.",
   "sections": [

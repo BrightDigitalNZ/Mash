@@ -1,6 +1,7 @@
 {
   "title": "Privacy policy",
-  "status": "Draft for the pilot. Not yet reviewed by a lawyer. This prototype stores nothing you type, so the policy below describes how the live service will work.",
+  "status": "Draft for the pilot. Not yet reviewed by a lawyer.",
+  "demoNote": "This prototype stores nothing you type, so the policy below describes how the live service will work.",
   "updated": "2 December 2026",
   "intro": "{app} introduces people through friends who know them. That only works if you can trust us with personal information, so this policy is written to be read. It covers singles, friends who help, and anyone a friend invites.",
   "sections": [
