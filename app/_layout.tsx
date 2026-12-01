@@ -114,7 +114,9 @@ function AppTabs() {
   const { c } = useTheme();
   const path = usePathname();
   const typing = useKeyboardOpen();
-  if (typing || NO_TABS.includes(path)) return null;
+  const token = useStore((s) => s.token);
+  // In the live app the tabs mean nothing until someone has signed in.
+  if (typing || NO_TABS.includes(path) || (LIVE && !token)) return null;
   return (
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', height: 64, paddingTop: 6, backgroundColor: c.tabBar, borderTopWidth: 1, borderTopColor: c.border }}>
       {TABS.map((t) => {

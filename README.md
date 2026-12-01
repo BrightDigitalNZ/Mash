@@ -11,6 +11,23 @@ Tagline: **Introduced. Not swiped.**
 - The journey from the brief, simplified on 30 November 2026 at the founders' direction (see "Changes from the brief" below): welcome, a hook, how it works, a short sign-up built around asking friends, intros to date (I1 to I8), the friend's side (M1 to M5), four tabs and the end card.
 - All state lives in one store persisted to device storage (AsyncStorage on native, localStorage on web). "Reset demo" on the Me tab clears it.
 
+## Two ways to build it
+
+**The demo.** Built as it always was, the app is a clickable prototype with made-up people. Nothing leaves the phone. This is what is published at the prototype address.
+
+**The live app.** Built with `EXPO_PUBLIC_API_URL` pointing at the server in `server/`, the same screens run on real accounts: sign-in by phone code, real invitation links, friends' lines, introductions, chat, report and block, photo upload, and account deletion. There are no prototype banners and no "pretend" notes. One codebase makes the website, the iPhone app and the Android app.
+
+```bash
+EXPO_PUBLIC_API_URL=http://localhost:8787 npx expo start
+```
+
+- The server, its tests and what it needs before real people use it: `server/README.md`.
+- Every piece of personal information held, and why: `server/DATA.md`.
+- Two journeys that drive real browsers against a running server: `e2e/three-people.mjs` (36 checks) and `e2e/second-path.mjs` (28 checks).
+- Build settings for the stores: `app.config.js` and `eas.json`. The app's identity, `nz.co.brightdigital.nudge`, becomes permanent at the first store upload.
+
+What the live app does not do yet: passing a request on to a friend of a friend, suggesting someone to a friend after a pass, voice and photo messages, video, date planning, push notifications, and payment inside the app.
+
 ## The survey
 
 The validation survey is a separate small site in `survey/`, live at https://crux-survey.vercel.app. It writes answers to a Google Sheet. `survey/README.md` explains how it works and how the sheet is connected. `SURVEY_URL` in `config.ts` points the prototype's end card and Me tab at it.
