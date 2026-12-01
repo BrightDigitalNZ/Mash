@@ -175,6 +175,12 @@ Made on 2 December 2026, after an independent feasibility study.
 - **Company details on the legal pages:** Enclosure Bay Limited, with Kane McErvale as privacy officer. The registered address is still a placeholder.
 - **How it works speaks to both sides.** From the welcome screen it shows the single's three steps and the friend's three steps, with a button for each. From "I'm single" it shows the single's steps only. The wording uses one word for one thing: a friend "introduces" and you receive an "intro". The price, passing a request on and planning a date are no longer mentioned there.
 - **Passing someone on asks them first.** After "Not for me", the tester can invite a friend. The invitation says nothing about the person. They are asked first, see the friend before the friend sees them, and are never told who passed. The Me tab setting is now "Open to being suggested".
+- **One screen per door, and no "How it works" link on the welcome screen.** "I'm single" and "Introduce a friend" each open one screen (`src/components/PitchScreen.tsx`) with three numbered steps and one boxed note about money. Each step carries the answer to the worry testers raised at that step. This replaces the earlier hook screen, the "How it works" screen and the both-sides version described above.
+- **Launch price.** The membership screen shows "Launch price", $49, a struck-through $99 and "50% off for the first 100 members. Then $99." The numbers are `PRICE_LABEL`, `REGULAR_PRICE_LABEL` and `LAUNCH_MEMBERS` in `config.ts`. The draft terms say the same. A struck-through price has to be a price that will really be charged.
+- **The intros screen never scrolls.** The header and the buttons keep their size and the card takes the height that is left, so "Not for me", "Say hi" and "See who they are" are on screen on every phone. Tested from 320 x 480 up. The next card peeks in from the right, and a "1 of 3" counter with Back and Next buttons sits under the card.
+- **The small logo is no longer squashed.** Letter spacing now scales with the logo's size.
+- **Deal-breakers are about the other person.** Each row takes several answers ("175 to 185" and "Over 185" together). The rule "you can only filter on things you have answered yourself" is gone. It was a design rule in the brief, not a legal requirement.
+- **The Me tab is called Profile, and it is one plain list.** Open to being suggested, membership, the guarantee, terms, privacy and dark mode are rows in a list instead of separate coloured boxes.
 
 ## How the demo behaves
 

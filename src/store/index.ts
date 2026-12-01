@@ -19,6 +19,8 @@ export type Draft = {
   wantsToMeet: WantsToMeet | null;
   photos: string[];
   dealBreakers: DealBreakers;
+  // What the tester will and won't accept in the other person. Several answers per row.
+  dealPrefs?: Record<string, string[]>;
   extras: Extras;
 };
 

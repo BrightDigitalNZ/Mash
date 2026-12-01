@@ -20,6 +20,7 @@ export interface AuthService {
 export interface ProfileService {
   updateDraft(patch: Partial<Draft>): void;
   setDealBreakers(d: DealBreakers): void;
+  setDealPrefs(p: Record<string, string[]>): void;
   setExtras(e: Extras): void;
   /** Turns the draft into a Person. Called at the end of S3. */
   commitDraft(): Person;

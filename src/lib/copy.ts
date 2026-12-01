@@ -22,52 +22,44 @@ export const copy = {
     proof: 'No swiping. No strangers.\nNobody can browse you.',
     single: "I'm single",
     friend: 'Introduce a friend',
-    what: 'How it works',
     soundOn: 'Play sound',
     soundOff: 'Mute',
   },
 
-  // The hook. Benefits, not rules. This screen has to earn the next tap.
+  // One screen after "I'm single". Three steps in the order they happen, in the plainest
+  // words we have. Each step carries the answer to the worry testers raised at that step,
+  // so the screen says how it works and why it is safe at the same time. Then the price.
   hook: {
     title: 'Your friends know someone great.',
-    sub: "They've just never thought to introduce you. So give them a nudge.",
-    // Full sentences, because testers found the clipped ones hard to follow. Reach comes
-    // first: it is the answer to "why not just ask a mate?".
     points: [
-      { title: 'It reaches past your own circle.', body: "Friends can pass your ask on to their friends, so you meet people you'd never cross paths with. Every intro still comes with a name you trust." },
-      { title: 'It stays private.', body: 'Nobody can browse you. If you pass on someone, they never know, and your friends never see what you decide.' },
-      { title: 'People behave better.', body: "Everyone is a friend of a friend, so it's harder to ghost." },
-      { title: 'One price to meet your match. Guaranteed.', body: "You pay once. There's no monthly fee and no time limit." },
+      { title: 'Ask two friends.', body: 'They each write a line about you.' },
+      { title: 'They introduce you.', body: 'To single people they know. Friends of friends behave better.' },
+      { title: 'Say hi, or pass.', body: 'It stays private. Nobody can browse you. Nobody knows if you pass.' },
     ],
-    cta: 'Show me how it works',
+    note: { title: 'One price to meet your match. Guaranteed.', body: "You pay once. No monthly fee to remind you you're single." },
+    cta: 'Get started',
   },
 
-  // How it works, with one made-up example. Never a real member: Nudge is curated, so
-  // nobody is on show before they are introduced.
+  // The same screen for a friend, before any boxes to fill in.
+  friendIntro: {
+    title: 'You know someone great.',
+    points: [
+      { title: 'Write a line about your friend.', body: 'It takes a minute. They read it first.' },
+      { title: 'Pick who they should meet.', body: 'Single people you know. Each one is asked first.' },
+      { title: "That's it.", body: 'Nobody sees who said yes or no, so nothing gets awkward.' },
+    ],
+    note: { title: 'Free for you. Always.', body: 'Only the person looking for someone pays.' },
+    cta: 'Get started',
+  },
+
+  // A made-up intro, shown on the Intros tab before anyone has introduced the tester. Never
+  // a real member: the service is curated, so nobody is on show before they are introduced.
   example: {
-    title: "Here's how it works",
-    // One word for one thing: a friend "introduces", and what you receive is an "intro".
-    // No "picks", no "click with". Price and passing it on are left for later screens.
-    singleLabel: "If you're single",
-    steps: [
-      { title: 'Ask your friends.', body: 'They write a line about you and introduce you to people they know.' },
-      { title: 'Get introduced.', body: 'Each person is asked first, so every intro is someone who wants to meet you.' },
-      { title: 'Say hi.', body: 'If they say hi too, you chat. Have as many or as few chats as you like.' },
-    ],
-    friendLabel: "If you're introducing a friend",
-    friendSteps: [
-      { title: 'Write a line about your friend.', body: 'Say why they are worth meeting. They read it before anyone else does.' },
-      { title: 'Introduce them to people you know.', body: 'Each person is asked first, so nobody is put on the spot.' },
-      { title: 'Leave the rest to them.', body: "It's free for you, and what happens next stays between the two of them." },
-    ],
-    single: "I'm single",
-    friend: 'Introduce a friend',
     tag: 'Example',
     name: 'Alex, 31',
     line: 'Kind, sharp, terrible at mini golf. The friend everyone calls first.',
     by: 'Introduced by Priya',
     how: 'Uni friends, 8 years',
-    cta: 'Get started',
   },
 
   about: {
@@ -164,8 +156,10 @@ export const copy = {
   },
 
   dealBreakers: {
-    title: 'Only answer what matters to you.',
-    body: 'You can only filter on things you have answered yourself.',
+    // About the other person. No rule tying it to what the tester has said about themself.
+    title: 'Your deal-breakers',
+    body: "This is about them, not you. Tap every answer you're happy with. Leave a row empty if you don't mind.",
+    any: "Don't mind",
     skip: 'Clear all',
     cta: 'Save',
   },
@@ -311,11 +305,17 @@ export const copy = {
   intros: {
     heading: (n: number) => (n === 1 ? '1 intro from your friends' : `${n} intros from your friends`),
     sub: 'No rush. Go at your own pace.',
-    freeSub: 'Your first one is on us. Join to see the rest.',
+    freeSub: "Your first one's on us. Join to see the rest.",
     // Names the friends who have more waiting: "Tom has 2 more for you, Priya has 1."
     freeMore: (byFriend: { name: string; n: number }[]) => `${byFriend.map((f, i) => (i === 0 ? `${f.name} has ${f.n} more for you` : `${f.name} has ${f.n}`)).join(', ')}.`,
     notForMe: 'Not for me',
     sayHi: 'Say hi',
+    counter: (n: number, of: number) => `${n} of ${of}`,
+    nextShort: 'Next',
+    prevShort: 'Back',
+    next: 'Next intro',
+    previous: 'Previous intro',
+    askMore: 'Ask more friends',
     why: (reason: string) => `Why you two: ${reason.toLowerCase()}`,
     privacy: (friend: string) => `Passing is private. ${friend} never sees what you choose.`,
     empty: "That's everyone for now.",
@@ -363,6 +363,9 @@ export const copy = {
     title: 'Nudge membership',
     // The proposition: one price to meet your match, guaranteed, with no time limit.
     promise: 'to meet your match. Guaranteed.',
+    launch: 'Launch price',
+    // The struck-through price is the price to come, not a past price, and the line says so.
+    launchNote: (n: number, regular: string) => `50% off for the first ${n} members. Then ${regular}.`,
     price: () => "One payment. No monthly fee and no time limit. Your membership lasts until you've met your match.",
     ticks: ['See every intro your friends have for you, and say hi to any of them', 'No time limit. It lasts until you meet your match', "No monthly fee to remind you you're single", 'Introducing friends stays free forever'],
     pay: (price: string) => `Pay ${price} once`,
@@ -436,13 +439,14 @@ export const copy = {
   },
 
   me: {
-    viewAs: 'How others see you',
+    viewAs: 'View profile',
     edit: 'Edit profile',
     card: 'Open to being suggested',
-    cardNote: "When this is on, someone who passes can suggest you to a friend of theirs. You're asked first each time, and you see their friend before they see you.",
+    cardNote: "Someone who passes on you can suggest you to a friend of theirs. You're always asked first.",
+    join: 'Join',
     cardPreview: 'This is the card their friend sees, only after you say yes.',
     membership: 'Membership',
-    free: 'Not a member yet. Your first intro is free. Join to see the rest.',
+    free: "Not a member yet. Your first intro's on us.",
     paid: (price: string) => `Member. ${price} paid once.`,
     theme: 'Dark mode',
     reset: 'Reset demo',
@@ -452,7 +456,7 @@ export const copy = {
     setUp: "I'm single",
   },
 
-  tabs: { intros: 'Intros', friends: 'Friends', chats: 'Chats', me: 'Me' },
+  tabs: { intros: 'Intros', friends: 'Friends', chats: 'Chats', me: 'Profile' },
   chats: { title: 'Chats', empty: 'When you both say hi, the chat opens here.' },
   back: 'Back',
   cancel: 'Cancel',

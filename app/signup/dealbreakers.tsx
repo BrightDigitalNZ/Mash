@@ -1,43 +1,32 @@
-// Deal-breakers. Six optional one-tap chips, reached from Edit profile.
+// Deal-breakers. About the other person, never about the tester. Each row takes as many
+// answers as the tester is happy with, so "175 to 185" and "Over 185" can both be on. An
+// empty row means "I don't mind". Reached from Edit profile. All optional.
 import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { Button, Chip, Row, Screen, Stack, T } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { services, useDraft } from '@/services';
-import type { DealBreakers } from '@/types';
 
-type Key = keyof DealBreakers;
-const GROUPS: { key: Key; label: string; options: string[] }[] = [
-  { key: 'heightCm', label: 'Height', options: ['Under 165', '165 to 175', '175 to 185', 'Over 185'] },
-  { key: 'lookingFor', label: 'What you are looking for', options: ['Something serious', 'Open to seeing', 'Not sure yet'] },
-  { key: 'hasChildren', label: 'Children', options: ['No', 'Yes, at home', 'Yes, grown up'] },
-  { key: 'smokes', label: 'Smoking', options: ['No', 'Sometimes', 'Yes'] },
-  { key: 'drinks', label: 'Drinking', options: ['No', 'Rarely', 'Sometimes', 'Often'] },
-  { key: 'job', label: 'Job', options: ['Health', 'Trades', 'Tech', 'Education', 'Creative', 'Business', 'Other'] },
+const GROUPS: { key: string; label: string; options: string[] }[] = [
+  { key: 'height', label: 'Their height (cm)', options: ['Under 165', '165 to 175', '175 to 185', 'Over 185'] },
+  { key: 'lookingFor', label: 'They are looking for', options: ['Something serious', 'Open to seeing', 'Not sure yet'] },
+  { key: 'children', label: 'They have children', options: ['No', 'Yes, at home', 'Yes, grown up'] },
+  { key: 'smokes', label: 'They smoke', options: ['No', 'Sometimes', 'Yes'] },
+  { key: 'drinks', label: 'They drink', options: ['No', 'Rarely', 'Sometimes', 'Often'] },
 ];
-
-function toHeight(label: string) {
-  return label === 'Under 165' ? 160 : label === '165 to 175' ? 170 : label === '175 to 185' ? 180 : 190;
-}
-function fromHeight(cm?: number) {
-  if (!cm) return undefined;
-  return cm < 165 ? 'Under 165' : cm < 175 ? '165 to 175' : cm < 185 ? '175 to 185' : 'Over 185';
-}
 
 export default function DealBreakersScreen() {
   const draft = useDraft();
-  const [d, setD] = useState<DealBreakers>(draft.dealBreakers);
+  const [d, setD] = useState<Record<string, string[]>>(draft.dealPrefs ?? {});
 
-  const set = (key: Key, value: string) => {
-    const current = key === 'heightCm' ? fromHeight(d.heightCm) : d[key];
-    const next = { ...d } as Record<string, unknown>;
-    if (current === value) delete next[key];
-    else next[key] = key === 'heightCm' ? toHeight(value) : value;
-    setD(next as DealBreakers);
+  const toggle = (key: string, value: string) => {
+    const cur = d[key] ?? [];
+    const next = cur.includes(value) ? cur.filter((x) => x !== value) : [...cur, value];
+    setD({ ...d, [key]: next });
   };
   const go = (save: boolean) => {
-    services.profile.setDealBreakers(save ? d : {});
+    services.profile.setDealPrefs(save ? d : {});
     if (router.canGoBack()) router.back();
     else router.replace('/(tabs)/me');
   };
@@ -57,11 +46,14 @@ export default function DealBreakersScreen() {
         <T v="title">{copy.dealBreakers.title}</T>
         <T muted>{copy.dealBreakers.body}</T>
         {GROUPS.map((g) => {
-          const current = g.key === 'heightCm' ? fromHeight(d.heightCm) : d[g.key];
+          const cur = d[g.key] ?? [];
           return (
             <Stack key={g.key} gap={8}>
-              <T v="captionStrong" muted>{g.label}</T>
-              <Row wrap>{g.options.map((o) => <Chip key={o} label={o} selected={current === o} onPress={() => set(g.key, o)} />)}</Row>
+              <Row style={{ justifyContent: 'space-between' }}>
+                <T v="captionStrong" muted>{g.label}</T>
+                {cur.length === 0 ? <T v="caption" faint>{copy.dealBreakers.any}</T> : null}
+              </Row>
+              <Row wrap>{g.options.map((o) => <Chip key={o} label={o} selected={cur.includes(o)} onPress={() => toggle(g.key, o)} accessibilityLabel={`${g.label}: ${o}`} />)}</Row>
             </Stack>
           );
         })}

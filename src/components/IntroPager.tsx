@@ -2,40 +2,71 @@
 // done with buttons. On every card the photo sits on top and the words sit below it, so
 // text never covers a face. ExampleIntro is the made-up card shown before sign-up.
 
-import { type ReactNode, useState } from 'react';
+import { type ComponentRef, type ReactNode, useRef, useState } from 'react';
 import { type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 
-import { Dots, Photo, Pill, T, useTheme } from '@/components/ui';
+import { Photo, Pill, T, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { services, usePerson } from '@/services';
 import { PHONE_WIDTH, radius, spacing } from '@/theme';
 
 export type PagerItem = { id: string; personId: string; viaMatchmaker: string; chain?: string };
 
-type Props = { items: PagerItem[]; isLocked?: (item: PagerItem) => boolean; index: number; onIndexChange: (i: number) => void; onOpen?: (item: PagerItem) => void };
+type Props = { items: PagerItem[]; isLocked?: (item: PagerItem) => boolean; index: number; onIndexChange: (i: number) => void; onOpen?: (item: PagerItem) => void; height: number };
 
-export function IntroPager({ items, isLocked, index, onIndexChange, onOpen }: Props) {
+// How much of the next card shows at the right edge, so it is obvious there is more to
+// swipe to, and the space between cards.
+const PEEK = 32;
+const GAP = 10;
+const INSET = spacing.xl;
+
+// The cards sit in a sideways strip. Each one is as tall as the space it is given, so the
+// buttons under it never fall off the bottom of a short screen: the photo shrinks instead.
+export function IntroPager({ items, isLocked, index, onIndexChange, onOpen, height }: Props) {
+  const { c } = useTheme();
   const { width } = useWindowDimensions();
   const [pageW, setPageW] = useState(Math.min(width, PHONE_WIDTH));
+  const ref = useRef<ComponentRef<typeof ScrollView>>(null);
+  const many = items.length > 1;
+  // One step of the strip. With one card there is nothing to peek at, so it fills the width.
+  const step = many ? pageW - INSET - PEEK : pageW;
+  const cardW = many ? step - INSET - GAP : pageW - INSET * 2;
+  const counterH = many ? 40 : 0;
+  const cardH = Math.max(150, height - counterH);
+  const compact = cardH < 300;
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const i = Math.round(e.nativeEvent.contentOffset.x / pageW);
+    const i = Math.round(e.nativeEvent.contentOffset.x / step);
     const clamped = Math.max(0, Math.min(items.length - 1, i));
     if (clamped !== index) onIndexChange(clamped);
   };
+  const go = (i: number) => {
+    const to = Math.max(0, Math.min(items.length - 1, i));
+    ref.current?.scrollTo({ x: to * step, animated: true });
+    onIndexChange(to);
+  };
+  const at = Math.min(index, Math.max(0, items.length - 1));
 
   return (
     <View onLayout={(e) => setPageW(e.nativeEvent.layout.width)}>
-      <ScrollView horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} onScrollEndDrag={onScroll} onScroll={onScroll} scrollEventThrottle={64} decelerationRate="fast" snapToInterval={pageW} style={{ flexGrow: 0 }}>
+      <ScrollView ref={ref} horizontal pagingEnabled showsHorizontalScrollIndicator={false} onMomentumScrollEnd={onScroll} onScrollEndDrag={onScroll} onScroll={onScroll} scrollEventThrottle={64} decelerationRate="fast" snapToInterval={step} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingRight: many ? pageW - step : 0 }}>
         {items.map((item) => (
-          <View key={item.id} style={{ width: pageW, paddingHorizontal: spacing.xl }}>
-            {isLocked?.(item) ? <LockedCard item={item} /> : <IntroCard item={item} onOpen={onOpen} />}
+          <View key={item.id} style={{ width: step, paddingLeft: INSET, paddingRight: many ? GAP : INSET }}>
+            <View style={{ width: cardW }}>
+              {isLocked?.(item) ? <LockedCard item={item} height={cardH} compact={compact} /> : <IntroCard item={item} onOpen={onOpen} height={cardH} compact={compact} />}
+            </View>
           </View>
         ))}
       </ScrollView>
-      {items.length > 1 ? (
-        <View style={{ marginTop: spacing.md }}>
-          <Dots count={items.length} index={Math.min(index, Math.max(0, items.length - 1))} />
+      {many ? (
+        <View style={{ height: counterH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: INSET }}>
+          <Pressable onPress={() => go(at - 1)} disabled={at === 0} accessibilityRole="button" accessibilityLabel={copy.intros.previous} hitSlop={8} style={{ minWidth: 76, height: 32, justifyContent: 'center', opacity: at === 0 ? 0 : 1 }}>
+            <T v="captionStrong" muted>‹ {copy.intros.prevShort}</T>
+          </Pressable>
+          <T v="captionStrong" muted>{copy.intros.counter(at + 1, items.length)}</T>
+          <Pressable onPress={() => go(at + 1)} disabled={at === items.length - 1} accessibilityRole="button" accessibilityLabel={copy.intros.next} hitSlop={8} style={{ minWidth: 76, height: 32, borderRadius: radius.pill, borderWidth: 1.5, borderColor: c.accent, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, opacity: at === items.length - 1 ? 0 : 1 }}>
+            <T v="captionStrong" color={c.accent}>{copy.intros.nextShort} ›</T>
+          </Pressable>
         </View>
       ) : null}
     </View>
@@ -50,27 +81,40 @@ function demoWhy(personId: string) {
   return options[n % options.length].label;
 }
 
-// Photo on top, words underneath.
-function CardShell({ photoId, blur, chip, aspect, children }: { photoId: string; blur?: boolean; chip?: string; aspect: number; children: ReactNode }) {
+// Photo on top, words underneath. With a height, the card is exactly that tall and the photo
+// takes whatever the words leave. Without one, the photo keeps a fixed shape.
+function CardShell({ photoId, blur, chip, aspect, height, children }: { photoId: string; blur?: boolean; chip?: string; aspect?: number; height?: number; children: ReactNode }) {
   const { c } = useTheme();
+  const chipView = chip ? (
+    <View style={{ position: 'absolute', top: 12, left: 12 }}>
+      <View style={{ backgroundColor: c.overlay, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 14 }}>
+        <T v="captionStrong">{chip}</T>
+      </View>
+    </View>
+  ) : null;
+  if (height) {
+    return (
+      <View style={{ height, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.card }}>
+        <View style={{ flex: 1, minHeight: 64 }}>
+          <Photo id={photoId} radiusValue={0} blur={blur} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }} />
+          {chipView}
+        </View>
+        <View style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: 6 }}>{children}</View>
+      </View>
+    );
+  }
   return (
     <View style={{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.card }}>
       <View>
         <Photo id={photoId} radiusValue={0} style={{ aspectRatio: aspect }} blur={blur} />
-        {chip ? (
-          <View style={{ position: 'absolute', top: 12, left: 12 }}>
-            <View style={{ backgroundColor: c.overlay, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: 14 }}>
-              <T v="captionStrong">{chip}</T>
-            </View>
-          </View>
-        ) : null}
+        {chipView}
       </View>
       <View style={{ padding: spacing.lg, gap: 8 }}>{children}</View>
     </View>
   );
 }
 
-function IntroCard({ item, onOpen }: { item: PagerItem; onOpen?: (item: PagerItem) => void }) {
+function IntroCard({ item, onOpen, height, compact }: { item: PagerItem; onOpen?: (item: PagerItem) => void; height: number; compact: boolean }) {
   const person = usePerson(item.personId);
   if (!person) return null;
   const line = services.vouch.pinnedFor(person.id)[0]?.line ?? '';
@@ -78,10 +122,10 @@ function IntroCard({ item, onOpen }: { item: PagerItem; onOpen?: (item: PagerIte
   const label = `${person.firstName}, ${person.age}. ${pill}. ${copy.intros.seeProfile}`;
 
   const card = (
-    <CardShell photoId={person.photos[0]} aspect={1.32}>
-      <T v="heading">{person.firstName}, {person.age}</T>
-      <T v="quote" numberOfLines={3}>“{line}”</T>
-      <T v="captionStrong" muted>{copy.intros.why(demoWhy(person.id))}</T>
+    <CardShell photoId={person.photos[0]} height={height}>
+      <T v="heading" numberOfLines={1}>{person.firstName}, {person.age}</T>
+      <T v="quote" numberOfLines={compact ? 1 : 2}>“{line}”</T>
+      {compact ? null : <T v="captionStrong" muted numberOfLines={1}>{copy.intros.why(demoWhy(person.id))}</T>}
       <Pill label={pill} small />
     </CardShell>
   );
@@ -96,15 +140,15 @@ function IntroCard({ item, onOpen }: { item: PagerItem; onOpen?: (item: PagerIte
 
 // An intro before the tester has joined. It shows the line and which of the tester's own
 // friends it came through. The person's name and face stay hidden.
-function LockedCard({ item }: { item: PagerItem }) {
+function LockedCard({ item, height, compact }: { item: PagerItem; height: number; compact: boolean }) {
   const person = usePerson(item.personId);
   if (!person) return null;
   const line = services.vouch.pinnedFor(person.id)[0]?.line ?? '';
   return (
     <View accessible accessibilityLabel={`${person.age}, ${person.city}. ${line} ${copy.intros.paywallPill(item.viaMatchmaker)}. ${copy.intros.paywallChip}.`}>
-      <CardShell photoId={person.photos[0]} blur chip={copy.intros.paywallChip} aspect={1.25}>
+      <CardShell photoId={person.photos[0]} blur chip={copy.intros.paywallChip} height={height}>
         <T v="captionStrong" muted>{person.age}, {person.city}</T>
-        <T v="quote" numberOfLines={3}>“{line}”</T>
+        <T v="quote" numberOfLines={compact ? 1 : 2}>“{line}”</T>
         <Pill label={copy.intros.paywallPill(item.viaMatchmaker)} small />
       </CardShell>
     </View>

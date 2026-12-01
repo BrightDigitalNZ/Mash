@@ -40,6 +40,9 @@ const profile: ProfileService = {
   updateDraft(p: Partial<Draft>) {
     patch((s) => ({ draft: { ...s.draft, ...p } }));
   },
+  setDealPrefs(p: Record<string, string[]>) {
+    patch((s) => ({ draft: { ...s.draft, dealPrefs: p } }));
+  },
   setDealBreakers(d: DealBreakers) {
     patch((s) => ({ draft: { ...s.draft, dealBreakers: d }, you: s.you ? { ...s.you, dealBreakers: d } : s.you }));
   },

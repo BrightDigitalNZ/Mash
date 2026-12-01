@@ -1,10 +1,11 @@
-// Me. Own profile as others see it, shareable card, membership, reset, survey.
+// Me. Own profile, then one plain list: open to being suggested, membership, the guarantee,
+// terms, privacy and dark mode. Then the survey and reset.
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Linking, Platform } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import { Alert, Linking, Platform, Pressable, Switch, View } from 'react-native';
 
 import { PRICE_LABEL, SURVEY_URL } from '../../config';
-import { Avatar, Button, Card, Pill, Row, Screen, Sheet, Stack, T, Toggle, Wordmark, useTheme } from '@/components/ui';
+import { Avatar, Button, Card, Row, Screen, Sheet, Stack, T, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { services, setScheme, useApprovedVouches, useMembership, useScheme, useYou } from '@/services';
 
@@ -30,20 +31,24 @@ export default function Me() {
     Linking.openURL(SURVEY_URL).catch(() => {});
   };
 
+  const join = membership.status !== 'paid';
   return (
     <Screen>
-      <Wordmark size={28} />
-      <Stack gap={14} style={{ marginTop: 16 }}>
+      <Wordmark size={26} />
+      <Stack gap={20} style={{ marginTop: 16 }}>
         {you ? (
-          <Card onPress={() => router.push('/intro/you')} accessibilityLabel={copy.me.viewAs}>
+          <Card>
             <Row gap={14}>
               <Avatar id={you.photos[0]} size={56} initial={you.firstName[0]} />
               <Stack gap={2} style={{ flex: 1 }}>
                 <T v="heading">{you.firstName}, {you.age}</T>
-                <T v="caption" muted>{copy.me.viewAs} ›</T>
+                {approved.length ? <T v="caption" muted>{copy.friends.introducedBy(approved.map((v) => v.matchmakerFirstName))}</T> : null}
               </Stack>
             </Row>
-            {approved.length ? <Row style={{ marginTop: 12 }}><Pill label={copy.friends.introducedBy(approved.map((v) => v.matchmakerFirstName))} small /></Row> : null}
+            <Row gap={10} style={{ marginTop: 14 }}>
+              <Button label={copy.me.edit} small variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/signup/profile')} />
+              <Button label={copy.me.viewAs} small variant="secondary" style={{ flex: 1 }} onPress={() => router.push('/intro/you')} />
+            </Row>
           </Card>
         ) : (
           <Card>
@@ -51,35 +56,44 @@ export default function Me() {
             <Button label={copy.me.setUp} small style={{ marginTop: 12 }} onPress={() => router.push('/signup/hook')} />
           </Card>
         )}
-        {you ? <Button label={copy.me.edit} variant="secondary" onPress={() => router.push('/signup/profile')} /> : null}
 
-        {you ? <Toggle label={copy.me.card} note={copy.me.cardNote} value={you.shareableCardOn} onValueChange={(v) => services.profile.setShareableCard(v)} /> : null}
-        {you?.shareableCardOn ? (
-          <Card style={{ borderWidth: 1, borderColor: c.accent }}>
-            <Row gap={12}>
-              <Avatar id={you.photos[0]} size={40} initial={you.firstName[0]} />
-              <Stack gap={2} style={{ flex: 1 }}>
-                <T v="bodyStrong">{you.firstName}, {you.age}</T>
-                <T v="caption" muted numberOfLines={2}>{approved[0] ? `“${approved[0].line}”` : you.blurb}</T>
-              </Stack>
-            </Row>
-            <T v="caption" faint style={{ marginTop: 8 }}>{copy.me.cardPreview}</T>
-          </Card>
-        ) : null}
+        {/* One plain list, like a phone's settings, instead of a stack of coloured boxes. */}
+        <View>
+          {you ? <Line label={copy.me.card} note={copy.me.cardNote} right={<Switch value={you.shareableCardOn} onValueChange={(v) => services.profile.setShareableCard(v)} accessibilityLabel={copy.me.card} trackColor={{ true: c.accent, false: c.border }} />} /> : null}
+          <Line label={copy.me.membership} note={join ? copy.me.free : copy.me.paid(PRICE_LABEL)} onPress={join ? () => router.push('/membership') : undefined} right={join ? <T v="captionStrong" color={c.accent}>{copy.me.join} ›</T> : undefined} />
+          <Line label={copy.membership.guaranteeLink} onPress={() => router.push('/guarantee')} />
+          <Line label={copy.membership.terms} onPress={() => router.push('/terms')} />
+          <Line label={copy.membership.privacy} onPress={() => router.push('/privacy')} />
+          <Line label={copy.me.theme} last right={<Switch value={scheme === 'dark'} onValueChange={(v) => setScheme(v ? 'dark' : 'light')} accessibilityLabel={copy.me.theme} trackColor={{ true: c.accent, false: c.border }} />} />
+        </View>
 
-        <Card>
-          <T v="captionStrong" muted>{copy.me.membership}</T>
-          <T style={{ marginTop: 4 }}>{membership.status === 'paid' ? copy.me.paid(PRICE_LABEL) : copy.me.free}</T>
-        </Card>
-
-        <Toggle label={copy.me.theme} value={scheme === 'dark'} onValueChange={(v) => setScheme(v ? 'dark' : 'light')} />
-
-        <Button label={copy.membership.terms} variant="ghost" onPress={() => router.push('/terms')} />
-        <Button label={copy.membership.privacy} variant="ghost" onPress={() => router.push('/privacy')} />
         <Button label={copy.me.survey} variant="secondary" onPress={survey} />
-        <Button label={copy.me.reset} variant="danger" onPress={askReset} />
+        <Pressable onPress={askReset} accessibilityRole="button" accessibilityLabel={copy.me.reset} hitSlop={10} style={{ alignSelf: 'center' }}>
+          <T v="captionStrong" color={c.danger}>{copy.me.reset}</T>
+        </Pressable>
       </Stack>
       <Sheet visible={confirm} title={copy.me.reset} body={copy.me.resetConfirm} cta={copy.me.reset} onClose={() => { setConfirm(false); reset(); }} />
     </Screen>
+  );
+}
+
+// One row of the list: a label, an optional line of small print, and a switch, a link word
+// or an arrow on the right.
+function Line({ label, note, right, onPress, last }: { label: string; note?: string; right?: ReactNode; onPress?: () => void; last?: boolean }) {
+  const { c } = useTheme();
+  const body = (
+    <View style={{ paddingVertical: 14, borderBottomWidth: last ? 0 : 1, borderBottomColor: c.border }}>
+      <Row style={{ justifyContent: 'space-between', minHeight: 24 }}>
+        <T v="bodyMedium" style={{ flex: 1 }}>{label}</T>
+        {right ?? (onPress ? <T muted>›</T> : null)}
+      </Row>
+      {note ? <T v="caption" muted style={{ marginTop: 4, paddingRight: 56 }}>{note}</T> : null}
+    </View>
+  );
+  if (!onPress) return body;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="link" accessibilityLabel={label} style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+      {body}
+    </Pressable>
   );
 }

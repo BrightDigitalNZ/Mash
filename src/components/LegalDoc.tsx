@@ -2,7 +2,7 @@
 // are turned into Markdown for a lawyer by scripts/gen-legal-docs.mjs.
 import { View } from 'react-native';
 
-import { APP_NAME, LEGAL, PRICE_LABEL } from '../../config';
+import { APP_NAME, LAUNCH_MEMBERS, LEGAL, PRICE_LABEL, REGULAR_PRICE_LABEL } from '../../config';
 import { Card, Screen, Stack, T, Wordmark, useTheme } from '@/components/ui';
 import { spacing } from '@/theme';
 
@@ -13,6 +13,8 @@ const fill = (text: string) =>
   text
     .replaceAll('{app}', APP_NAME)
     .replaceAll('{price}', PRICE_LABEL)
+    .replaceAll('{regular}', REGULAR_PRICE_LABEL)
+    .replaceAll('{launch}', String(LAUNCH_MEMBERS))
     .replaceAll('{company}', LEGAL.company)
     .replaceAll('{address}', LEGAL.address)
     .replaceAll('{email}', LEGAL.email)

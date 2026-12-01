@@ -20,6 +20,11 @@ export const MIN_VOUCHES = 2;
 // front of the dollar sign: it is $49 in Australia and $49 in New Zealand, each in the
 // local currency.
 export const PRICE_LABEL = '$49';
+// The launch offer (founders, 2 December 2026): $49 is the price for the first 100
+// members. After that the price is the regular one below. The membership screen shows
+// the regular price struck through, and says plainly that it is the price to come.
+export const REGULAR_PRICE_LABEL = '$99';
+export const LAUNCH_MEMBERS = 100;
 // There is no weekly limit: people go at their own pace. In the demo each friend who
 // replies brings this many intros, with a floor of MIN_INTROS so the first look is not thin.
 export const INTROS_PER_FRIEND = 2;

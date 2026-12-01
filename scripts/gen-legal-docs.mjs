@@ -6,13 +6,15 @@ const config = fs.readFileSync('config.ts', 'utf8');
 const pick = (re, fallback) => (config.match(re) || [])[1] ?? fallback;
 const values = {
   app: pick(/APP_NAME = '([^']*)'/, 'Crux'),
-  price: pick(/PRICE_LABEL = '([^']*)'/, '$49'),
+  price: pick(/export const PRICE_LABEL = '([^']*)'/, '$49'),
+  regular: pick(/REGULAR_PRICE_LABEL = '([^']*)'/, '$99'),
+  launch: pick(/LAUNCH_MEMBERS = (\d+)/, '100'),
   company: pick(/company: '([^']*)'/, '[company legal name]'),
   address: pick(/address: '([^']*)'/, '[registered address]'),
   email: pick(/email: '([^']*)'/, '[contact email address]'),
   officer: pick(/privacyOfficer: '([^']*)'/, '[privacy officer]'),
 };
-const fill = (t) => t.replace(/\{(app|price|company|address|email|officer)\}/g, (_, k) => values[k]);
+const fill = (t) => t.replace(/\{(app|price|regular|launch|company|address|email|officer)\}/g, (_, k) => values[k]);
 
 for (const [name, out] of [['privacy', 'docs/privacy-policy.md'], ['terms', 'docs/terms-of-use.md']]) {
   const doc = JSON.parse(fs.readFileSync(`src/legal/${name}.json`, 'utf8'));

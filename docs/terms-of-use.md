@@ -45,7 +45,8 @@ You must not:
 ## 6. Membership and price
 
 - Your first introduction is free. That means you see who they are, say yes or no, and chat if you both say yes.
-- Membership costs $49, paid once, in your local currency. There is no monthly fee.
+- Membership costs $49 at the launch price, paid once, in your local currency. There is no monthly fee.
+- The launch price is for the first 100 members. After that the price is $99. What you paid never changes.
 - Membership has no time limit. It lasts until you tell us you have met your match.
 - Only the person receiving introductions from their own friends pays. Responding to an introduction you were invited to is free.
 

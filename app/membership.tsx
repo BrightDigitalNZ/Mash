@@ -3,12 +3,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { useEffect, useState } from 'react';
 
-import { PRICE_LABEL } from '../config';
-import { Button, Card, Screen, Sheet, Stack, T, TextLink, Tick, Wordmark } from '@/components/ui';
+import { LAUNCH_MEMBERS, PRICE_LABEL, REGULAR_PRICE_LABEL } from '../config';
+import { Button, Card, Screen, Sheet, Stack, T, TextLink, Tick, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { services, useMembership } from '@/services';
 
 export default function Membership() {
+  const { c } = useTheme();
   const { introId } = useLocalSearchParams<{ introId?: string }>();
   const membership = useMembership();
   const [sheet, setSheet] = useState(false);
@@ -40,8 +41,13 @@ export default function Membership() {
         <Wordmark size={28} />
         <T v="title">{copy.membership.title}</T>
         <Card>
-          <T v="display">{PRICE_LABEL}</T>
+          <T v="label" color={c.accent}>{copy.membership.launch.toUpperCase()}</T>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12, marginTop: 4 }}>
+            <T v="display">{PRICE_LABEL}</T>
+            <T v="heading" faint style={{ textDecorationLine: 'line-through' }}>{REGULAR_PRICE_LABEL}</T>
+          </View>
           <T v="heading" style={{ marginTop: 2 }}>{copy.membership.promise}</T>
+          <T v="captionStrong" color={c.accent} style={{ marginTop: 8 }}>{copy.membership.launchNote(LAUNCH_MEMBERS, REGULAR_PRICE_LABEL)}</T>
           <T muted style={{ marginTop: 8 }}>{copy.membership.price()}</T>
         </Card>
         <TextLink label={copy.membership.guaranteeLink} onPress={() => router.push('/guarantee')} />
