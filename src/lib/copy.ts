@@ -46,11 +46,22 @@ export const copy = {
   // nobody is on show before they are introduced.
   example: {
     title: "Here's how it works",
+    // One word for one thing: a friend "introduces", and what you receive is an "intro".
+    // No "picks", no "click with". Price and passing it on are left for later screens.
+    singleLabel: "If you're single",
     steps: [
-      { title: 'Ask your friends.', body: "They write a line about you, and introduce you to people they think you'd click with. If nobody comes to mind, they can pass your ask on to a friend." },
-      { title: 'Meet their picks.', body: 'Each pick is asked first, so every intro is someone who wants to meet you. Your first one is free.' },
-      { title: 'Say hi.', body: 'If they say hi too, you chat and plan a date. As many or as few as you like.' },
+      { title: 'Ask your friends.', body: 'They write a line about you and introduce you to people they know.' },
+      { title: 'Get introduced.', body: 'Each person is asked first, so every intro is someone who wants to meet you.' },
+      { title: 'Say hi.', body: 'If they say hi too, you chat. Have as many or as few chats as you like.' },
     ],
+    friendLabel: "If you're introducing a friend",
+    friendSteps: [
+      { title: 'Write a line about your friend.', body: 'Say why they are worth meeting. They read it before anyone else does.' },
+      { title: 'Introduce them to people you know.', body: 'Each person is asked first, so nobody is put on the spot.' },
+      { title: 'Leave the rest to them.', body: "It's free for you, and what happens next stays between the two of them." },
+    ],
+    single: "I'm single",
+    friend: 'Introduce a friend',
     tag: 'Example',
     name: 'Alex, 31',
     line: 'Kind, sharp, terrible at mini golf. The friend everyone calls first.',
@@ -70,7 +81,7 @@ export const copy = {
 
   friends: {
     title: 'Ask your friends',
-    body: "Tap the friends you want to ask. Each one writes a line about you and introduces you to people they think you'd click with. If nobody comes to mind, they can pass it on to a friend who might.",
+    body: 'Tap the friends you want to ask. Each one writes a line about you and introduces you to people they know.',
     privacy: 'Friends only see what they wrote. They never see who you meet or what you decide.',
     messageLabel: 'Your message',
     messageNote: 'Each friend gets this with their own name on it.',
@@ -330,10 +341,20 @@ export const copy = {
 
   pass: {
     title: (name: string) => `Know someone who would suit ${name}?`,
-    body: 'Passing on is free. They see the same card you did.',
-    passOn: (gender: string) => `Pass ${pronoun(gender)} on`,
+    // The message to the friend says nothing about the person being passed on. That person
+    // is asked first, sees the friend before the friend sees them, and is never told who
+    // passed. Asking them at the moment of passing would reveal the "no".
+    body: (name: string, g?: string) => `Invite a friend to meet ${pro(g).obj}. We ask ${name} first, and your friend only sees ${pro(g).obj} if ${pro(g).subj} says yes.`,
+    passOn: 'Invite a friend',
     noThanks: 'No thanks',
-    shareText: (name: string) => `I saw ${name} on Nudge and thought of you. A friend introduced ${name}, so there is a reference. Have a look:`,
+    shareText: "I met someone on Nudge who isn't the one for me, but I think you two would get on. Want an introduction? It's free to look:",
+    sentTitle: 'Invitation sent.',
+    sentSteps: (name: string, g?: string) => [
+      `Your message says nothing about ${name}.`,
+      `If your friend joins, we ask ${name}. ${pro(g).Subj} sees your friend first and decides.`,
+      `${name} is never told that you passed.`,
+    ],
+    sentCta: 'Back to intros',
     notedTitle: 'Noted.',
     notedBody: (name: string) => `${name} won't know. Nobody is told why.`,
   },
@@ -417,9 +438,9 @@ export const copy = {
   me: {
     viewAs: 'How others see you',
     edit: 'Edit profile',
-    card: 'Shareable card',
-    cardNote: 'When this is on, someone who passes on your intro can send your card to a friend.',
-    cardPreview: 'This is the card a friend can pass on.',
+    card: 'Open to being suggested',
+    cardNote: "When this is on, someone who passes can suggest you to a friend of theirs. You're asked first each time, and you see their friend before they see you.",
+    cardPreview: 'This is the card their friend sees, only after you say yes.',
     membership: 'Membership',
     free: 'Not a member yet. Your first intro is free. Join to see the rest.',
     paid: (price: string) => `Member. ${price} paid once.`,

@@ -9,7 +9,7 @@ import { spacing } from '@/theme';
 export default function Hook() {
   const { c } = useTheme();
   return (
-    <Screen back footer={<Button label={copy.hook.cta} onPress={() => router.push('/signup/example')} />}>
+    <Screen back footer={<Button label={copy.hook.cta} onPress={() => router.push({ pathname: '/signup/example', params: { from: 'single' } })} />}>
       <Stack gap={12}>
         <T v="display">{copy.hook.title}</T>
         <T style={{ fontSize: 19, lineHeight: 27 }} muted>{copy.hook.sub}</T>

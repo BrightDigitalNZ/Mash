@@ -1,9 +1,10 @@
-// I3. Not for me. Pass them on to a friend if their shareable card is on.
+// I3. Not for me. If the person is open to being suggested, the tester can invite a friend
+// to meet them. The invitation carries nothing about the person: they are asked first.
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { PROTOTYPE_URL } from '../../../config';
-import { Avatar, Button, Card, Row, Screen, Stack, T, useTheme } from '@/components/ui';
+import { Avatar, Button, Card, Row, Screen, Stack, T, Tick, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { shareText } from '@/lib/share';
 import { services, useIntros, useMembership, usePerson } from '@/services';
@@ -15,6 +16,7 @@ export default function Pass() {
   const intro = intros.find((i) => i.id === id);
   const person = usePerson(intro?.personId);
   const [toast, setToast] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
   const paid = useMembership().status === 'paid' || id === intros[0]?.id;
 
   useEffect(() => {
@@ -27,12 +29,24 @@ export default function Pass() {
   const done = () => (router.canGoBack() ? router.back() : router.replace('/(tabs)/intros'));
 
   const passOn = async () => {
-    const link = PROTOTYPE_URL ? `${PROTOTYPE_URL}/intro/${intro?.id}` : '(link to the prototype)';
-    const r = await shareText(`${copy.pass.shareText(person.firstName)} ${link}`);
-    if (r === 'copied') setToast(copy.share.copied);
-    else if (r === 'shared') done();
+    const link = PROTOTYPE_URL || '(link to the prototype)';
+    const r = await shareText(`${copy.pass.shareText} ${link}`);
+    if (r === 'copied') { setToast(copy.share.copied); setSent(true); }
+    else if (r === 'shared') setSent(true);
     else if (r === 'unavailable') setToast(copy.share.unavailable);
   };
+
+  if (sent) {
+    return (
+      <Screen footer={<Button label={copy.pass.sentCta} onPress={done} />}>
+        <Stack gap={18}>
+          <T v="title">{copy.pass.sentTitle}</T>
+          <Stack gap={12}>{copy.pass.sentSteps(person.firstName, person.gender).map((x) => <Tick key={x}>{x}</Tick>)}</Stack>
+          {toast ? <T v="caption" color={c.accent}>{toast}</T> : null}
+        </Stack>
+      </Screen>
+    );
+  }
 
   if (!person.shareableCardOn) {
     return (
@@ -49,14 +63,14 @@ export default function Pass() {
     <Screen
       footer={
         <>
-          <Button label={copy.pass.passOn(person.gender)} onPress={passOn} />
+          <Button label={copy.pass.passOn} onPress={passOn} />
           <Button label={copy.pass.noThanks} variant="ghost" onPress={done} />
         </>
       }
     >
       <Stack gap={14}>
         <T v="title">{copy.pass.title(person.firstName)}</T>
-        <T muted>{copy.pass.body}</T>
+        <T muted>{copy.pass.body(person.firstName, person.gender)}</T>
         <Card style={{ borderWidth: 1, borderColor: c.accent }}>
           <Row gap={12}>
             <Avatar id={person.photos[0]} size={44} />

@@ -173,6 +173,8 @@ Made on 2 December 2026, after an independent feasibility study.
 - **Founders' decisions recorded:** the guarantee and the $49 price stay as they are.
 - **The name on screen is now Nudge.** The founders adopted it as a working title on 2 December 2026. Every screen, the survey and the legal pages say Nudge. The web addresses, the repository and code names such as `onCrux` still say Crux. The survey's name question now asks about Nudge, and its answers are stored as `Name (Nudge): ...` so they stay apart from the earlier answers about Crux. The name has not been cleared for trade mark use.
 - **Company details on the legal pages:** Enclosure Bay Limited, with Kane McErvale as privacy officer. The registered address is still a placeholder.
+- **How it works speaks to both sides.** From the welcome screen it shows the single's three steps and the friend's three steps, with a button for each. From "I'm single" it shows the single's steps only. The wording uses one word for one thing: a friend "introduces" and you receive an "intro". The price, passing a request on and planning a date are no longer mentioned there.
+- **Passing someone on asks them first.** After "Not for me", the tester can invite a friend. The invitation says nothing about the person. They are asked first, see the friend before the friend sees them, and are never told who passed. The Me tab setting is now "Open to being suggested".
 
 ## How the demo behaves
 
