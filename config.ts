@@ -1,6 +1,20 @@
 // Prototype configuration. Change values here; nothing else needs editing.
 // Copy is in src/lib/copy.ts. Brand tokens are in src/theme/index.ts.
 
+// The name shown in the legal pages. The founders are using Nudge as a working title, and
+// the prototype still shows Crux while it is in testing. Changing this one line changes the
+// name throughout the terms and the privacy policy.
+export const APP_NAME = 'Crux';
+
+// Details the legal pages need before they can be final. Square brackets mark what is
+// still to be supplied.
+export const LEGAL = {
+  company: '[company legal name]',
+  address: '[registered address], New Zealand',
+  email: '[contact email address]',
+  privacyOfficer: 'Kane [surname]',
+};
+
 export const MIN_VOUCHES = 2;
 // The proposition (founders, 2 December 2026): one price to meet your match, guaranteed.
 // There is no time limit, so there is no term and no weekly figure. No country letter in

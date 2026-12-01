@@ -48,6 +48,8 @@ The prototype is live at https://crux-prototype-eta.vercel.app, in the Vercel pr
 | Value | Default | What |
 | --- | --- | --- |
 | `MIN_VOUCHES` | 2 | Friends' lines the single must keep before their profile is live |
+| `APP_NAME` | Crux | Name used in the legal pages |
+| `LEGAL` | placeholders | Company name, address, contact email and privacy officer for the legal pages |
 | `PRICE_LABEL` | $49 | Membership price shown on I4. No country letter: it is $49 in each local currency |
 | `INTROS_PER_FRIEND` | 2 | Intros each replying friend brings in the demo. There is no weekly limit |
 | `MIN_INTROS` | 3 | Fewest intros shown once two friends have replied |
@@ -162,6 +164,13 @@ Made on 1 December 2026 after the first 20 survey responses. The biggest objecti
 Made on 2 December 2026.
 
 - **$49 to meet your match, guaranteed.** The founders set this as the proposition, with no time limit. The membership screen, the hook and the survey's price question all say it. On screen the guarantee is explained as a membership that lasts until you have met your match. The 12-month term and the weekly figure are gone from the config. Survey answers before this date were about A$99. The price is written as $49 with no country letter, because it is the same number in Australian and New Zealand dollars. The guarantee has its own screen (`/guarantee`), one tap from the price, and a full draft of the terms is in `docs/guarantee-terms.md`.
+
+Made on 2 December 2026, after an independent feasibility study.
+
+- **Share links carry nothing a server can see.** Links used to hold a first name, gender, who the person wants to meet and the friend's line after a "?", which is sent to the hosting company with every request. They now hold the same details after a "#", which a browser never sends (`src/lib/linkData.ts`). Old links still open. The live service should send one random code and keep the details on the server.
+- **The banner is accurate.** It read "Nothing you type leaves your phone", which was not true once a link was shared. It now reads "Crux stores nothing you type".
+- **Draft legal pages.** `/privacy` and `/terms` show a draft privacy policy and terms of use covering New Zealand, Australia, the United Kingdom and the United States. The text lives in `src/legal/*.json`, and `node scripts/gen-legal-docs.mjs` writes Markdown copies to `docs/` for a lawyer. Both are marked as drafts that have not had legal review. The company name, address, contact email and the privacy officer's surname are placeholders in `config.ts`.
+- **Founders' decisions recorded:** the guarantee and the $49 price stay as they are, and Nudge is the working title. The prototype still shows Crux while it is in testing; `APP_NAME` in `config.ts` controls the name in the legal pages.
 
 ## How the demo behaves
 

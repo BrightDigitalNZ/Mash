@@ -7,7 +7,9 @@
 export const copy = {
   wordmark: 'crux',
   tagline: 'INTRODUCED. NOT SWIPED.',
-  prototypeLabel: 'Prototype. Demo data. Nothing you type leaves your phone.',
+  // True as written: there is no server, and share links keep their details after the "#",
+  // which a browser never sends. What a tester shares is sent by their own messaging app.
+  prototypeLabel: 'Prototype. Demo data. Crux stores nothing you type.',
   feedbackBanner: 'Give feedback any time. It takes two minutes',
 
   welcome: {
@@ -340,6 +342,8 @@ export const copy = {
     ticks: ['See every intro your friends have for you, and say hi to any of them', 'No time limit. It lasts until you meet your match', "No monthly fee to remind you you're single", 'Introducing friends stays free forever'],
     pay: (price: string) => `Pay ${price} once`,
     guaranteeLink: 'How the guarantee works',
+    terms: 'Terms of use',
+    privacy: 'Privacy policy',
     notNow: 'Not now',
     simTitle: 'This is a prototype.',
     simBody: 'No payment was taken.',

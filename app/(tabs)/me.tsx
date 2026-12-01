@@ -74,6 +74,8 @@ export default function Me() {
 
         <Toggle label={copy.me.theme} value={scheme === 'dark'} onValueChange={(v) => setScheme(v ? 'dark' : 'light')} />
 
+        <Button label={copy.membership.terms} variant="ghost" onPress={() => router.push('/terms')} />
+        <Button label={copy.membership.privacy} variant="ghost" onPress={() => router.push('/privacy')} />
         <Button label={copy.me.survey} variant="secondary" onPress={survey} />
         <Button label={copy.me.reset} variant="danger" onPress={askReset} />
       </Stack>

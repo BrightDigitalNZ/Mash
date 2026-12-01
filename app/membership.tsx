@@ -1,5 +1,6 @@
 // I4. Membership. Shown before names and faces are revealed. No payment is taken.
 import { router, useLocalSearchParams } from 'expo-router';
+import { View } from 'react-native';
 import { useEffect, useState } from 'react';
 
 import { PRICE_LABEL } from '../config';
@@ -44,6 +45,10 @@ export default function Membership() {
           <T muted style={{ marginTop: 8 }}>{copy.membership.price()}</T>
         </Card>
         <TextLink label={copy.membership.guaranteeLink} onPress={() => router.push('/guarantee')} />
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 20 }}>
+          <TextLink label={copy.membership.terms} muted onPress={() => router.push('/terms')} />
+          <TextLink label={copy.membership.privacy} muted onPress={() => router.push('/privacy')} />
+        </View>
         <Stack gap={10}>{copy.membership.ticks.map((t) => <Tick key={t}>{t}</Tick>)}</Stack>
       </Stack>
       <Sheet visible={sheet} title={copy.membership.simTitle} body={copy.membership.simBody} cta={copy.membership.simCta} onClose={() => { setSheet(false); proceed(); }} />

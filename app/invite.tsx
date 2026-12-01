@@ -5,10 +5,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Button, Card, Pill, Screen, Stack, T, Wordmark } from '@/components/ui';
 import { VOUCHES_FOR_YOU } from '@/data/demo';
 import { copy } from '@/lib/copy';
+import { useLinkData } from '@/lib/linkData';
 import { services } from '@/services';
 
 export default function Invite() {
-  const p = useLocalSearchParams<{ from?: string; how?: string; line?: string }>();
+  const p = useLinkData(useLocalSearchParams<{ from?: string; how?: string; line?: string }>());
   const real = !!p.line && !!p.from;
   const from = (real ? p.from! : 'Priya').slice(0, 20);
   const line = (real ? p.line! : VOUCHES_FOR_YOU.priya.line).slice(0, 150);

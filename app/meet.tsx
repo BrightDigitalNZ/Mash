@@ -9,6 +9,7 @@ import { View } from 'react-native';
 import { BasicsFields, useBasicsReady } from '@/components/BasicsFields';
 import { Button, Card, Photo, Pill, Screen, Sim, Stack, T, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
+import { useLinkData } from '@/lib/linkData';
 import { services, useYou } from '@/services';
 import { radius } from '@/theme';
 
@@ -19,7 +20,7 @@ export default function Meet() {
   const { c } = useTheme();
   const you = useYou();
   const ready = useBasicsReady();
-  const p = useLocalSearchParams<{ name?: string; from?: string; g?: string; line?: string; by?: string; why?: string }>();
+  const p = useLinkData(useLocalSearchParams<{ name?: string; from?: string; g?: string; line?: string; by?: string; why?: string }>());
   const name = (p.name ?? 'Kane').slice(0, 20);
   const from = (p.from ?? 'Teresa').slice(0, 20);
   const g = p.g === 'woman' || p.g === 'man' || p.g === 'non-binary' ? p.g : undefined;

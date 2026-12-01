@@ -11,6 +11,7 @@ import { MIN_VOUCHES, PROTOTYPE_URL } from '../../config';
 import { Avatar, Button, Card, Overlay, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
 import { MATCHMAKERS } from '@/data/demo';
 import { copy } from '@/lib/copy';
+import { linkTo } from '@/lib/linkData';
 import { shareText } from '@/lib/share';
 import { services, useAsked, useContactsAllowed, useDraft, useVouches } from '@/services';
 import { fonts, radius } from '@/theme';
@@ -27,7 +28,7 @@ export default function AskFriends() {
   const [toast, setToast] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
-  const link = PROTOTYPE_URL ? `${PROTOTYPE_URL}/introduce?for=${encodeURIComponent(d.firstName.trim() || 'me')}&g=${d.gender ?? ''}&w=${d.wantsToMeet ?? ''}` : '(link to the prototype)';
+  const link = linkTo('/introduce', { for: d.firstName.trim() || 'me', g: d.gender ?? undefined, w: d.wantsToMeet ?? undefined });
   const enough = asked.length >= MIN_VOUCHES;
   const total = asked.length + picked.length;
   const firstPicked = MATCHMAKERS.find((m) => m.id === picked[0])?.firstName ?? MATCHMAKERS[0].firstName;

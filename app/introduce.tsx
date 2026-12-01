@@ -10,11 +10,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { PROTOTYPE_URL } from '../config';
 import { GENDERS, WANTS } from '@/components/BasicsFields';
 import { Button, Card, Chip, Field, Row, Screen, Sim, Stack, T, Tick, useTheme } from '@/components/ui';
 import { FRIEND_PICKS } from '@/data/demo';
 import { copy } from '@/lib/copy';
+import { linkTo, useLinkData } from '@/lib/linkData';
 import { shareText } from '@/lib/share';
 import { services, useYou } from '@/services';
 import { radius } from '@/theme';
@@ -26,7 +26,7 @@ const isWants = (v?: string): v is WantsToMeet => v === 'women' || v === 'men' |
 export default function IntroduceFriend() {
   const { c } = useTheme();
   const you = useYou();
-  const params = useLocalSearchParams<{ for?: string; g?: string; w?: string; via?: string; line?: string }>();
+  const params = useLinkData(useLocalSearchParams<{ for?: string; g?: string; w?: string; via?: string; line?: string }>());
   const askedBy = (params.for ?? '').trim().slice(0, 20);
   const via = askedBy ? (params.via ?? '').trim().slice(0, 20) : '';
   const viaLine = via ? (params.line ?? '').trim().slice(0, 150) : '';
@@ -50,8 +50,6 @@ export default function IntroduceFriend() {
   const text = line.trim();
   const needBasics = !askedBy || !isGender(params.g) || !isWants(params.w);
   const ok = name.length > 0 && myName.length > 0 && how.trim().length > 0 && text.length >= 10 && !!gender && !!wants;
-  const q = encodeURIComponent;
-  const base = PROTOTYPE_URL || '(link to the prototype)';
   const share = async (body: string) => {
     const r = await shareText(body);
     if (r === 'copied') setToast(copy.share.copied);
@@ -59,7 +57,7 @@ export default function IntroduceFriend() {
     return r === 'shared' || r === 'copied';
   };
   const passOn = async () => {
-    const link = `${base}/introduce?for=${q(name)}&g=${gender}&w=${wants}&via=${q(passedOn ? via : myName)}&line=${q(text)}`;
+    const link = linkTo('/introduce', { for: name, g: gender ?? undefined, w: wants ?? undefined, via: passedOn ? via : myName, line: text });
     if (await share(`${copy.m1.passText(name, g, text)} ${link}`)) setPassed(true);
   };
 
@@ -82,13 +80,13 @@ export default function IntroduceFriend() {
   if (step === 'tell') {
     const sentence = (p: string) => copy.m1.whys.find((w) => w.label === why[p])?.sentence;
     const messages = [
-      ...(!askedBy ? [{ id: '__single', label: copy.m1.toSingleLabel(name, g), words: copy.m1.toSingle(name, text), link: `${base}/invite?from=${q(myName)}&how=${q(how.trim())}&line=${q(text)}` }] : []),
+      ...(!askedBy ? [{ id: '__single', label: copy.m1.toSingleLabel(name, g), words: copy.m1.toSingle(name, text), link: linkTo('/invite', { from: myName, how: how.trim(), line: text }) }] : []),
       ...picks.map((p) => ({
         id: p,
         pick: p,
         label: copy.m1.toPickLabel(p, name),
         words: passedOn ? copy.m1.toPickVia(p, name, via, g, text, sentence(p)) : copy.m1.toPick(p, name, g, text, sentence(p)),
-        link: `${base}/meet?name=${q(name)}&from=${q(myName)}&g=${gender}&line=${q(text)}${passedOn ? `&by=${q(via)}` : ''}${why[p] ? `&why=${q(why[p])}` : ''}`,
+        link: linkTo('/meet', { name, from: myName, g: gender ?? undefined, line: text, by: passedOn ? via : undefined, why: why[p] || undefined }),
       })),
     ] as { id: string; pick?: string; label: string; words: string; link: string }[];
     const send = async (id: string, body: string) => {
