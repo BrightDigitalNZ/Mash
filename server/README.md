@@ -1,0 +1,86 @@
+# Nudge server
+
+The part of Nudge that holds real people's information and decides who may see what.
+The app in the folder above talks to it when it is built with `EXPO_PUBLIC_API_URL` set.
+
+## What it does
+
+- Sign-in by phone number and a texted code. Adults only.
+- Invitation links that carry only a random code, work once, last 14 days and can be cancelled.
+- A friend's line about a single, hidden until the single keeps it.
+- Introductions. The person a friend thought of answers first. The single is shown them only after a yes, so a "no" is never visible.
+- One free introduction. For the rest, no name and no photo leave the server until the membership is recorded as paid.
+- Chat with hearts, read receipts that need both people to have them on, and an automatic hold on messages that ask for money or are explicit.
+- Report, block and unmatch. A report keeps a copy of what was reported.
+- A copy of your information, and deletion that clears the live system at once.
+- The team page at `/staff`: numbers, pairs to check, reports, people, payments and refunds, photos, feedback, and a log of every look.
+
+The rules about who sees what are in one file, `src/rules.ts`.
+
+## Run it on your own machine
+
+You need Node 20 or later and PostgreSQL 16.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env
+```
+
+```bash
+npm run dev
+```
+
+It brings the database up to date and listens on port 8787. Then build the app against it, from the folder above:
+
+```bash
+EXPO_PUBLIC_API_URL=http://localhost:8787 npx expo start
+```
+
+## Tests
+
+```bash
+npm test
+```
+
+22 tests run against a real database (`nudge_test`). Each calls the server the way the app does, including with someone else's sign-in and with none. They cover: signed-out access, under-18 refusal, the full path from ask to chat, the invisible "no", the locked introduction, links that end, review by a person, block, report, the team page, permissions, read receipts, the automatic hold, unmatch, photos, deletion and refunds.
+
+`../e2e/three-people.mjs` walks three accounts through the whole journey in real browsers: 36 checks.
+
+## Making someone part of the team
+
+They sign in to the app once, then:
+
+```bash
+npm run make-staff -- +64211234567
+```
+
+They can then use `/staff` with their phone code and the team passphrase (`STAFF_KEY`).
+
+## Before real people use it
+
+These need accounts or decisions only the founders can make. None is done.
+
+| Needed | Why | Setting |
+|---|---|---|
+| A host for this server, in Australia or New Zealand if possible | It has to run somewhere | `Dockerfile` is provided |
+| A managed PostgreSQL database with daily backups | Where everything is kept | `DATABASE_URL` |
+| A text message provider (Twilio is wired in) | Nobody can sign in without a code | `TWILIO_*` |
+| `STAFF_KEY` and `PHOTO_SECRET`, long and random | The team's second step, and photo addresses | same names |
+| `DEV_CODES=0` | Otherwise anyone can read sign-in codes | `DEV_CODES` |
+| A place for report alerts | Reports must reach a person within a minute | `STAFF_ALERT_WEBHOOK` |
+| In-app purchase for iPhone and Android | Both stores require their own payment for a membership | not built |
+| A photo and message checking service | The built-in check is a short word list | `src/outside.ts` |
+| A file store for photos | Photos sit in the database for now, which is fine for a pilot of about 100 people | `photo_blobs` |
+
+## Not built yet
+
+- Passing a request on to a friend of a friend.
+- Suggesting someone to a friend after a pass.
+- Voice and photo messages, and video on profiles.
+- Push notifications.
+- Resizing photos on upload.
+- Limits on how often one person can call each route, beyond sign-in codes and invitations.
+- Automatic clean-up of expired codes and links.
