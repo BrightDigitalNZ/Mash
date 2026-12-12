@@ -46,11 +46,22 @@ EXPO_PUBLIC_API_URL=http://localhost:8787 npx expo start
 npm test
 ```
 
-25 tests run against a real database (`nudge_test`). Each calls the server the way the app does, including with someone else's sign-in and with none. They cover: signed-out access, under-18 refusal, the full path from ask to chat, the invisible "no", the locked introduction, links that end, review by a person, passing a request on, block, report, the team page, permissions, read receipts, the automatic hold, unmatch, photos, deletion, refunds and request limits.
+27 tests run against a real database (`nudge_test`). Each calls the server the way the app does, including with someone else's sign-in and with none. They cover: signed-out access, under-18 refusal, the full path from ask to chat, the invisible "no", the locked introduction, links that end, review by a person, passing a request on, block, report, the team page, permissions, read receipts, the automatic hold, unmatch, photos, deletion, refunds, request limits, closed-test sign-in and joining the team.
 
 `../e2e/three-people.mjs` walks three accounts through the whole journey in real browsers: 36 checks.
 
+## Where it runs now
+
+On Vercel, as the project `nudge-api`, in the Sydney region. `api/index.ts` is the entry point and `vercel.json` sends every address to it. The database is brought up to date the first time a copy of the server wakes. Settings live in the project's environment variables, never in this repository.
+
+Closed testing: `TEST_ACCESS_KEY` is set and no text provider is connected. Someone who types that code on the sign-in screen is shown their sign-in code. Anyone without it cannot sign in. Testers who hold the code could sign in as each other's number, so keep the group small and remove the setting when texts are switched on.
+
 ## Making someone part of the team
+
+The simple way: open `/staff`, sign in, and give the team passphrase. That account joins the team.
+
+The other way, with access to the database:
+
 
 They sign in to the app once, then:
 
@@ -71,6 +82,7 @@ These need accounts or decisions only the founders can make. None is done.
 | A text message provider (Twilio is wired in) | Nobody can sign in without a code | `TWILIO_*` |
 | `STAFF_KEY` and `PHOTO_SECRET`, long and random | The team's second step, and photo addresses | same names |
 | `DEV_CODES=0` | Otherwise anyone can read sign-in codes | `DEV_CODES` |
+| Remove `TEST_ACCESS_KEY` once texts work | It is for closed testing only | `TEST_ACCESS_KEY` |
 | A place for report alerts | Reports must reach a person within a minute | `STAFF_ALERT_WEBHOOK` |
 | In-app purchase for iPhone and Android | Both stores require their own payment for a membership | not built |
 | A photo and message checking service | The built-in check is a short word list | `src/outside.ts` |

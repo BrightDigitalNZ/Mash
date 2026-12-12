@@ -11,6 +11,17 @@ Tagline: **Introduced. Not swiped.**
 - The journey from the brief, simplified on 30 November 2026 at the founders' direction (see "Changes from the brief" below): welcome, a hook, how it works, a short sign-up built around asking friends, intros to date (I1 to I8), the friend's side (M1 to M5), four tabs and the end card.
 - All state lives in one store persisted to device storage (AsyncStorage on native, localStorage on web). "Reset demo" on the Me tab clears it.
 
+## Two versions, two addresses
+
+| | Address | What it is |
+|---|---|---|
+| Frozen | https://crux-prototype-eta.vercel.app | The clickable demo as reviewed on 11 December 2026. Commit `bbba287`. Nothing is published there any more. |
+| Current | https://nudge-intros.vercel.app | The live app, in closed testing. Its server is at https://nudge-api-one.vercel.app. |
+
+Both come from this one codebase. To see the frozen code: `git checkout bbba287`.
+
+Closed testing means a tester code is needed to sign in, because text messages are not connected yet. The team page is at `/staff` on the server's address.
+
 ## Two ways to build it
 
 **The demo.** Built as it always was, the app is a clickable prototype with made-up people. Nothing leaves the phone. This is what is published at the prototype address.
