@@ -1,13 +1,11 @@
 // The shared pieces of every route: who is calling, and how errors leave the building.
-import crypto from 'node:crypto';
-
 import type { Context, MiddlewareHandler } from 'hono';
 import { z } from 'zod';
 
 import { config } from './config.js';
 import { one, pool } from './db.js';
 import type { PersonRow } from './rules.js';
-import { Fail, sha256 } from './util.js';
+import { Fail, sameSecret, sha256 } from './util.js';
 
 export type Env = { Variables: { me: PersonRow } };
 
@@ -32,9 +30,7 @@ export const signedIn: MiddlewareHandler<Env> = async (c, next) => {
 export const staffOnly: MiddlewareHandler<Env> = async (c, next) => {
   if (c.get('me').role !== 'staff') throw new Fail(404, 'not_found');
   if (config.staffKey) {
-    const given = Buffer.from(c.req.header('x-staff-key') ?? '');
-    const want = Buffer.from(config.staffKey);
-    if (given.length !== want.length || !crypto.timingSafeEqual(given, want)) throw new Fail(404, 'not_found');
+    if (!sameSecret(c.req.header('x-staff-key') ?? '', config.staffKey)) throw new Fail(404, 'not_found');
   } else if (!config.devCodes) {
     throw new Fail(404, 'not_found');
   }

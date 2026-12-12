@@ -233,8 +233,15 @@ export function IntroduceLive() {
         <T v="bodyMedium" color={c.accent}>{copy.m1.job}</T>
         {!serverName ? <Field label={copy.m1.yourName} value={me} onChangeText={setMe} autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
         <Field label={copy.links.how(name)} value={how} onChangeText={setHow} placeholder="e.g. Uni friends, 8 years" maxLength={40} />
-        <Field label={copy.m1.line(asker)} value={line} onChangeText={setLine} placeholder="e.g. Kind, sharp, terrible at mini golf." multiline maxLength={150} hint={`${line.length} of 150`} />
-        <T v="caption" muted>{copy.links.lineNote(name)}</T>
+        <Field label={copy.m1.line(asker)} value={line} onChangeText={(t) => setLine(t.replace(/ {2,}/g, ' '))} placeholder="e.g. Kind, sharp, terrible at mini golf." multiline maxLength={150} hint={`${line.length} of 150`} />
+        <Stack gap={8}>
+          <T v="caption" faint>{copy.m1.startersHint}</T>
+          <Row wrap>{copy.links.starters(asker).map((s) => <Chip key={s} label={`+ ${s}`} accessibilityLabel={s} onPress={() => setLine((l) => (l.trim() ? l : `${s} `))} />)}</Row>
+        </Stack>
+        <Card>
+          <T v="bodyStrong">{copy.links.seeTitle}</T>
+          <Stack gap={8} style={{ marginTop: 8 }}>{copy.links.see(name).map((x) => <Tick key={x}>{x}</Tick>)}</Stack>
+        </Card>
         {note ? <T v="caption" color={c.danger}>{note}</T> : null}
       </Stack>
     </Screen>

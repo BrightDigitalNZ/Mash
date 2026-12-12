@@ -40,5 +40,11 @@ export function checkPhotoSignature(secret: string, photoId: string, viewerId: s
   const want = crypto.createHmac('sha256', secret).update(`${photoId}.${viewerId}.${e}`).digest('base64url');
   return want.length === s.length && crypto.timingSafeEqual(Buffer.from(want), Buffer.from(s));
 }
+// Compares two secrets without giving away how much of a guess was right.
+export function sameSecret(given: string, want: string): boolean {
+  const a = crypto.createHash('sha256').update(given.trim().toLowerCase()).digest();
+  const b = crypto.createHash('sha256').update(want.trim().toLowerCase()).digest();
+  return crypto.timingSafeEqual(a, b);
+}
 export const days = (n: number) => new Date(Date.now() + n * 86_400_000);
 export const minutes = (n: number) => new Date(Date.now() + n * 60_000);

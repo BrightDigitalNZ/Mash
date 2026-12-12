@@ -9,51 +9,60 @@
 
 export const copy = {
   wordmark: 'nudge',
-  tagline: 'INTRODUCED. NOT SWIPED.',
+  tagline: 'FRIENDS INTRODUCE FRIENDS.',
   // True as written: there is no server, and share links keep their details after the "#",
   // which a browser never sends. What a tester shares is sent by their own messaging app.
   prototypeLabel: 'Prototype. Demo data. Nudge stores nothing you type.',
   feedbackBanner: 'Give feedback any time. It takes two minutes',
 
+  // The first screen. It has to say how this works before it asks for anything, in words
+  // someone who has never used a dating app would use. Each button says who you are, then
+  // what tapping it gets you.
   welcome: {
-    // The elevator pitch. It has to make sense to a single person and to a friend alike.
-    pitch: 'The right person is one friend away.',
-    // Two lines on purpose, so the last word never sits alone on a narrow phone.
-    proof: 'No swiping. No strangers.\nNobody can browse you.',
+    pitch: "Your friends know who you'd click with.",
+    proof: 'Nudge lets them introduce you.',
+    steps: ['You ask a friend to set you up.', 'They introduce you to someone they know.', 'You each say yes or no, in private.'],
     single: "I'm single",
-    friend: 'Introduce a friend',
-    signIn: 'Already on Nudge? Sign in',
-    soundOn: 'Play sound',
+    singleSub: 'Ask my friends to set me up',
+    friend: 'I have a single friend',
+    friendSub: 'Set them up with someone I know',
+    signIn: 'Sign in',
+    soundOn: 'Play music',
     soundOff: 'Mute',
   },
 
-  // One screen after "I'm single". Three steps in the order they happen, in the plainest
-  // words we have. Each step carries the answer to the worry testers raised at that step,
-  // so the screen says how it works and why it is safe at the same time. Then the price.
+  // Said the same way wherever money comes up.
+  offer: {
+    line: (price: string) => `Your first introduction is free. After that, ${price} once. No subscription.`,
+    refund: (price: string) => `If nobody says yes back, you get your ${price} back. You need to have asked two friends.`,
+  },
+
+  // One screen after "I'm single", before anything is asked for: what to expect, in the
+  // order people worry about it. Who sees me, what if someone says no, what it costs.
   hook: {
-    title: 'Your friends know someone great.',
+    title: 'Before you start',
     points: [
-      { title: 'Ask your friends.', body: 'They each write a line about you.' },
-      { title: 'They introduce you.', body: 'To single people they know. Friends of friends behave better.' },
-      { title: 'Say hi, or pass.', body: 'It stays private. Nobody can browse you. Nobody knows if you pass.' },
+      { title: 'Nobody can look you up.', body: 'The only people who ever see you are ones a friend picked for you.' },
+      { title: 'A "no" stays private.', body: 'If you pass on someone, or they pass on you, Nudge tells nobody.' },
+      { title: 'Your first introduction is free.', body: "After that it's $49 once. No monthly fee to remind you you're single." },
     ],
-    note: { title: 'One price to meet your match. Guaranteed.', body: "You pay once. No monthly fee to remind you you're single." },
+    note: { title: 'One price to meet your match. Guaranteed.', body: 'If nobody says yes back, you get your $49 back. You need to have asked two friends.' },
     cta: 'Get started',
   },
 
-  // The same screen for a friend, before any boxes to fill in.
+  // The same screen for someone setting up a friend: what each person will see.
   friendIntro: {
-    title: 'You know someone great.',
+    title: 'Before you start',
     points: [
-      { title: 'Write a line about your friend.', body: 'It takes a minute. They read it first.' },
-      { title: 'Pick who they should meet.', body: 'Single people you know. Each one is asked first.' },
-      { title: "That's it.", body: 'Nobody sees who said yes or no, so nothing gets awkward.' },
+      { title: 'Your friend sees it first.', body: 'You write one line about them. It goes nowhere until they read it and keep it.' },
+      { title: 'Anyone you invite is asked first.', body: 'Your friend only meets the ones who say yes.' },
+      { title: 'A "no" stays private.', body: 'Nudge never tells anyone who said no. You only hear it worked if they both agree.' },
     ],
     note: { title: 'Free for you. Always.', body: 'Only the person looking for someone pays.' },
     cta: 'Get started',
   },
 
-  // A made-up intro, shown on the Intros tab before anyone has introduced the tester. Never
+  // A made-up introduction, shown on the Intros tab before anyone has introduced the tester. Never
   // a real member: the service is curated, so nobody is on show before they are introduced.
   example: {
     tag: 'Example',
@@ -80,6 +89,9 @@ export const copy = {
     month: 'Month',
     year: 'Year',
     finish: 'Create my account',
+    tester: 'Tester code',
+    testerHint: 'Nudge is in closed testing. The team gave you this code.',
+    codeShown: 'Texts are switched off during testing, so your code is filled in for you.',
   },
 
   about: {
@@ -95,8 +107,8 @@ export const copy = {
 
   friends: {
     title: 'Ask your friends',
-    // No number on purpose. The more friends asked, the more intros, so nothing here says "two".
-    body: "Tap everyone you'd trust to set you up. Each one writes a line about you and introduces you to people they know. More friends, more intros.",
+    // No number on purpose. The more friends asked, the more introductions, so nothing here says "two".
+    body: "Tap everyone you'd trust to set you up. Each one writes a line about you and introduces you to people they know. More friends, more introductions.",
     selectAll: 'Select all',
     clearAll: 'Clear',
     picked: (n: number) => (n === 0 ? 'Nobody picked yet' : n === 1 ? '1 friend picked' : `${n} friends picked`),
@@ -143,9 +155,18 @@ export const copy = {
 
   // Live app: the links a single has sent to friends.
   asks: {
-    body: 'Each friend gets their own private link. They write a line about you and introduce you to people they know. More friends, more intros.',
-    first: 'Ask a friend',
-    another: 'Ask another friend',
+    body: 'Each friend gets their own private link. They write a line about you and introduce you to people they know. More friends, more introductions.',
+    inPersonTitle: 'Ask them out loud first',
+    inPersonBody: 'A link out of nowhere is easy to ignore. A friend you have already asked will open it. Something like:',
+    inPersonWords: '“I\'m trying a thing where friends set each other up. Can I send you a link? It takes two minutes.”',
+    friendName: "Your friend's first name",
+    friendNameHint: 'Only you see this. It is how you will tell your links apart.',
+    them: 'there',
+    send: (name: string) => `Send ${name} their link`,
+    sendNoName: "Type your friend's name first",
+    copied: (name: string) => `Copied. Paste it into a message to ${name}.`,
+    askSecond: 'Ask one more friend while you wait. Two friends means more introductions, and the guarantee needs two.',
+    waitNote: 'Friends usually need a day or two. You will see here when each one opens their link.',
     later: "I'll do this later",
     read: (n: number) => (n === 1 ? 'Read what 1 friend wrote' : `Read what ${n} friends wrote`),
     seeLines: 'See what your friends wrote',
@@ -184,7 +205,7 @@ export const copy = {
     another: 'Try another',
     edit: 'Edit',
     save: 'Save',
-    editTitle: 'Edit your intro',
+    editTitle: 'Edit your introduction',
     sim: 'In the demo the draft comes from a template, not a live AI call.',
   },
 
@@ -224,7 +245,7 @@ export const copy = {
   // when we know, "them" only for someone non-binary or when we do not know yet.
   m1: {
     title: 'Introduce a friend',
-    titleFor: (name: string) => `${name} asked you for an intro`,
+    titleFor: (name: string) => `${name} asked you for an introduction`,
     titleAbout: (name: string) => `Introduce ${name}`,
     whoTitle: 'Who are you introducing?',
     whoBody: 'Pick your single friend. You tell us a little about them next.',
@@ -234,7 +255,7 @@ export const copy = {
     whoSim: 'Made-up contacts for the demo. In the real app these are your own.',
     // The friend's whole job in one line. A tester asked whether friends "post" about someone
     // and then browse for matches. They do neither.
-    job: "You don't browse anyone. You write a line about your friend, then pick people you already know.",
+    job: 'You write a line about your friend, then pick people you already know. You never look through strangers.',
     body: "Tell their future date why they're worth meeting.",
     bodyFor: (name: string, g?: string) => `Two things: a line about ${name}, then anyone you think ${pro(g).subj}'d click with.`,
     // Passed on: this friend does not know the single, so they only pick.
@@ -242,11 +263,11 @@ export const copy = {
     bodyVia: (via: string, name: string, g?: string) => `${name} is a friend of ${via}'s. You don't need to know ${pro(g).obj}. Just pick anyone you think ${pro(g).subj}'d click with.`,
     lineVia: (via: string, name: string) => `What ${via} wrote about ${name}`,
     passTitle: 'Nobody comes to mind?',
-    passBody: (name: string, g?: string) => `Pass it on to a friend who knows more single people. ${name} still gets an intro with a name ${pro(g).subj} can trust.`,
+    passBody: (name: string, g?: string) => `Pass it on to a friend who knows more single people. ${name} still gets an introduction with a name ${pro(g).subj} can trust.`,
     passCta: 'Pass it on',
     passed: 'Passed on',
     passText: (name: string, g: string | undefined, line: string) => `Hey! My friend ${name} is single and on Nudge, a dating app where friends introduce friends. I couldn't think of anyone for ${pro(g).obj}, but you might. Here's what I wrote about ${pro(g).obj}: "${line}" It takes two minutes:`,
-    // Why these two. One tap, so the intro is about the pair and not a line sent to everyone.
+    // Why these two. One tap, so the introduction is about the pair and not a line sent to everyone.
     whyLabel: (pick: string, name: string) => `Why ${pick} and ${name}? Tap one.`,
     whys: [
       { label: 'Same sense of humour', sentence: 'You two have the same sense of humour.' },
@@ -290,7 +311,7 @@ export const copy = {
     ],
     doneStepsVia: (name: string, via: string, n: number) => [
       n > 0 ? `Your ${n === 1 ? 'pick makes' : `${n} picks each make`} a free profile before seeing ${name}. ${name} only meets the ones who say they're interested.` : 'Nobody this time. Thanks for looking.',
-      `${name} sees that the intro came through you and ${via}, so there is always a name to trust.`,
+      `${name} sees that the introduction came through you and ${via}, so there is always a name to trust.`,
       "If two of them hit it off, you'll hear about it. Only if they both agree.",
     ],
     doneCta: "See friends I've introduced",
@@ -303,7 +324,14 @@ export const copy = {
     endedCta: 'Go to Nudge',
     continue: 'Continue',
     yourFriend: 'your friend',
-    job: "You don't browse anyone. You write one line, then invite people you already know.",
+    job: 'You write one line, then invite people you already know. You never look through strangers.',
+    seeTitle: 'What each person sees',
+    see: (name: string) => [
+      `${name === 'your friend' ? 'Your friend sees' : `${name} sees`} your first name and your line, and decides whether to keep it.`,
+      `Anyone you invite sees only that you thought of them. They see ${name === 'your friend' ? 'your friend' : name} after they make their own profile.`,
+      'If anyone says no, Nudge tells nobody. Not you, and not them.',
+    ],
+    starters: (name: string) => (name ? [`The thing about ${name} is`, `Call ${name} when`, `${name} is the friend who`, 'Nobody is better at'] : ['The thing about them is', 'Call them when', "They're the friend who", 'Nobody is better at']),
     friendSteps: (name: string) => [`Write one line about ${name}. It takes a minute.`, `${name === 'your friend' ? 'They read' : `${name} reads`} it first and decides whether to keep it.`, 'Invite anyone you think they should meet. Each one is asked first.'],
     signInWhy: "You'll sign in with your mobile number, so your friend knows the line is really from you. It's free for you. Always.",
     how: (name: string) => `How you know ${name}`,
@@ -325,7 +353,7 @@ export const copy = {
       "If two of them hit it off, you'll hear about it. Only if they both agree.",
     ],
     passTitle: (from: string) => `${from || 'A friend'} thinks you might know someone`,
-    passJob: "You don't write anything and you don't browse anyone. You just invite people you already know.",
+    passJob: 'You write nothing. You just invite people you already know.',
     passSteps: (from: string) => [`${from || 'Your friend'} has a single friend and couldn't think of anyone for them.`, 'You might. Invite any single people you know who could click.', 'Each one is asked first. Nobody is told who said no.'],
     passBody: (name: string) => `Pass this to a friend who knows more single people. ${name === 'your friend' ? 'Your friend' : name} still gets an introduction with a name they can trust.`,
     passText: (name: string) => `Hey! My friend${name ? ` ${name}` : ''} is single and on Nudge, a dating app where friends introduce friends. I couldn't think of anyone, but you might. It takes two minutes and costs you nothing:`,
@@ -363,7 +391,7 @@ export const copy = {
     yesTitle: (name: string) => `Nice. ${name} will hear you're keen.`,
     yesBody: (g?: string) => `If ${pro(g).subj} says hi too, you two can chat. This one's on us.`,
     noTitle: 'No problem.',
-    noBody: (name: string) => `${name} won't be told why. Want someone who is your type? Ask your own friends. Your first intro from them is free too.`,
+    noBody: (name: string) => `${name} won't be told why. Want someone who is your type? Ask your own friends. Your first introduction from them is free too.`,
     ask: 'Ask my friends',
     explore: 'Look around Nudge',
   },
@@ -390,7 +418,7 @@ export const copy = {
   },
 
   m5: {
-    title: 'Your intro worked',
+    title: 'Your introduction worked',
     body: (a: string, b: string) => `${a} and ${b} went on a date. They both said it was great.`,
     note: 'They both agreed to tell you. That is the only reason you are seeing this.',
     cta: 'Introduce another friend',
@@ -398,7 +426,7 @@ export const copy = {
   },
 
   intros: {
-    heading: (n: number) => (n === 1 ? '1 intro from your friends' : `${n} intros from your friends`),
+    heading: (n: number) => (n === 1 ? '1 introduction from your friends' : `${n} introductions from your friends`),
     sub: 'No rush. Go at your own pace.',
     freeSub: "Your first one's on us. Join to see the rest.",
     // Names the friends who have more waiting: "Tom has 2 more for you, Priya has 1."
@@ -410,20 +438,20 @@ export const copy = {
     counter: (n: number, of: number) => `${n} of ${of}`,
     nextShort: 'Next',
     prevShort: 'Back',
-    next: 'Next intro',
-    previous: 'Previous intro',
+    next: 'Next introduction',
+    previous: 'Previous introduction',
     askMore: 'Ask more friends',
     why: (reason: string) => `Why you two: ${reason.toLowerCase()}`,
     privacy: (friend: string) => `Passing is private. ${friend} never sees what you choose.`,
     empty: "That's everyone for now. Time to nudge more friends.",
     more: 'Meet more people: ask more friends',
     seeProfile: 'See full profile',
-    locked: 'Your intros start once your friends have introduced you.',
-    lockedSub: 'Until then nobody sees you, and you see nobody. Each intro will look like this.',
+    locked: 'Your introductions start once your friends have introduced you.',
+    lockedSub: 'Until then nobody sees you, and you see nobody. Each introduction will look like this.',
     lockedCta: 'Ask your friends',
     // Before joining: the friend's line is the tease. Names and faces stay hidden, including
-    // the name of the friend who introduced them, so nobody can go around Nudge to get the intro.
-    paywallHeading: (n: number) => (n === 1 ? '1 intro is waiting for you' : `${n} intros are waiting for you`),
+    // the name of the friend who introduced them, so nobody can go around Nudge to get the introduction.
+    paywallHeading: (n: number) => (n === 1 ? '1 introduction is waiting for you' : `${n} introductions are waiting for you`),
     paywallSub: "Here's what a friend says about each. Join to see who they are.",
     paywallChip: 'Name and face unlock when you join',
     paywallPill: (friend: string) => `${friend} has someone for you`,
@@ -451,7 +479,7 @@ export const copy = {
       `If your friend joins, we ask ${name}. ${pro(g).Subj} sees your friend first and decides.`,
       `${name} is never told that you passed.`,
     ],
-    sentCta: 'Back to intros',
+    sentCta: 'Back to introductions',
     notedTitle: 'Noted.',
     notedBody: (name: string) => `${name} won't know. Nobody is told why.`,
   },
@@ -464,9 +492,10 @@ export const copy = {
     // The struck-through price is the price to come, not a past price, and the line says so.
     launchNote: (n: number, regular: string) => `50% off for the first ${n} members. Then ${regular}.`,
     price: () => "One payment. No monthly fee and no time limit. Your membership lasts until you've met your match.",
-    ticks: ['See every intro your friends have for you, and say hi to any of them', 'No time limit. It lasts until you meet your match', "No monthly fee to remind you you're single", 'Introducing friends stays free forever'],
+    ticks: ['See every introduction your friends have for you, and say hi to any of them', 'No time limit. It lasts until you meet your match', "No monthly fee to remind you you're single", 'Introducing friends stays free forever'],
     pay: (price: string) => `Pay ${price} once`,
     guaranteeLink: 'How the guarantee works',
+    firstFree: 'Your first introduction is free. This unlocks everyone else your friends have for you.',
     terms: 'Terms of use',
     privacy: 'Privacy policy',
     notNow: 'Not now',
@@ -498,7 +527,7 @@ export const copy = {
     tell: (via: string) => `Let ${via} know you matched?`,
     tellNote: (gender: string) => `${subject(gender)} only hears if you both agree. ${subject(gender)} never sees your chats.`,
     chat: 'Start chatting',
-    back: 'Back to intros',
+    back: 'Back to introductions',
   },
 
   chat: {
@@ -552,7 +581,7 @@ export const copy = {
     join: 'Join',
     cardPreview: 'This is the card their friend sees, only after you say yes.',
     membership: 'Membership',
-    free: "Not a member yet. Your first intro's on us.",
+    free: "Not a member yet. Your first introduction is on us.",
     paid: (price: string) => `Member. ${price} paid once.`,
     theme: 'Dark mode',
     signOut: 'Sign out',

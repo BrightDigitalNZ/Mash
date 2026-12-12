@@ -7,5 +7,5 @@ import { PitchScreen } from '@/components/PitchScreen';
 import { copy } from '@/lib/copy';
 
 export default function FriendIntro() {
-  return <PitchScreen {...copy.friendIntro} numbered onCta={() => router.push('/introduce')} />;
+  return <PitchScreen {...copy.friendIntro} onCta={() => router.push('/introduce')} />;
 }

@@ -46,7 +46,9 @@ const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+/.exec(s)?.[0];
 const zoe = await person('Zoe'); const bel = await person('Bel'); const abe = await person('Abe'); const cal = await person('Cal');
 
 // --- Zoe starts it herself ---------------------------------------------------------------
-await zoe.go('/'); await zoe.tap('Introduce a friend'); await zoe.tap('Get started');
+await zoe.go('/'); await zoe.tap('I have a single friend');
+check('Zoe is told what each person will see before she starts', (await zoe.text()).includes('Your friend sees it first.') && (await zoe.text()).includes('Free for you. Always.'));
+await zoe.tap('Get started');
 check('Zoe is told what she is about to do before signing in', (await zoe.text()).includes('Write one line about your friend'));
 await zoe.tap('Continue', { exact: true }); await zoe.signIn(rnd());
 await zoe.page.getByLabel('Your first name').fill('Zoe');
@@ -118,14 +120,14 @@ for (const [who, link, first] of [[abe, meetAbe, 'Abe'], [cal, meetCal, 'Cal']])
 
 // --- Bel: one free, one locked ---------------------------------------------------------------------
 await bel.go('/intros');
-check('Bel sees two introductions', await bel.waitFor('2 intros from your friends'));
+check('Bel sees two introductions', await bel.waitFor('2 introductions from your friends'));
 check('the first is free and named', (await bel.text()).includes('Abe, 3'));
 await bel.tap('Next intro', { wait: 1000 });
 const lockedText = await bel.text();
 check('the second has no name and no face', !lockedText.includes('Cal') && lockedText.includes('Name and face unlock when you join'));
 await bel.shot('13-bel-locked');
 await bel.tap('See who they are', { wait: 1000 });
-check('Bel is shown the launch price', bel.path() === '/membership' && (await bel.text()).includes('LAUNCH PRICE') && (await bel.text()).includes('$49'));
+check('Bel is shown the launch price with the refund condition beside it', bel.path() === '/membership' && (await bel.text()).includes('LAUNCH PRICE') && (await bel.text()).includes('$49') && (await bel.text()).includes('If nobody says yes back, you get your $49 back.'));
 await bel.tap('Pay $49 once', { wait: 1500 });
 check('with no payment set up yet, she is told nothing was charged', (await bel.text()).includes('Nothing was charged'));
 await bel.tap('Continue', { exact: true, wait: 1200 });
@@ -142,8 +144,8 @@ check('Abe still just sees that he said hi', (await abe.text()).includes('You sa
 // --- sign out and back in ---------------------------------------------------------------------------
 await bel.go('/me'); await bel.tap('Sign out', { wait: 2000 });
 check('Bel is signed out', bel.path() === '/' && (await bel.text()).includes("I'm single"));
-check('the welcome screen offers a way back in', (await bel.text()).includes('Already on Nudge? Sign in'));
-await bel.tap('Already on Nudge? Sign in', { role: 'link' }); await bel.signIn(belNumber, false);
+check('the welcome screen offers a way back in', await bel.page.getByRole('button', { name: 'Sign in', exact: true }).count() === 1);
+await bel.tap('Sign in', { exact: true }); await bel.signIn(belNumber, false);
 await bel.page.waitForTimeout(1500);
 check('Bel signs back in without being asked her date of birth again, and goes straight to her introductions', bel.path() === '/intros' && !(await bel.text()).includes('date of birth'), bel.path());
 await bel.go('/me'); check('her membership status is shown', (await bel.waitFor('Not a member yet')));

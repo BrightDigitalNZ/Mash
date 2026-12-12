@@ -13,6 +13,10 @@ export const config = {
   // While true, the sign-in code is returned to the caller instead of being texted.
   // For development and automated tests only. Must be off in production.
   devCodes: flag(env.DEV_CODES),
+  // Closed testing, before a text message provider is connected. Someone who gives this
+  // code on the sign-in screen is shown their sign-in code instead of being texted it.
+  // Anyone without it cannot sign in at all. Remove it once texts are switched on.
+  testAccessKey: env.TEST_ACCESS_KEY ?? '',
   // While true, a suggested pair that fits both people's preferences is shown without a
   // person at Nudge checking it first. The pilot plan is to check each one by hand.
   autoApprove: flag(env.AUTO_APPROVE),
@@ -29,7 +33,7 @@ export const config = {
   sessionDays: 90,
   codeMinutes: 10,
   maxPhotos: 12,
-  maxPhotoBytes: 6 * 1024 * 1024,
+  maxPhotoBytes: 3 * 1024 * 1024,
   maxMeetInvitesPerLine: 10,
   consentVersion: env.CONSENT_VERSION ?? '2026-12-02',
   sms: { accountSid: env.TWILIO_ACCOUNT_SID ?? '', authToken: env.TWILIO_AUTH_TOKEN ?? '', from: env.TWILIO_FROM ?? '' },

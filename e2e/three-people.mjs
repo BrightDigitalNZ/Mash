@@ -49,15 +49,25 @@ const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+/.exec(s)?.[0];
 const mia = await person('Mia'); const tom = await person('Tom'); const leo = await person('Leo');
 
 // --- Mia signs up and asks a friend -----------------------------------------------------
-await mia.go('/');
+await mia.go('/'); await mia.page.waitForTimeout(1500); await mia.shot('00-welcome');
+{ const t = await mia.text(); const fits = await mia.page.evaluate(() => [...document.querySelectorAll('[role=button]')].filter((b) => /single/.test(b.getAttribute('aria-label') || '')).every((b) => { const r = b.getBoundingClientRect(); return r.bottom <= window.innerHeight && r.top >= 0; }));
+check('the first screen says how it works before asking for anything', t.includes('You ask a friend to set you up.') && t.includes('They introduce you to someone they know.') && t.includes('You each say yes or no, in private.'));
+check('each button says who you are and what you get', t.includes("I'm single") && t.includes('Ask my friends to set me up') && t.includes('I have a single friend') && t.includes('Set them up with someone I know'));
+check('the price is on the first screen', t.includes('Your first introduction is free. After that, $49 once. No subscription.'));
+check('both buttons are on screen without scrolling', fits); }
 check('no prototype banner in the live app', !(await mia.text()).includes('Prototype') && !(await mia.text()).includes('Give feedback any time'));
-await mia.tap("I'm single"); await mia.tap('Get started');
+await mia.tap("I'm single");
+check('before signing up, Mia is told who can see her, what a no means and what it costs', (await mia.text()).includes('Nobody can look you up.') && (await mia.text()).includes('A "no" stays private.') && (await mia.text()).includes('you get your $49 back'));
+await mia.shot('00b-before-you-start'); await mia.tap('Get started');
 check('Mia is asked to sign in', mia.path() === '/signup/phone');
 await mia.signIn(rnd());
 check('Mia lands on the basics after creating her account', mia.path() === '/signup/about');
 await mia.basics('Mia', 'Woman', 'Men');
 check('Mia reaches Ask your friends', mia.path() === '/signup/friends', mia.path());
-await mia.tap('Ask a friend', { wait: 1500 });
+check('Mia is told to ask in person first, and given the words', (await mia.text()).includes('Ask them out loud first') && (await mia.text()).includes('Can I send you a link?'));
+await mia.page.getByLabel("Your friend's first name").fill('Tom');
+await mia.tap('Send Tom their link', { wait: 1500 });
+check('Mia\'s list names the friend each link went to', (await mia.text()).includes('Tom') && (await mia.text()).includes('Sent'));
 const askLink = linkIn(await mia.clip());
 check('Mia gets a private link carrying only a code', !!askLink && !/Mia|woman|men/i.test(askLink.split('#')[1]), askLink ? askLink.replace(/c=.{6}.*/, 'c=…') : 'no link');
 await mia.shot('01-mia-asked');
@@ -68,6 +78,7 @@ check('Tom sees who is asking before signing in', (await tom.text()).includes('M
 await tom.tap('Continue', { exact: true });
 await tom.signIn(rnd());
 check('Tom comes back to the same request after signing in', tom.path() === '/introduce' && (await tom.text()).includes('Mia asked you for an intro'), tom.path());
+check('Tom is shown what each person will see, and what a no means', (await tom.text()).includes('What each person sees') && (await tom.text()).includes('If anyone says no, Nudge tells nobody.'));
 await tom.page.getByLabel('Your first name').fill('Tom');
 await tom.page.getByLabel('How you know Mia').fill('Flatmates, 3 years');
 await tom.page.getByLabel('Your line about Mia').fill('Best cook I know. Terrible at karaoke.');

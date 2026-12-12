@@ -176,6 +176,19 @@ export function TextLink({ label, onPress, muted }: { label: string; onPress: ()
 }
 
 // Round icon buttons under an intro card ("Not for me" / "Say hi"). Always buttons, never swipes.
+// A choice with two lines: who you are, then what you get by tapping.
+export function ChoiceButton({ title, sub, onPress, variant = 'primary' }: { title: string; sub: string; onPress: () => void; variant?: 'primary' | 'secondary' }) {
+  const { c } = useTheme();
+  const filled = variant === 'primary';
+  const fg = filled ? c.primaryText : c.secondaryText;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}. ${sub}`} style={({ pressed }) => [{ minHeight: 62, borderRadius: 22, paddingVertical: 9, paddingHorizontal: spacing.xl, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? c.primaryBg : 'transparent', borderWidth: filled ? 0 : 1.5, borderColor: c.secondaryBorder, opacity: pressed ? 0.8 : 1 }]}>
+      <RNText style={[type.button, { color: fg }]}>{title}</RNText>
+      <RNText style={[type.caption, { color: fg, opacity: 0.78, fontSize: 14, lineHeight: 18 }]}>{sub}</RNText>
+    </Pressable>
+  );
+}
+
 export function RoundButton({ glyph, label, onPress, accent, size = 60 }: { glyph: string; label: string; onPress: () => void; accent?: boolean; size?: number }) {
   const { c } = useTheme();
   return (

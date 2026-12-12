@@ -57,6 +57,8 @@ export default function Membership() {
           </View>
           <T v="heading" style={{ marginTop: 2 }}>{copy.membership.promise}</T>
           <T v="captionStrong" color={c.accent} style={{ marginTop: 8 }}>{copy.membership.launchNote(LAUNCH_MEMBERS, REGULAR_PRICE_LABEL)}</T>
+          <T v="caption" style={{ marginTop: 8 }}>{copy.offer.refund(PRICE_LABEL)}</T>
+          <T v="caption" muted style={{ marginTop: 6 }}>{copy.membership.firstFree}</T>
           <T muted style={{ marginTop: 8 }}>{copy.membership.price()}</T>
         </Card>
         <TextLink label={copy.membership.guaranteeLink} onPress={() => router.push('/guarantee')} />

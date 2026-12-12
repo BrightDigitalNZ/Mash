@@ -24,6 +24,9 @@ export default function Phone() {
   const [dob, setDob] = useState({ d: '', m: '', y: '' });
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Closed testing: the server asks for a tester code until text messages are switched on.
+  const [needKey, setNeedKey] = useState(false);
+  const [accessKey, setAccessKey] = useState('');
 
   const digits = number.replace(/\D/g, '').replace(/^0+/, '');
   const phone = prefix + digits;
@@ -33,11 +36,14 @@ export default function Phone() {
   const send = async () => {
     setBusy(true); setErr(null);
     try {
-      const out = await account.start(phone);
+      const out = await account.start(phone, accessKey.trim() || undefined);
       // A test server hands the code back so it can be tried without a phone.
       if (out.devCode) setCode(out.devCode);
       setStep('code');
-    } catch (e) { setErr(sayError(e)); } finally { setBusy(false); }
+    } catch (e) {
+      if (e instanceof ApiError && e.code === 'test_access_needed') { setErr(needKey ? sayError(e) : null); setNeedKey(true); }
+      else setErr(sayError(e));
+    } finally { setBusy(false); }
   };
   const verify = async () => {
     setBusy(true); setErr(null);
@@ -60,12 +66,13 @@ export default function Phone() {
 
   if (step === 'phone') {
     return (
-      <Screen back footer={<Button label={copy.phone.send} disabled={digits.length < 7} loading={busy} onPress={send} />}>
+      <Screen back footer={<Button label={copy.phone.send} disabled={digits.length < 7 || (needKey && accessKey.trim().length < 3)} loading={busy} onPress={send} />}>
         <Stack gap={16}>
           <T v="title">{copy.phone.title}</T>
           <T muted>{copy.phone.body}</T>
           <Row wrap>{CODES.map((x) => <Chip key={x.v} label={x.label} selected={prefix === x.v} onPress={() => setPrefix(x.v)} />)}</Row>
           <Field label={copy.phone.number} value={number} onChangeText={setNumber} keyboardType="phone-pad" autoComplete="tel" placeholder="21 123 4567" maxLength={16} />
+          {needKey ? <Field label={copy.phone.tester} value={accessKey} onChangeText={setAccessKey} autoCapitalize="none" autoCorrect={false} maxLength={60} hint={copy.phone.testerHint} /> : null}
           {err ? <T v="caption" color={c.danger}>{err}</T> : null}
         </Stack>
       </Screen>
@@ -75,7 +82,7 @@ export default function Phone() {
     <Screen back={() => { setStep('phone'); setNeedDob(false); setErr(null); }} footer={<Button label={needDob ? copy.phone.finish : copy.phone.verify} disabled={code.trim().length !== 6 || (needDob && !dobReady)} loading={busy} onPress={verify} />}>
       <Stack gap={16}>
         <T v="title">{needDob ? copy.phone.dobTitle : copy.phone.codeTitle}</T>
-        <T muted>{needDob ? copy.phone.dobBody : copy.phone.codeBody(phone)}</T>
+        <T muted>{needDob ? copy.phone.dobBody : needKey ? copy.phone.codeShown : copy.phone.codeBody(phone)}</T>
         {needDob ? (
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}><Field label={copy.phone.day} value={dob.d} onChangeText={(t) => setDob({ ...dob, d: t.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={2} placeholder="14" /></View>

@@ -63,16 +63,18 @@ const views = {
   async signIn(m) {
     m.innerHTML = '<div class="narrow"><h2>Team sign-in</h2><p class="muted">Two steps: the code texted to your phone, then the team passphrase.</p>' +
       '<label for="ph">Mobile number, with country code</label><input id="ph" placeholder="+64211234567" autocomplete="tel" />' +
-      '<div class="row" style="margin-top:12px"><button id="send" class="primary">Text me a code</button></div>' +
+      '<label for="tester">Tester code, while texts are switched off</label><input id="tester" autocomplete="off" />' +
+      '<div class="row" style="margin-top:12px"><button id="send" class="primary">Get my code</button></div>' +
       '<div id="step2" hidden><label for="code">Six-digit code</label><input id="code" inputmode="numeric" maxlength="6" />' +
       '<label for="pass">Team passphrase</label><input id="pass" type="password" autocomplete="off" />' +
       '<div class="row" style="margin-top:12px"><button id="go" class="primary">Sign in</button></div></div><p id="msg" class="bad"></p></div>';
-    $('send').onclick = async () => { $('msg').textContent = ''; try { const out = await api('POST', '/auth/start', { phone: $('ph').value }); $('step2').hidden = false; if (out.devCode) $('code').value = out.devCode; } catch (e) { $('msg').textContent = 'Could not send a code. Check the number.'; } };
+    $('send').onclick = async () => { $('msg').textContent = ''; try { const out = await api('POST', '/auth/start', { phone: $('ph').value, accessKey: $('tester').value || undefined }); $('step2').hidden = false; if (out.devCode) $('code').value = out.devCode; } catch (e) { $('msg').textContent = 'Could not send a code. Check the number.'; } };
     $('go').onclick = async () => {
       $('msg').textContent = '';
       try {
         const out = await api('POST', '/auth/verify', { phone: $('ph').value, code: $('code').value });
         token = out.token; key = $('pass').value;
+        await api('POST', '/admin/join').catch(() => {});
         await api('GET', '/admin/summary');
         sessionStorage.setItem('t', token); sessionStorage.setItem('k', key); render();
       } catch (e) { token = ''; key = ''; $('msg').textContent = 'That did not work. Check the code and the passphrase. Only team accounts can sign in here.'; }

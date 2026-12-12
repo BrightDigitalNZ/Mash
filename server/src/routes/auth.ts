@@ -7,14 +7,19 @@ import { one, pool, tx } from '../db.js';
 import { type Env, body, signedIn } from '../http.js';
 import { sendSignInCode } from '../outside.js';
 import type { PersonRow } from '../rules.js';
-import { Fail, ageOn, days, minutes, normalisePhone, randomCode, sha256, sixDigits, validDate } from '../util.js';
+import { Fail, ageOn, days, minutes, normalisePhone, randomCode, sameSecret, sha256, sixDigits, validDate } from '../util.js';
 
 export const auth = new Hono<Env>();
 
 auth.post('/start', async (c) => {
-  const { phone: raw } = await body(c, z.object({ phone: z.string().max(30) }));
+  const { phone: raw, accessKey } = await body(c, z.object({ phone: z.string().max(30), accessKey: z.string().max(100).optional() }));
   const phone = normalisePhone(raw);
   if (!phone) throw new Fail(400, 'phone_not_valid');
+  // Closed testing: with no way to send a text, only someone holding the tester code may go on.
+  const canText = !!(config.sms.accountSid && config.sms.authToken && config.sms.from);
+  const tester = !!config.testAccessKey && !canText;
+  if (tester && !sameSecret(accessKey ?? '', config.testAccessKey)) throw new Fail(403, 'test_access_needed');
+  if (!canText && !tester && !config.devCodes) throw new Fail(403, 'sign_in_closed');
   const recent = await one(`select 1 from login_codes where phone = $1 and created_at > now() - interval '30 seconds'`, [phone]);
   if (recent) throw new Fail(429, 'wait_a_moment');
   const code = sixDigits();
@@ -25,7 +30,7 @@ auth.post('/start', async (c) => {
   );
   await sendSignInCode(phone, code);
   // The answer is the same whether or not the number already has an account.
-  return c.json(config.devCodes ? { sent: true, devCode: code } : { sent: true });
+  return c.json(config.devCodes || tester ? { sent: true, devCode: code } : { sent: true });
 });
 
 auth.post('/verify', async (c) => {

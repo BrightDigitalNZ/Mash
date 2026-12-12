@@ -7,5 +7,5 @@ import { LIVE } from '@/live/api';
 import { useStore } from '@/store';
 
 export default function Hook() {
-  return <PitchScreen {...copy.hook} numbered onCta={() => router.push(LIVE && !useStore.getState().token ? '/signup/phone?next=/signup/about' : '/signup/about')} />;
+  return <PitchScreen {...copy.hook} onCta={() => router.push(LIVE && !useStore.getState().token ? '/signup/phone?next=/signup/about' : '/signup/about')} />;
 }

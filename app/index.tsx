@@ -5,7 +5,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeroVideo } from '@/components/HeroVideo';
-import { Button, FadeToBackground, T, Tagline, Wordmark, useTheme, TextLink } from '@/components/ui';
+import { PRICE_LABEL } from '../config';
+import { ChoiceButton, FadeToBackground, T, Tagline, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { LIVE } from '@/live/api';
 import { setDoor, useToken, useYou } from '@/services';
@@ -37,30 +38,45 @@ export default function Welcome() {
     <View style={{ flex: 1, backgroundColor: c.background }}>
       <View style={styles.hero}>
         <HeroVideo muted={muted} playing={inFront} style={StyleSheet.absoluteFill} />
-        <FadeToBackground height={230} />
-        <Pressable onPress={() => setMuted((m) => !m)} accessibilityRole="button" accessibilityLabel={muted ? copy.welcome.soundOn : copy.welcome.soundOff} hitSlop={8} style={({ pressed }) => [styles.sound, { top: insets.top + 12, opacity: pressed ? 0.7 : 1 }]}>
+        <FadeToBackground height={150} />
+        <Pressable onPress={() => setMuted((m) => !m)} accessibilityRole="button" accessibilityLabel={muted ? copy.welcome.soundOn : copy.welcome.soundOff} hitSlop={8} style={({ pressed }) => [styles.pill, { right: 14, top: insets.top + 12, opacity: pressed ? 0.7 : 1 }]}>
           <Text style={[type.captionStrong, { color: brand.boneBright, fontSize: 13, lineHeight: 17 }]}>{muted ? copy.welcome.soundOn : copy.welcome.soundOff}</Text>
         </Pressable>
+        {LIVE && !token ? (
+          <Pressable onPress={() => router.push('/signup/phone')} accessibilityRole="button" accessibilityLabel={copy.welcome.signIn} hitSlop={8} style={({ pressed }) => [styles.pill, { left: 14, top: insets.top + 12, opacity: pressed ? 0.7 : 1 }]}>
+            <Text style={[type.captionStrong, { color: brand.boneBright, fontSize: 13, lineHeight: 17 }]}>{copy.welcome.signIn}</Text>
+          </Pressable>
+        ) : null}
       </View>
-      <View style={{ paddingHorizontal: spacing.xl, marginTop: -64, paddingBottom: Math.max(insets.bottom, spacing.lg), gap: spacing.sm }}>
-        <View style={{ alignItems: 'center', gap: 6 }}>
-          <Wordmark size={56} />
+      <View style={{ paddingHorizontal: spacing.xl, marginTop: -44, paddingBottom: Math.max(insets.bottom, spacing.md), gap: spacing.sm }}>
+        <View style={{ alignItems: 'center', gap: 4 }}>
+          <Wordmark size={44} />
           <Tagline />
         </View>
-        <View style={{ alignItems: 'center', gap: spacing.md, marginTop: spacing.lg, marginBottom: spacing.xl }}>
-          <T v="title" center>{copy.welcome.pitch}</T>
-          <T v="captionStrong" center color={brand.blush}>{copy.welcome.proof}</T>
+        <View style={{ alignItems: 'center', gap: 2, marginTop: spacing.sm }}>
+          <T v="heading" center>{copy.welcome.pitch}</T>
+          <T center muted>{copy.welcome.proof}</T>
         </View>
-        <Button label={copy.welcome.single} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/hook'); }} />
-        <Button label={copy.welcome.friend} variant="secondary" onPress={() => { setDoor('friend'); router.push('/friend'); }} />
-        {LIVE && !token ? <TextLink label={copy.welcome.signIn} muted onPress={() => router.push('/signup/phone')} /> : null}
+        {/* How it works, before anything is asked for. */}
+        <View style={{ gap: 6, marginVertical: spacing.sm }} accessibilityRole="list">
+          {copy.welcome.steps.map((step, n) => (
+            <View key={step} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: brand.blush, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={[type.captionStrong, { color: brand.olive, fontSize: 12.5, lineHeight: 16 }]}>{n + 1}</Text>
+              </View>
+              <T v="caption" style={{ flex: 1, fontSize: 15, lineHeight: 20 }}>{step}</T>
+            </View>
+          ))}
+        </View>
+        <ChoiceButton title={copy.welcome.single} sub={copy.welcome.singleSub} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/hook'); }} />
+        <ChoiceButton title={copy.welcome.friend} sub={copy.welcome.friendSub} variant="secondary" onPress={() => { setDoor('friend'); router.push('/friend'); }} />
+        <T v="caption" center faint style={{ fontSize: 13, lineHeight: 17 }}>{copy.offer.line(PRICE_LABEL)}</T>
       </View>
-
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { flex: 1, minHeight: 220, overflow: 'hidden', backgroundColor: brand.black },
-  sound: { position: 'absolute', right: 14, minHeight: 36, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: 'rgba(15,16,14,0.62)', alignItems: 'center', justifyContent: 'center' },
+  hero: { flex: 1, minHeight: 90, overflow: 'hidden', backgroundColor: brand.black },
+  pill: { position: 'absolute', minHeight: 36, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: 'rgba(15,16,14,0.62)', alignItems: 'center', justifyContent: 'center' },
 });

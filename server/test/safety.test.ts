@@ -273,3 +273,44 @@ test('the staff tool needs the team passphrase as a second step', async () => {
   assert.ok(html.includes('Team sign-in') && !html.includes(kane.phone) && !html.includes(kane.id));
   assert.match(page.headers.get('content-security-policy') ?? '', /default-src 'none'/);
 });
+
+test('closed testing: only someone with the tester code can get a sign-in code', async () => {
+  config.devCodes = false;
+  config.testAccessKey = 'olive blush circle';
+  try {
+    const phone = '+64215557001';
+    const none = await call('POST', '/auth/start', { body: { phone } });
+    assert.equal(none.status, 403);
+    assert.equal(none.json.error, 'test_access_needed');
+    assert.equal((await call('POST', '/auth/start', { body: { phone, accessKey: 'a guess' } })).status, 403);
+    const ok = await call('POST', '/auth/start', { body: { phone, accessKey: ' Olive Blush Circle ' } });
+    assert.equal(ok.status, 200);
+    assert.match(ok.json.devCode, /^\d{6}$/);
+    assert.equal((await call('POST', '/auth/verify', { body: { phone, code: ok.json.devCode, dateOfBirth: '1990-04-04' } })).status, 200);
+  } finally {
+    config.testAccessKey = '';
+  }
+  // With no tester code and no way to send a text, sign-in is closed to everyone.
+  try {
+    assert.equal((await call('POST', '/auth/start', { body: { phone: '+64215557002' } })).json.error, 'sign_in_closed');
+  } finally {
+    config.devCodes = true;
+  }
+});
+
+test('giving the team passphrase after signing in makes someone part of the team', async () => {
+  const who = await join('Nell', { single: false });
+  const { app } = await import('./helpers.js');
+  config.staffKey = 'four words kept secret';
+  try {
+    const wrong = await app.request('/admin/join', { method: 'POST', headers: { Authorization: `Bearer ${who.token}`, 'X-Staff-Key': 'not it' } });
+    assert.equal(wrong.status, 404);
+    assert.equal((await app.request('/admin/summary', { headers: { Authorization: `Bearer ${who.token}`, 'X-Staff-Key': 'four words kept secret' } })).status, 404);
+    const right = await app.request('/admin/join', { method: 'POST', headers: { Authorization: `Bearer ${who.token}`, 'X-Staff-Key': 'four words kept secret' } });
+    assert.equal(right.status, 200);
+    assert.equal((await app.request('/admin/summary', { headers: { Authorization: `Bearer ${who.token}`, 'X-Staff-Key': 'four words kept secret' } })).status, 200);
+    assert.equal((await app.request('/admin/join', { method: 'POST', headers: { 'X-Staff-Key': 'four words kept secret' } })).status, 401);
+  } finally {
+    config.staffKey = '';
+  }
+});

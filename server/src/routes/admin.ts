@@ -8,9 +8,19 @@ import { config } from '../config.js';
 import { one, pool, q, tx } from '../db.js';
 import { type Env, body, signedIn, staffOnly, uuid } from '../http.js';
 import { type PersonRow, age, fits } from '../rules.js';
-import { Fail } from '../util.js';
+import { Fail, sameSecret } from '../util.js';
 
 export const admin = new Hono<Env>();
+
+// Joining the team. A signed-in person who gives the team passphrase becomes staff. This
+// is how the first member of the team gets in, with no need to touch the database.
+admin.post('/join', signedIn, async (c) => {
+  if (!config.staffKey || !sameSecret(c.req.header('x-staff-key') ?? '', config.staffKey)) throw new Fail(404, 'not_found');
+  await pool.query(`update people set role = 'staff' where id = $1`, [c.get('me').id]);
+  await pool.query('insert into staff_audit (staff_id, action, subject_type, subject_id, reason) values ($1, $2, $3, $4, $5)', [c.get('me').id, 'joined the team', 'person', c.get('me').id, 'gave the team passphrase']);
+  return c.json({ ok: true });
+});
+
 admin.use('*', signedIn, staffOnly);
 
 const log = (staff: string, action: string, type: string, id: string | null, reason = '') =>

@@ -60,6 +60,7 @@ export type State = {
   lines: Record<string, { by: string; how: string; line: string }[]>;
   introMeta: Record<string, IntroMeta>;
   asks: Ask[];                                // links this person has sent
+  askLabels: Record<string, string>;          // the friend each link went to. Kept on this phone only.
   pendingLink: { kind: 'ask' | 'join' | 'meet'; code: string } | null; // a link opened before signing in
   serverMe: ServerMe | null;
 };
@@ -105,6 +106,7 @@ export const initialState: State = {
   lines: {},
   introMeta: {},
   asks: [],
+  askLabels: {},
   pendingLink: null,
   serverMe: null,
 };

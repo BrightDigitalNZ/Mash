@@ -71,7 +71,7 @@ export function sync(opts: { adoptDraft?: boolean } = {}): Promise<void> {
 
 // --- the account: things only the live app does ---------------------------------------
 export const account = {
-  start: (phone: string) => api<{ sent: boolean; devCode?: string }>('POST', '/auth/start', { phone }),
+  start: (phone: string, accessKey?: string) => api<{ sent: boolean; devCode?: string }>('POST', '/auth/start', { phone, ...(accessKey ? { accessKey } : {}) }),
   async verify(phone: string, code: string, dateOfBirth?: string) {
     const out = await api<{ token: string; isNew: boolean }>('POST', '/auth/verify', { phone, code, dateOfBirth });
     patch({ token: out.token });
