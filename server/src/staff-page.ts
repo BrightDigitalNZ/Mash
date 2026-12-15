@@ -1,6 +1,6 @@
 // The team's page, as one self-contained document. No outside scripts, fonts or trackers.
 // It keeps the sign-in only for as long as the browser tab is open.
-export const staffPage = /* html */ `<!doctype html>
+export const staffPage = (appUrl: string) => /* html */ `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -50,6 +50,7 @@ async function api(method, path, body) {
 function signOut() { sessionStorage.clear(); token = ''; key = ''; render(); }
 $('out').onclick = signOut;
 
+const APP = ${JSON.stringify(appUrl)};
 const TABS = ['Numbers', 'Pairs to check', 'Reports', 'People', 'Photos', 'Feedback', 'Who looked at what'];
 function nav() {
   $('nav').innerHTML = token ? TABS.map((t) => '<button class="' + (t === tab ? 'on' : '') + '" data-tab="' + t + '">' + t + '</button>').join('') : '';
@@ -61,23 +62,56 @@ const REASON = 'Why are you opening this? It is written to the log.';
 
 const views = {
   async signIn(m) {
-    m.innerHTML = '<div class="narrow"><h2>Team sign-in</h2><p class="muted">Two steps: the code texted to your phone, then the team passphrase.</p>' +
-      '<label for="ph">Mobile number, with country code</label><input id="ph" placeholder="+64211234567" autocomplete="tel" />' +
-      '<label for="tester">Tester code, while texts are switched off</label><input id="tester" autocomplete="off" />' +
+    m.innerHTML = '<div class="narrow"><h2>Team sign-in</h2>' +
+      '<p class="muted">This page is for the Nudge team. To use the app itself, go to <a href="' + APP + '" style="color:var(--pink)">' + APP.replace('https://', '') + '</a>.</p>' +
+      '<label for="cc">Country</label><select id="cc"><option value="+64">New Zealand +64</option><option value="+61">Australia +61</option><option value="+44">United Kingdom +44</option><option value="+1">United States +1</option></select>' +
+      '<label for="ph">Mobile number</label><input id="ph" placeholder="21 123 4567" inputmode="tel" autocomplete="tel" />' +
+      '<label for="tester">Tester code</label><input id="tester" autocomplete="off" autocapitalize="none" />' +
+      '<p class="muted" style="font-size:14px;margin:6px 0 0">Texts are switched off during testing. The tester code is the short phrase the team was given. With it, your sign-in code is filled in for you.</p>' +
       '<div class="row" style="margin-top:12px"><button id="send" class="primary">Get my code</button></div>' +
       '<div id="step2" hidden><label for="code">Six-digit code</label><input id="code" inputmode="numeric" maxlength="6" />' +
+      '<div id="dobrow" hidden><label>Date of birth, to create your account</label><div class="row"><input id="dd" placeholder="Day" inputmode="numeric" maxlength="2" style="width:90px" /><input id="mm" placeholder="Month" inputmode="numeric" maxlength="2" style="width:90px" /><input id="yy" placeholder="Year" inputmode="numeric" maxlength="4" style="width:120px" /></div></div>' +
       '<label for="pass">Team passphrase</label><input id="pass" type="password" autocomplete="off" />' +
       '<div class="row" style="margin-top:12px"><button id="go" class="primary">Sign in</button></div></div><p id="msg" class="bad"></p></div>';
-    $('send').onclick = async () => { $('msg').textContent = ''; try { const out = await api('POST', '/auth/start', { phone: $('ph').value, accessKey: $('tester').value || undefined }); $('step2').hidden = false; if (out.devCode) $('code').value = out.devCode; } catch (e) { $('msg').textContent = 'Could not send a code. Check the number.'; } };
-    $('go').onclick = async () => {
+    // The number as the server wants it: country code, then the digits with any leading 0 dropped.
+    const phone = () => { const raw = $('ph').value.trim(); if (raw.startsWith('+')) return raw.replace(/[^+\d]/g, ''); return $('cc').value + raw.replace(/\D/g, '').replace(/^0+/, ''); };
+    const WHY = {
+      test_access_needed: 'Type the tester code first. If you typed one, it is not right.',
+      phone_not_valid: 'That number does not look right. Type it without the country code, like 21 123 4567.',
+      wait_a_moment: 'A code was just made for this number. Wait 30 seconds and try again.',
+      slow_down: 'Too many tries. Give it a minute.',
+      sign_in_closed: 'Sign-in is not open yet.',
+      code_not_valid: 'That code is not right, or it has run out. Tap "Get my code" again.',
+      date_of_birth_not_valid: 'That date does not look right.',
+      adults_only: 'Nudge is for people aged 18 and over.',
+      account_suspended: 'This account is suspended.',
+    };
+    const say = (e, fallback) => { $('msg').textContent = WHY[e.message] || fallback; };
+    $('send').onclick = async () => {
       $('msg').textContent = '';
       try {
-        const out = await api('POST', '/auth/verify', { phone: $('ph').value, code: $('code').value });
-        token = out.token; key = $('pass').value;
+        const out = await api('POST', '/auth/start', { phone: phone(), accessKey: $('tester').value.trim() || undefined });
+        $('step2').hidden = false;
+        if (out.devCode) $('code').value = out.devCode;
+      } catch (e) { say(e, 'Could not get a code. Check your connection and try again.'); }
+    };
+    $('go').onclick = async () => {
+      $('msg').textContent = '';
+      const dob = $('dobrow').hidden ? undefined : $('yy').value.padStart(4, '0') + '-' + $('mm').value.padStart(2, '0') + '-' + $('dd').value.padStart(2, '0');
+      let out;
+      try { out = await api('POST', '/auth/verify', { phone: phone(), code: $('code').value.trim(), dateOfBirth: dob }); }
+      catch (e) {
+        // A number with no account yet: the code was right, so ask for the one thing missing.
+        if (e.message === 'date_of_birth_needed') { $('dobrow').hidden = false; $('msg').textContent = 'This number is new. Add your date of birth and tap "Sign in" again.'; }
+        else say(e, 'That did not work. Tap "Get my code" and try again.');
+        return;
+      }
+      token = out.token; key = $('pass').value;
+      try {
         await api('POST', '/admin/join').catch(() => {});
         await api('GET', '/admin/summary');
         sessionStorage.setItem('t', token); sessionStorage.setItem('k', key); render();
-      } catch (e) { token = ''; key = ''; $('msg').textContent = 'That did not work. Check the code and the passphrase. Only team accounts can sign in here.'; }
+      } catch (e) { token = ''; key = ''; $('msg').textContent = 'The team passphrase is not right. Your code was fine: tap "Get my code" again, then retype the passphrase.'; }
     };
   },
   async 'Numbers'(m) {

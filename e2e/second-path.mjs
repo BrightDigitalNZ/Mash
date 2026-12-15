@@ -149,8 +149,8 @@ check('Abe still just sees that he said hi', (await abe.text()).includes('You sa
 // --- sign out and back in ---------------------------------------------------------------------------
 await bel.go('/me'); await bel.tap('Sign out', { wait: 2000 });
 check('Bel is signed out', bel.path() === '/' && (await bel.text()).includes("I'm single"));
-check('the welcome screen offers a way back in', await bel.page.getByRole('button', { name: 'Sign in', exact: true }).count() === 1);
-await bel.tap('Sign in', { exact: true }); await bel.signIn(belNumber, false);
+check('the welcome screen offers a way back in', (await bel.text()).includes('Already on Nudge? Sign in'));
+await bel.tap('Already on Nudge? Sign in', { role: 'link' }); await bel.signIn(belNumber, false);
 await bel.page.waitForTimeout(1500);
 check('Bel signs back in without being asked her date of birth again, and goes straight to her introductions', bel.path() === '/intros' && !(await bel.text()).includes('date of birth'), bel.path());
 await bel.go('/me'); check('her membership status is shown', (await bel.waitFor('Not a member yet')));

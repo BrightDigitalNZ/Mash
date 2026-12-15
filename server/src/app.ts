@@ -31,7 +31,7 @@ export function createApp() {
   // for everything, and the server answers only to a signed-in member of the team.
   app.get('/staff', (c) => {
     c.header('Content-Security-Policy', "default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
-    return c.html(staffPage);
+    return c.html(staffPage(config.appUrl));
   });
   app.route('/auth', auth);
   app.route('/me', me);

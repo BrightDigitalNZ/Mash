@@ -19,14 +19,12 @@ export const copy = {
   // someone who has never used a dating app would use. Each button says who you are, then
   // what tapping it gets you.
   welcome: {
-    pitch: "Your friends know who you'd click with.",
-    proof: 'Nudge lets them introduce you.',
     steps: ['You ask a friend to set you up.', 'They introduce you to someone they know.', 'You each say yes or no, in private.'],
     single: "I'm single",
     singleSub: 'Ask my friends to set me up',
     friend: 'I have a single friend',
     friendSub: 'Set them up with someone I know',
-    signIn: 'Sign in',
+    signIn: 'Already on Nudge? Sign in',
     soundOn: 'Play music',
     soundOff: 'Mute',
   },
