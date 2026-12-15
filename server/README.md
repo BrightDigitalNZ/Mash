@@ -52,7 +52,7 @@ npm test
 
 ## Where it runs now
 
-On Vercel, as the project `nudge-api`, in the Sydney region. `api/index.ts` is the entry point and `vercel.json` sends every address to it. The database is brought up to date the first time a copy of the server wakes. Settings live in the project's environment variables, never in this repository.
+On Vercel, as the project `nudge-api`, set to the Sydney region. The database is Neon Postgres, named `nudge-db`, on Neon's free plan, in Sydney. It was added through Vercel's marketplace, so its connection settings arrive in the project automatically. `api/index.ts` is the entry point and `vercel.json` sends every address to it. The database is brought up to date the first time a copy of the server wakes. Settings live in the project's environment variables, never in this repository.
 
 Closed testing: `TEST_ACCESS_KEY` is set and no text provider is connected. Someone who types that code on the sign-in screen is shown their sign-in code. Anyone without it cannot sign in. Testers who hold the code could sign in as each other's number, so keep the group small and remove the setting when texts are switched on.
 
@@ -77,8 +77,7 @@ These need accounts or decisions only the founders can make. None is done.
 
 | Needed | Why | Setting |
 |---|---|---|
-| A host for this server, in Australia or New Zealand if possible | It has to run somewhere | `Dockerfile` is provided |
-| A managed PostgreSQL database with daily backups | Where everything is kept | `DATABASE_URL` |
+| Check the database plan before the pilot | The free plan is for testing. Confirm backups and limits before real members join | Neon, in the Vercel dashboard |
 | A text message provider (Twilio is wired in) | Nobody can sign in without a code | `TWILIO_*` |
 | `STAFF_KEY` and `PHOTO_SECRET`, long and random | The team's second step, and photo addresses | same names |
 | `DEV_CODES=0` | Otherwise anyone can read sign-in codes | `DEV_CODES` |

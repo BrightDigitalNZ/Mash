@@ -64,13 +64,13 @@ We do not use your information for advertising. We do not sell it. We do not use
 
 ## 6. Who we share information with
 
-We use a small number of suppliers to host the service, send sign-in codes and process payments. They act only on our instructions under a written contract. [List of suppliers and countries to be added.]
+We use a small number of suppliers. Vercel, a United States company, runs the app and its server. Neon, a United States company, holds the database. Both act on our instructions under their published terms. [Text message and payment suppliers to be added. Data processing agreements to be confirmed.]
 
 We share information with authorities only when the law requires it. If the business is ever sold, we will tell you before your information moves.
 
 ## 7. Where information is kept
 
-Our main systems are hosted in [country]. Some suppliers process information in other countries. Where they do, we make sure it is protected to a standard comparable to New Zealand law, and we remain responsible for it.
+The database is kept in Sydney, Australia, and the server is set to run there. Both suppliers are United States companies, so some processing may happen in other countries. Where it does, we make sure it is protected to a standard comparable to New Zealand law, and we remain responsible for it.
 
 ## 8. How long we keep it
 

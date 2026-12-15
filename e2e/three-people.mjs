@@ -12,6 +12,8 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require(
 
 const APP = process.env.APP ?? 'http://localhost:4174';
 const shots = process.env.SHOTS ?? '';
+const SLOW = Number(process.env.SLOW ?? 1);
+const TESTER_CODE = process.env.TESTER_CODE ?? '';
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); };
 
@@ -22,8 +24,8 @@ async function person(name) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const text = () => page.evaluate(() => document.body.innerText);
-  const tap = async (label, o = {}) => { const el = page.getByRole(o.role ?? 'button', { name: label, exact: o.exact ?? false }).first(); await el.waitFor({ timeout: 10000 }); await el.click(); await page.waitForTimeout(o.wait ?? 500); };
-  const go = async (path) => { await page.goto(path.startsWith('http') ? path : APP + path, { waitUntil: 'networkidle' }); await page.waitForTimeout(700); };
+  const tap = async (label, o = {}) => { const el = page.getByRole(o.role ?? 'button', { name: label, exact: o.exact ?? false }).first(); await el.waitFor({ timeout: 10000 }); await el.click(); await page.waitForTimeout((o.wait ?? 500) * SLOW); };
+  const go = async (path) => { await page.goto(path.startsWith('http') ? path : APP + path, { waitUntil: 'networkidle' }); await page.waitForTimeout(700 * SLOW); };
   const clip = () => page.evaluate(() => navigator.clipboard.readText());
   const shot = (n) => (shots ? page.screenshot({ path: `${shots}/${n}.png` }) : null);
   const waitFor = async (words, ms = 12000) => { const end = Date.now() + ms; while (Date.now() < end) { if ((await text()).includes(words)) return true; await page.waitForTimeout(400); } return false; };
@@ -31,6 +33,8 @@ async function person(name) {
   const signIn = async (number) => {
     await page.getByLabel('Mobile number').fill(number);
     await tap('Text me a code', { wait: 900 });
+    // Closed testing on the published app: the server asks for the tester code first.
+    if (TESTER_CODE && (await text()).includes('Tester code')) { await page.getByLabel('Tester code').fill(TESTER_CODE); await tap('Text me a code', { wait: 1200 }); }
     await tap('Continue', { exact: true, wait: 900 });
     await page.getByLabel('Day').fill('14'); await page.getByLabel('Month').fill('05'); await page.getByLabel('Year').fill('1992');
     await tap('Create my account', { wait: 1500 });
@@ -41,7 +45,8 @@ async function person(name) {
     await page.getByRole('checkbox').first().click();
     await tap('Next', { exact: true, wait: 2000 });
   };
-  return { name, page, text, tap, go, clip, shot, waitFor, signIn, basics, errors, path: () => new URL(page.url()).pathname };
+  const remove = async () => { try { await go('/me'); await tap('Help and legal'); await tap('Delete my account', { role: 'link' }); await tap('Delete everything', { wait: 3000 }); return true; } catch { return false; } };
+  return { name, page, text, tap, go, clip, shot, waitFor, signIn, basics, errors, remove, path: () => new URL(page.url()).pathname };
 }
 const rnd = () => String(2000000 + Math.floor(Math.random() * 7000000));
 const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+/.exec(s)?.[0];
@@ -162,6 +167,7 @@ check('Mia is signed out and back at the start', mia.path() === '/' && (await mi
 await tom.go('/matchmaker'); await tom.page.waitForTimeout(1500);
 check('Mia is gone from Tom\'s Friends tab', !(await tom.text()).includes('Mia'));
 
+if (process.env.CLEANUP) { const gone = [await tom.remove(), await leo.remove()]; check('the test accounts are removed afterwards', gone.every(Boolean)); }
 for (const p of [mia, tom, leo, stranger]) check(`no script errors for ${p.name}`, p.errors.length === 0, p.errors.slice(0, 2).join(' | '));
 console.log(`\n${results.filter(Boolean).length} of ${results.length} checks passed`);
 await browser.close();

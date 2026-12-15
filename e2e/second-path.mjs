@@ -12,6 +12,8 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = require(
 const APP = process.env.APP ?? 'http://localhost:4174';
 const shots = process.env.SHOTS ?? '';
 const PHOTO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'photos', 'you-1.jpg');
+const SLOW = Number(process.env.SLOW ?? 1);
+const TESTER_CODE = process.env.TESTER_CODE ?? '';
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); };
 
@@ -21,14 +23,16 @@ async function person(name) {
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const text = () => page.evaluate(() => document.body.innerText);
-  const tap = async (label, o = {}) => { const el = page.getByRole(o.role ?? 'button', { name: label, exact: o.exact ?? false }).first(); await el.waitFor({ timeout: 10000 }); await el.click(); await page.waitForTimeout(o.wait ?? 500); };
-  const go = async (p) => { await page.goto(p.startsWith('http') ? p : APP + p, { waitUntil: 'networkidle' }); await page.waitForTimeout(700); };
+  const tap = async (label, o = {}) => { const el = page.getByRole(o.role ?? 'button', { name: label, exact: o.exact ?? false }).first(); await el.waitFor({ timeout: 10000 }); await el.click(); await page.waitForTimeout((o.wait ?? 500) * SLOW); };
+  const go = async (p) => { await page.goto(p.startsWith('http') ? p : APP + p, { waitUntil: 'networkidle' }); await page.waitForTimeout(700 * SLOW); };
   const clip = () => page.evaluate(() => navigator.clipboard.readText());
   const shot = (n) => (shots ? page.screenshot({ path: `${shots}/${n}.png` }) : null);
   const waitFor = async (words, ms = 12000) => { const end = Date.now() + ms; while (Date.now() < end) { if ((await text()).includes(words)) return true; await page.waitForTimeout(400); } return false; };
   const signIn = async (number, isNew = true) => {
     await page.getByLabel('Mobile number').fill(number);
     await tap('Text me a code', { wait: 900 });
+    // Closed testing on the published app: the server asks for the tester code first.
+    if (TESTER_CODE && (await text()).includes('Tester code')) { await page.getByLabel('Tester code').fill(TESTER_CODE); await tap('Text me a code', { wait: 1200 }); }
     await tap('Continue', { exact: true, wait: 1200 });
     if (isNew) { await page.getByLabel('Day').fill('02'); await page.getByLabel('Month').fill('11'); await page.getByLabel('Year').fill('1990'); await tap('Create my account', { wait: 1500 }); }
   };
@@ -38,7 +42,8 @@ async function person(name) {
     await page.getByRole('checkbox').first().click();
     await tap('Next', { exact: true, wait: 2200 });
   };
-  return { name, page, text, tap, go, clip, shot, waitFor, signIn, basics, errors, path: () => new URL(page.url()).pathname };
+  const remove = async () => { try { await go('/me'); await tap('Help and legal'); await tap('Delete my account', { role: 'link' }); await tap('Delete everything', { wait: 3000 }); return true; } catch { return false; } };
+  return { name, page, text, tap, go, clip, shot, waitFor, signIn, basics, errors, remove, path: () => new URL(page.url()).pathname };
 }
 const rnd = () => String(2000000 + Math.floor(Math.random() * 7000000));
 const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+/.exec(s)?.[0];
@@ -150,6 +155,7 @@ await bel.page.waitForTimeout(1500);
 check('Bel signs back in without being asked her date of birth again, and goes straight to her introductions', bel.path() === '/intros' && !(await bel.text()).includes('date of birth'), bel.path());
 await bel.go('/me'); check('her membership status is shown', (await bel.waitFor('Not a member yet')));
 
+if (process.env.CLEANUP) { const gone = []; for (const p of [zoe, bel, abe, cal, dee, eli]) gone.push(await p.remove()); check('the test accounts are removed afterwards', gone.every(Boolean)); }
 for (const p of [zoe, bel, abe, cal, dee, eli]) check(`no script errors for ${p.name}`, p.errors.length === 0, p.errors.slice(0, 2).join(' | '));
 console.log(`\n${results.filter(Boolean).length} of ${results.length} checks passed`);
 await browser.close();
