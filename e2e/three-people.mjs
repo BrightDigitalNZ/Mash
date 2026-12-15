@@ -56,9 +56,9 @@ const mia = await person('Mia'); const tom = await person('Tom'); const leo = aw
 // --- Mia signs up and asks a friend -----------------------------------------------------
 await mia.go('/'); await mia.page.waitForTimeout(1500); await mia.shot('00-welcome');
 { const t = await mia.text(); const fits = await mia.page.evaluate(() => [...document.querySelectorAll('[role=button]')].filter((b) => /single/.test(b.getAttribute('aria-label') || '')).every((b) => { const r = b.getBoundingClientRect(); return r.bottom <= window.innerHeight && r.top >= 0; }));
-check('the first screen says how it works before asking for anything', t.includes('You ask a friend to set you up.') && t.includes('They introduce you to someone they know.') && t.includes('You each say yes or no, in private.'));
+check('the first screen says in one line what this is for', t.includes('FIND LOVE THROUGH YOUR FRIENDS.'));
 check('each button says who you are and what you get', t.includes("I'm single") && t.includes('Ask my friends to set me up') && t.includes('I have a single friend') && t.includes('Set them up with someone I know'));
-check('the price is on the first screen', t.includes('Your first introduction is free. After that, $49 once. No subscription.'));
+check('the price is on the first screen, on two lines', t.includes('Your first introduction is free.\nAfter that, $49 once. No subscription.'));
 check('both buttons are on screen without scrolling', fits); }
 check('no prototype banner in the live app', !(await mia.text()).includes('Prototype') && !(await mia.text()).includes('Give feedback any time'));
 await mia.tap("I'm single");

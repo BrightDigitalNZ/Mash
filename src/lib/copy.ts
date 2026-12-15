@@ -9,7 +9,8 @@
 
 export const copy = {
   wordmark: 'nudge',
-  tagline: 'FRIENDS INTRODUCE FRIENDS.',
+  // One line that says what this is for. "Friends introduce friends" could have meant business.
+  tagline: 'FIND LOVE THROUGH YOUR FRIENDS.',
   // True as written: there is no server, and share links keep their details after the "#",
   // which a browser never sends. What a tester shares is sent by their own messaging app.
   prototypeLabel: 'Prototype. Demo data. Nudge stores nothing you type.',
@@ -19,19 +20,19 @@ export const copy = {
   // someone who has never used a dating app would use. Each button says who you are, then
   // what tapping it gets you.
   welcome: {
-    steps: ['You ask a friend to set you up.', 'They introduce you to someone they know.', 'You each say yes or no, in private.'],
     single: "I'm single",
     singleSub: 'Ask my friends to set me up',
     friend: 'I have a single friend',
     friendSub: 'Set them up with someone I know',
-    signIn: 'Already on Nudge? Sign in',
+    signIn: 'Sign in',
     soundOn: 'Play music',
     soundOff: 'Mute',
   },
 
   // Said the same way wherever money comes up.
   offer: {
-    line: (price: string) => `Your first introduction is free. After that, ${price} once. No subscription.`,
+    // Two lines on purpose, so no word is left alone on a third.
+    line: (price: string) => `Your first introduction is free.\nAfter that, ${price} once. No subscription.`,
     refund: (price: string) => `If nobody says yes back, you get your ${price} back. You need to have asked two friends.`,
   },
 
@@ -88,7 +89,7 @@ export const copy = {
     year: 'Year',
     finish: 'Create my account',
     tester: 'Tester code',
-    testerHint: 'Nudge is in closed testing. The team gave you this code.',
+    testerHint: 'Nudge is in closed testing, so texts are switched off. Type the tester code the team gave you, then tap the button again.',
     codeShown: 'Texts are switched off during testing, so your code is filled in for you.',
   },
 

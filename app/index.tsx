@@ -42,34 +42,23 @@ export default function Welcome() {
         <Pressable onPress={() => setMuted((m) => !m)} accessibilityRole="button" accessibilityLabel={muted ? copy.welcome.soundOn : copy.welcome.soundOff} hitSlop={8} style={({ pressed }) => [styles.pill, { right: 14, top: insets.top + 12, opacity: pressed ? 0.7 : 1 }]}>
           <Text style={[type.captionStrong, { color: brand.boneBright, fontSize: 13, lineHeight: 17 }]}>{muted ? copy.welcome.soundOn : copy.welcome.soundOff}</Text>
         </Pressable>
+        {/* Only someone who is signed out sees this. It is the way back in for a member. */}
+        {LIVE && !token ? (
+          <Pressable onPress={() => router.push('/signup/phone')} accessibilityRole="button" accessibilityLabel={copy.welcome.signIn} hitSlop={8} style={({ pressed }) => [styles.pill, { left: 14, top: insets.top + 12, opacity: pressed ? 0.7 : 1 }]}>
+            <Text style={[type.captionStrong, { color: brand.boneBright, fontSize: 13, lineHeight: 17 }]}>{copy.welcome.signIn}</Text>
+          </Pressable>
+        ) : null}
       </View>
       <View style={{ paddingHorizontal: spacing.xl, marginTop: -44, paddingBottom: Math.max(insets.bottom, spacing.md) }}>
         <View style={{ alignItems: 'center', gap: 6 }}>
           <Wordmark size={48} />
           <Tagline />
         </View>
-        {/* How it works, before anything is asked for. One idea per line, with room around it. */}
-        <View style={{ gap: 12, marginTop: spacing.xl, marginBottom: spacing.xl, alignSelf: 'center' }} accessibilityRole="list">
-          {copy.welcome.steps.map((step, n) => (
-            <View key={step} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <View style={{ width: 24, height: 24, borderRadius: 12, backgroundColor: brand.blush, alignItems: 'center', justifyContent: 'center' }}>
-                <Text style={[type.captionStrong, { color: brand.olive, fontSize: 13, lineHeight: 17 }]}>{n + 1}</Text>
-              </View>
-              <T style={{ fontSize: 15, lineHeight: 21 }}>{step}</T>
-            </View>
-          ))}
-        </View>
-        <View style={{ gap: spacing.md }}>
+        <View style={{ gap: spacing.md, marginTop: spacing.xxl }}>
           <ChoiceButton title={copy.welcome.single} sub={copy.welcome.singleSub} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/hook'); }} />
           <ChoiceButton title={copy.welcome.friend} sub={copy.welcome.friendSub} variant="secondary" onPress={() => { setDoor('friend'); router.push('/friend'); }} />
         </View>
-        <T v="caption" center faint style={{ fontSize: 13, lineHeight: 17, marginTop: spacing.md }}>{copy.offer.line(PRICE_LABEL)}</T>
-        {/* Only someone who is signed out sees this. It is the way back in for a member. */}
-        {LIVE && !token ? (
-          <Pressable onPress={() => router.push('/signup/phone')} accessibilityRole="link" accessibilityLabel={copy.welcome.signIn} hitSlop={12} style={{ alignSelf: 'center', marginTop: spacing.md }}>
-            <T v="caption" muted style={{ fontSize: 13.5, lineHeight: 18, textDecorationLine: 'underline' }}>{copy.welcome.signIn}</T>
-          </Pressable>
-        ) : null}
+        <T v="caption" center faint style={{ fontSize: 13, lineHeight: 18, marginTop: spacing.lg, marginBottom: spacing.sm }}>{copy.offer.line(PRICE_LABEL)}</T>
       </View>
     </View>
   );

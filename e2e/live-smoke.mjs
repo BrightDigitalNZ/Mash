@@ -19,7 +19,7 @@ const tap = async (label, o = {}) => { const el = page.getByRole(o.role ?? 'butt
 const path = () => new URL(page.url()).pathname;
 
 await page.goto(APP + '/', { waitUntil: 'networkidle', timeout: 60000 }); await page.waitForTimeout(2500);
-check('the first screen loads and says how it works', (await text()).includes('You ask a friend to set you up.'));
+check('the first screen loads and says what this is for', (await text()).includes('FIND LOVE THROUGH YOUR FRIENDS.'));
 await tap("I'm single"); await tap('Get started');
 await page.getByLabel('Mobile number').fill('21' + String(1000000 + Math.floor(Math.random() * 8000000)));
 await tap('Text me a code', { wait: 2500 });
@@ -39,6 +39,16 @@ check('a private link is made on the published address', link.startsWith(APP + '
 await page.goto(APP + '/me', { waitUntil: 'networkidle' }); await page.waitForTimeout(1500);
 await tap('Help and legal'); await tap('Delete my account', { role: 'link' }); await tap('Delete everything', { wait: 4000 });
 check('the test account is deleted', path() === '/' && (await text()).includes("I'm single"), path());
+// A tester's link carries the code, so the app never asks for it.
+{ const ctx2 = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true }); const p2 = await ctx2.newPage();
+  const t2 = () => p2.evaluate(() => document.body.innerText);
+  const tap2 = async (label, o = {}) => { const el = p2.getByRole('button', { name: label, exact: o.exact ?? false }).first(); await el.waitFor({ timeout: 15000 }); await el.click(); await p2.waitForTimeout(o.wait ?? 700); };
+  await p2.goto(APP + '/#t=' + CODE.trim().replace(/ +/g, '-'), { waitUntil: 'networkidle', timeout: 60000 }); await p2.waitForTimeout(2500);
+  await tap2("I'm single"); await tap2('Get started');
+  await p2.getByLabel('Mobile number').fill('21' + String(1000000 + Math.floor(Math.random() * 8000000)));
+  await tap2('Text me a code', { wait: 3500 });
+  check('with a tester link, sign-in goes straight to the code without asking', (await t2()).includes('Enter the code') && !(await t2()).includes('Tester code'));
+  await ctx2.close(); }
 check('no script errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 console.log(`\n${results.filter(Boolean).length} of ${results.length} checks passed`);
 await browser.close(); process.exit(results.every(Boolean) ? 0 : 1);

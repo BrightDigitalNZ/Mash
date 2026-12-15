@@ -48,6 +48,13 @@ export default function RootLayout() {
     }
   }, [ready]);
 
+  // Closed testing: a tester's link ends in #t=the-code. Remember it, so sign-in never asks.
+  useEffect(() => {
+    if (!LIVE || !ready || Platform.OS !== 'web' || typeof window === 'undefined') return;
+    const m = /[#&?]t=([A-Za-z0-9-]{3,80})/.exec(window.location.href);
+    if (m) useStore.getState().patch({ testerCode: m[1].replace(/-/g, ' ') });
+  }, [ready]);
+
   // Live: fetch what the server has for this person when the app opens, when it comes back
   // to the front, and every twenty seconds while it is open.
   useEffect(() => {

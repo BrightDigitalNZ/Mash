@@ -59,6 +59,7 @@ export type State = {
   people: Record<string, Person>;             // other people's cards, keyed by introduction id
   lines: Record<string, { by: string; how: string; line: string }[]>;
   introMeta: Record<string, IntroMeta>;
+  testerCode: string | null;                  // closed testing: the code from a tester's link, kept so it is never asked for
   asks: Ask[];                                // links this person has sent
   askLabels: Record<string, string>;          // the friend each link went to. Kept on this phone only.
   pendingLink: { kind: 'ask' | 'join' | 'meet'; code: string } | null; // a link opened before signing in
@@ -105,6 +106,7 @@ export const initialState: State = {
   people: {},
   lines: {},
   introMeta: {},
+  testerCode: null,
   asks: [],
   askLabels: {},
   pendingLink: null,
@@ -121,7 +123,8 @@ export const useStore = create<State & Actions>()(
     (set) => ({
       ...initialState,
       patch: (p) => set((s) => (typeof p === 'function' ? p(s) : p)),
-      reset: () => set({ ...initialState }),
+      // Starting again keeps the tester code: it belongs to the phone, not to an account.
+      reset: () => set((s) => ({ ...initialState, testerCode: s.testerCode ?? null })),
     }),
     {
       name: 'crux-prototype-v1',
@@ -133,4 +136,6 @@ export const useStore = create<State & Actions>()(
 export async function clearPersistedState() {
   useStore.getState().reset();
   await useStore.persist.clearStorage();
+  // Save again straight away, so what reset deliberately kept is still there after a reload.
+  useStore.getState().patch({});
 }

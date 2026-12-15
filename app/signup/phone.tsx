@@ -27,6 +27,7 @@ export default function Phone() {
   // Closed testing: the server asks for a tester code until text messages are switched on.
   const [needKey, setNeedKey] = useState(false);
   const [accessKey, setAccessKey] = useState('');
+  const saved = useStore((s) => s.testerCode);
 
   const digits = number.replace(/\D/g, '').replace(/^0+/, '');
   const phone = prefix + digits;
@@ -36,12 +37,15 @@ export default function Phone() {
   const send = async () => {
     setBusy(true); setErr(null);
     try {
-      const out = await account.start(phone, accessKey.trim() || undefined);
+      const key = accessKey.trim() || saved || undefined;
+      const out = await account.start(phone, key);
+      // A code that worked is kept on this phone, so it is only ever typed once.
+      if (key && out.devCode) useStore.getState().patch({ testerCode: key });
       // A test server hands the code back so it can be tried without a phone.
       if (out.devCode) setCode(out.devCode);
       setStep('code');
     } catch (e) {
-      if (e instanceof ApiError && e.code === 'test_access_needed') { setErr(needKey ? sayError(e) : null); setNeedKey(true); }
+      if (e instanceof ApiError && e.code === 'test_access_needed') { setErr(needKey ? sayError(e) : null); setNeedKey(true); if (saved && !accessKey) useStore.getState().patch({ testerCode: null }); }
       else setErr(sayError(e));
     } finally { setBusy(false); }
   };
@@ -82,7 +86,7 @@ export default function Phone() {
     <Screen back={() => { setStep('phone'); setNeedDob(false); setErr(null); }} footer={<Button label={needDob ? copy.phone.finish : copy.phone.verify} disabled={code.trim().length !== 6 || (needDob && !dobReady)} loading={busy} onPress={verify} />}>
       <Stack gap={16}>
         <T v="title">{needDob ? copy.phone.dobTitle : copy.phone.codeTitle}</T>
-        <T muted>{needDob ? copy.phone.dobBody : needKey ? copy.phone.codeShown : copy.phone.codeBody(phone)}</T>
+        <T muted>{needDob ? copy.phone.dobBody : needKey || saved ? copy.phone.codeShown : copy.phone.codeBody(phone)}</T>
         {needDob ? (
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1 }}><Field label={copy.phone.day} value={dob.d} onChangeText={(t) => setDob({ ...dob, d: t.replace(/\D/g, '') })} keyboardType="number-pad" maxLength={2} placeholder="14" /></View>
