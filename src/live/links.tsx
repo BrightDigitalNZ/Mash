@@ -8,7 +8,7 @@ import { Platform, View } from 'react-native';
 
 import { Button, Card, Chip, Fact, Field, Row, Screen, Stack, T, Tick, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
-import { sayError } from '@/live/api';
+import { sayError, withTester } from '@/live/api';
 import { shareText } from '@/lib/share';
 import { usePendingLink, useServerMe, useToken, useYou } from '@/services';
 import { account, sync } from '@/services/live';
@@ -96,7 +96,7 @@ export function IntroduceLive() {
       <Screen back footer={<Button label={copy.links.continue} onPress={() => signInThen('/introduce')} />}>
         <Stack gap={16}>
           <T v="title">{isPass ? copy.links.passTitle(passer) : asker ? copy.m1.titleFor(asker) : copy.m1.title}</T>
-          <T v="bodyMedium" color={c.accent}>{isPass ? copy.links.passJob : copy.links.job}</T>
+          <T muted>{isPass ? copy.links.passJob : copy.links.job}</T>
           <Stack gap={12}>{(isPass ? copy.links.passSteps(passer) : copy.links.friendSteps(name)).map((x) => <Tick key={x}>{x}</Tick>)}</Stack>
           <T v="caption" muted>{copy.links.signInWhy}</T>
         </Stack>
@@ -131,7 +131,7 @@ export function IntroduceLive() {
     setBusy(true); setNote(null);
     try {
       const { url } = await account.passOn(endorsementId);
-      if (await share(`${copy.links.passText(asker)} ${url}`)) setPassedOn(true);
+      if (await share(`${copy.links.passText(asker)} ${withTester(url)}`)) setPassedOn(true);
     } catch (e) { setNote(sayError(e)); } finally { setBusy(false); }
   };
   const invite = async () => {
@@ -140,7 +140,7 @@ export function IntroduceLive() {
     try {
       const sentence = copy.m1.whys.find((w) => w.label === why)?.sentence;
       const { url } = await account.inviteToMeet(endorsementId, why ?? undefined);
-      if (await share(`${copy.links.toPick(asker, sentence)} ${url}`)) { setInvited((n) => n + 1); setWhy(null); }
+      if (await share(`${copy.links.toPick(asker, sentence)} ${withTester(url)}`)) { setInvited((n) => n + 1); setWhy(null); }
     } catch (e) { setNote(sayError(e)); } finally { setBusy(false); }
   };
 
@@ -157,7 +157,7 @@ export function IntroduceLive() {
   }
   if (step === 'send') {
     return (
-      <Screen footer={<Button label={sentToFriend ? copy.m1.picksNext : copy.links.sendToFriend} loading={busy} onPress={async () => { if (sentToFriend) { setStep('picks'); return; } if (joinUrl && (await share(`${copy.links.toSingle(line.trim())} ${joinUrl}`))) setSentToFriend(true); }} />}>
+      <Screen footer={<Button label={sentToFriend ? copy.m1.picksNext : copy.links.sendToFriend} loading={busy} onPress={async () => { if (sentToFriend) { setStep('picks'); return; } if (joinUrl && (await share(`${copy.links.toSingle(line.trim())} ${withTester(joinUrl)}`))) setSentToFriend(true); }} />}>
         <Stack gap={16}>
           <T v="title">{copy.links.sendTitle}</T>
           <T muted>{copy.links.sendBody}</T>
@@ -217,7 +217,7 @@ export function IntroduceLive() {
       <Screen back footer={<Button label={copy.links.continue} disabled={me.trim().length === 0} loading={busy} onPress={takeIt} />}>
         <Stack gap={16}>
           <T v="title">{copy.links.passTitle(passer)}</T>
-          <T v="bodyMedium" color={c.accent}>{copy.links.passJob}</T>
+          <T muted>{copy.links.passJob}</T>
           {!serverName ? <Field label={copy.m1.yourName} value={me} onChangeText={setMe} autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
           <Stack gap={12}>{copy.links.passSteps(passer).map((x) => <Tick key={x}>{x}</Tick>)}</Stack>
           {note ? <T v="caption" color={c.danger}>{note}</T> : null}
@@ -230,7 +230,7 @@ export function IntroduceLive() {
     <Screen back footer={<Button label={copy.links.saveLine} disabled={!ok} loading={busy} onPress={submit} />}>
       <Stack gap={16}>
         <T v="title">{asker ? copy.m1.titleFor(asker) : copy.m1.title}</T>
-        <T v="bodyMedium" color={c.accent}>{copy.m1.job}</T>
+        <T muted>{copy.m1.job}</T>
         {!serverName ? <Field label={copy.m1.yourName} value={me} onChangeText={setMe} autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
         <Field label={copy.links.how(name)} value={how} onChangeText={setHow} placeholder="e.g. Uni friends, 8 years" maxLength={40} />
         <Field label={copy.m1.line(asker)} value={line} onChangeText={(t) => setLine(t.replace(/ {2,}/g, ' '))} placeholder="e.g. Kind, sharp, terrible at mini golf." multiline maxLength={150} hint={`${line.length} of 150`} />

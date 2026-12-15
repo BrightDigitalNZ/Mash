@@ -283,6 +283,11 @@ test('closed testing: only someone with the tester code can get a sign-in code',
     assert.equal(none.status, 403);
     assert.equal(none.json.error, 'test_access_needed');
     assert.equal((await call('POST', '/auth/start', { body: { phone, accessKey: 'a guess' } })).status, 403);
+    // However it is typed on a phone, the right words are accepted.
+    for (const typed of ['Olive, blush, circle.', 'olive-blush-circle', 'OLIVE  BLUSH  CIRCLE']) {
+      assert.equal((await call('POST', '/auth/start', { body: { phone: `+6421555${7100 + typed.length}`, accessKey: typed } })).status, 200, typed);
+    }
+    assert.equal((await call('POST', '/auth/start', { body: { phone: '+64215557999', accessKey: 'olive blush' } })).status, 403);
     const ok = await call('POST', '/auth/start', { body: { phone, accessKey: ' Olive Blush Circle ' } });
     assert.equal(ok.status, 200);
     assert.match(ok.json.devCode, /^\d{6}$/);

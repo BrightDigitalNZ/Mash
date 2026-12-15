@@ -46,7 +46,8 @@ async function person(name) {
   return { name, page, text, tap, go, clip, shot, waitFor, signIn, basics, errors, remove, path: () => new URL(page.url()).pathname };
 }
 const rnd = () => String(2000000 + Math.floor(Math.random() * 7000000));
-const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+/.exec(s)?.[0];
+// The whole link as shared, including a tester code if it carries one.
+const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+(&t=[a-z0-9-]+)?/.exec(s)?.[0];
 
 const zoe = await person('Zoe'); const bel = await person('Bel'); const abe = await person('Abe'); const cal = await person('Cal');
 

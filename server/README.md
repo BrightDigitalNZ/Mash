@@ -54,7 +54,7 @@ npm test
 
 On Vercel, as the project `nudge-api`, set to the Sydney region. The database is Neon Postgres, named `nudge-db`, on Neon's free plan, in Sydney. It was added through Vercel's marketplace, so its connection settings arrive in the project automatically. `api/index.ts` is the entry point and `vercel.json` sends every address to it. The database is brought up to date the first time a copy of the server wakes. Settings live in the project's environment variables, never in this repository.
 
-Closed testing: `TEST_ACCESS_KEY` is set and no text provider is connected. Someone who types that code on the sign-in screen is shown their sign-in code. Anyone without it cannot sign in. Testers who hold the code could sign in as each other's number, so keep the group small and remove the setting when texts are switched on.
+Closed testing: `TEST_ACCESS_KEY` is set and no text provider is connected. Someone who types that code on the sign-in screen is shown their sign-in code. Anyone without it cannot sign in. The code is accepted however it is typed: capitals, commas and extra spaces are ignored. An app address ending in `#t=the-code-with-dashes` saves the code on that phone, and every link a tester shares carries it, so the people they invite are never asked. Testers who hold the code could sign in as each other's number, so keep the group small and remove the setting when texts are switched on.
 
 ## Making someone part of the team
 

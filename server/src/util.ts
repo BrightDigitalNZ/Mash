@@ -42,8 +42,10 @@ export function checkPhotoSignature(secret: string, photoId: string, viewerId: s
 }
 // Compares two secrets without giving away how much of a guess was right.
 export function sameSecret(given: string, want: string): boolean {
-  const a = crypto.createHash('sha256').update(given.trim().toLowerCase()).digest();
-  const b = crypto.createHash('sha256').update(want.trim().toLowerCase()).digest();
+  // People type these on a phone: capitals, commas, extra spaces and dashes are all ignored.
+  const plain = (v: string) => v.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const a = crypto.createHash('sha256').update(plain(given)).digest();
+  const b = crypto.createHash('sha256').update(plain(want)).digest();
   return crypto.timingSafeEqual(a, b);
 }
 export const days = (n: number) => new Date(Date.now() + n * 86_400_000);

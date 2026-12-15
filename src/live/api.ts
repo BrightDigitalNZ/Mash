@@ -32,6 +32,13 @@ export async function api<T = any>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', 
   return json as T;
 }
 
+// Closed testing: add the tester code to a link before it is shared, so whoever opens it
+// is let straight in. Does nothing once the code is no longer needed.
+export function withTester(url: string): string {
+  const code = useStore.getState().testerCode;
+  return code ? `${url}${url.includes('#') ? '&' : '#'}t=${code.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}` : url;
+}
+
 // A photo address from the server is a path. Local demo photos are keys.
 export const isRemotePhoto = (key: string | undefined) => !!key && key.startsWith('/photos/');
 export const photoUri = (path: string) => API + path;

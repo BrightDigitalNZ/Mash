@@ -49,7 +49,8 @@ async function person(name) {
   return { name, page, text, tap, go, clip, shot, waitFor, signIn, basics, errors, remove, path: () => new URL(page.url()).pathname };
 }
 const rnd = () => String(2000000 + Math.floor(Math.random() * 7000000));
-const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+/.exec(s)?.[0];
+// The whole link as shared, including a tester code if it carries one.
+const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+(&t=[a-z0-9-]+)?/.exec(s)?.[0];
 
 const mia = await person('Mia'); const tom = await person('Tom'); const leo = await person('Leo');
 
@@ -69,7 +70,7 @@ await mia.signIn(rnd());
 check('Mia lands on the basics after creating her account', mia.path() === '/signup/about');
 await mia.basics('Mia', 'Woman', 'Men');
 check('Mia reaches Ask your friends', mia.path() === '/signup/friends', mia.path());
-check('Mia is told to ask in person first, and given the words', (await mia.text()).includes('Ask them out loud first') && (await mia.text()).includes('Can I send you a link?'));
+check('Mia is told to ask in person first, and given the words', (await mia.text()).includes('Ask them out loud first.') && (await mia.text()).includes('Can I send you a link?'));
 await mia.page.getByLabel("Your friend's first name").fill('Tom');
 await mia.tap('Send Tom their link', { wait: 1500 });
 check('Mia\'s list names the friend each link went to', (await mia.text()).includes('Tom') && (await mia.text()).includes('Sent'));
@@ -81,7 +82,9 @@ await mia.shot('01-mia-asked');
 await tom.go(askLink);
 check('Tom sees who is asking before signing in', (await tom.text()).includes('Mia asked you for an intro'));
 await tom.tap('Continue', { exact: true });
-await tom.signIn(rnd());
+await tom.page.getByLabel('Mobile number').fill(rnd()); await tom.tap('Text me a code', { wait: 1500 });
+if (TESTER_CODE) check('Tom, who arrived by Mia\'s link, is not asked for a tester code', !(await tom.text()).includes('Tester code') && (await tom.text()).includes('Enter the code'));
+await tom.tap('Continue', { exact: true, wait: 900 }); await tom.page.getByLabel('Day').fill('14'); await tom.page.getByLabel('Month').fill('05'); await tom.page.getByLabel('Year').fill('1992'); await tom.tap('Create my account', { wait: 1500 });
 check('Tom comes back to the same request after signing in', tom.path() === '/introduce' && (await tom.text()).includes('Mia asked you for an intro'), tom.path());
 check('Tom is shown what each person will see, and what a no means', (await tom.text()).includes('What each person sees') && (await tom.text()).includes('If anyone says no, Nudge tells nobody.'));
 await tom.page.getByLabel('Your first name').fill('Tom');
