@@ -14,7 +14,7 @@ import { type Db, one, pool, q } from './db.js';
 import { ageOn, signPhoto } from './util.js';
 
 export type PersonRow = {
-  id: string; phone: string | null; first_name: string; date_of_birth: string | null; city: string;
+  id: string; phone: string | null; first_name: string; date_of_birth: string | null; age_range: string | null; city: string;
   gender: 'woman' | 'man' | 'non-binary' | null; wants_to_meet: 'women' | 'men' | 'everyone' | null;
   is_single: boolean; blurb: string; extras: Record<string, unknown>; deal_prefs: Record<string, string[]>;
   open_to_suggestions: boolean; read_receipts: boolean; membership: 'free' | 'paid'; paid_at: Date | null;
@@ -26,7 +26,8 @@ export type IntroRow = {
   a_decided_at: Date | null; b_decided_at: Date | null; created_at: Date;
 };
 
-export const profileComplete = (p: PersonRow) => p.first_name.trim().length > 0 && !!p.gender && !!p.wants_to_meet && !!p.date_of_birth;
+// An age range, or a date of birth from an account made before ranges replaced it.
+export const profileComplete = (p: PersonRow) => p.first_name.trim().length > 0 && !!p.gender && !!p.wants_to_meet && (!!p.age_range || !!p.date_of_birth);
 
 // Does each person fit what the other said they want to meet?
 export function wants(viewer: PersonRow, other: PersonRow): boolean {
@@ -82,7 +83,9 @@ export async function access(intro: IntroRow, viewer: PersonRow, db: Db = pool):
   return { visible: true, full, side };
 }
 
-export const age = (p: PersonRow) => (p.date_of_birth ? ageOn(p.date_of_birth) : null);
+// What is shown as someone's age: their range, written with a dash, such as "26–30".
+export const AGE_RANGES = ['18-25', '26-30', '31-35', '36-40', '41-45', '46-50', '51-55', '56-60', '61-65', '66-70', '71+'] as const;
+export const age = (p: PersonRow): string | number | null => (p.age_range ? p.age_range.replace('-', '–') : p.date_of_birth ? ageOn(p.date_of_birth) : null);
 
 // What one person's profile looks like to someone entitled to see it.
 export const photoUrl = (photoId: string, viewerId: string) => signPhoto(config.photoSecret, photoId, viewerId);

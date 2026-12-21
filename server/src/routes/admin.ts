@@ -127,6 +127,24 @@ admin.post('/people/:id/status', async (c) => {
   return c.json({ ok: true });
 });
 
+// Deleting someone's account for them: a deletion request by email, or a test account.
+// The same as deleting it yourself, with the reason logged. Payment records and reports stay,
+// with the link to the person removed.
+admin.post('/people/:id/delete', async (c) => {
+  const { reason } = await body(c, z.object({ reason: z.string().trim().min(3).max(500) }));
+  const id = uuid(c.req.param('id'));
+  if (id === c.get('me').id) throw new Fail(409, 'own_account');
+  const gone = await tx(async (db) => {
+    await db.query('delete from photo_blobs where storage_key in (select storage_key from photos where person_id = $1)', [id]);
+    const row = await one('delete from people where id = $1 returning id', [id], db);
+    if (row) await db.query(`insert into events (kind) values ('account_deleted')`);
+    return !!row;
+  });
+  if (!gone) throw new Fail(404, 'not_found');
+  await log(c.get('me').id, 'deleted account', 'person', id, reason);
+  return c.json({ deleted: true });
+});
+
 // --- payments and refunds ---------------------------------------------------------------------
 // Until the app stores report purchases to this server directly, a named person records
 // each payment and each refund here. The membership follows the record.

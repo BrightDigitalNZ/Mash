@@ -24,41 +24,46 @@ export const copy = {
     singleSub: 'Ask my friends to set me up',
     friend: 'I have a single friend',
     friendSub: 'Set them up with someone I know',
-    signIn: 'Sign in',
-    soundOn: 'Play music',
-    soundOff: 'Mute',
+    soundOn: 'Turn sound on',
+    soundOff: 'Turn sound off',
   },
 
   // Said the same way wherever money comes up.
   offer: {
     // Two lines on purpose, so no word is left alone on a third.
+    // Sits directly under "I'm single", because it is about that button.
     line: (price: string) => `Your first introduction is free.\nAfter that, ${price} once. No subscription.`,
     refund: (price: string) => `If nobody says yes back, you get your ${price} back. You need to have asked two friends.`,
   },
 
-  // One screen after "I'm single", before anything is asked for: what to expect, in the
-  // order people worry about it. Who sees me, what if someone says no, what it costs.
+  // One screen after "I'm single". It leads with what Nudge does for you, then answers the
+  // worries in small print below. Reassurance first would raise the worries before the
+  // person even knows what this is.
   hook: {
-    title: 'Before you start',
-    points: [
-      { title: 'Nobody can look you up.', body: 'The only people who ever see you are ones a friend picked for you.' },
-      { title: 'A "no" stays private.', body: 'If you pass on someone, or they pass on you, Nudge tells nobody.' },
-      { title: 'Your first introduction is free.', body: "After that it's $49 once. No monthly fee to remind you you're single." },
+    title: 'Let your friends do the matchmaking.',
+    body: 'Ask a few friends. Each one writes a line about you and introduces you to someone they know. You only ever meet people your friends picked.',
+    smallTitle: 'Good to know',
+    small: [
+      { title: 'Nobody can look you up.', body: 'Only people a friend picks for you ever see you.' },
+      { title: 'A no stays private.', body: 'Nudge never tells anyone who said no.' },
+      { title: 'Your first introduction is free.', body: 'Then $49 once to meet your match, guaranteed. No subscription.' },
     ],
-    note: { title: 'One price to meet your match. Guaranteed.', body: 'If nobody says yes back, you get your $49 back. You need to have asked two friends.' },
     cta: 'Get started',
+    signIn: 'Already on Nudge? Sign in',
   },
 
-  // The same screen for someone setting up a friend: what each person will see.
+  // The same screen for someone setting up a friend.
   friendIntro: {
-    title: 'Before you start',
-    points: [
-      { title: 'Your friend sees it first.', body: 'You write one line about them. It goes nowhere until they read it and keep it.' },
-      { title: 'Anyone you invite is asked first.', body: 'Your friend only meets the ones who say yes.' },
-      { title: 'A "no" stays private.', body: 'Nudge never tells anyone who said no. You only hear it worked if they both agree.' },
+    title: 'Set up a friend in two minutes.',
+    body: "Write one line about why they're great, then invite someone you know who'd suit them. That's it.",
+    smallTitle: 'Good to know',
+    small: [
+      { title: 'Your friend sees it first.', body: 'Your line goes nowhere until they read it and keep it.' },
+      { title: 'Everyone is asked first.', body: 'Your friend only meets the people who say yes.' },
+      { title: 'Free for you. Always.', body: 'Only the person looking for someone pays.' },
     ],
-    note: { title: 'Free for you. Always.', body: 'Only the person looking for someone pays.' },
     cta: 'Get started',
+    signIn: 'Already on Nudge? Sign in',
   },
 
   // A made-up introduction, shown on the Intros tab before anyone has introduced the tester. Never
@@ -74,35 +79,45 @@ export const copy = {
   // Live app: signing in.
   phone: {
     title: 'Your mobile number',
-    body: "We'll text you a code. It's how you sign in, and it keeps fake accounts out.",
+    // Said at the moment of asking: why a number is needed, in one line.
+    body: 'So your friends know it is really you, and to keep fake profiles out. It is how you sign in, and nobody else sees it.',
+    signInTitle: 'Sign in',
+    signInBody: 'Enter the mobile number you joined with.',
     number: 'Mobile number',
+    country: 'Country',
+    search: 'Search countries',
     send: 'Text me a code',
     codeTitle: 'Enter the code',
     codeBody: (phone: string) => `We sent six digits to ${phone}.`,
     code: 'Six-digit code',
     verify: 'Continue',
     resend: 'Send a new code',
-    dobTitle: 'Your date of birth',
-    dobBody: 'Nudge is for adults. Nobody sees your date of birth, only your age.',
-    day: 'Day',
-    month: 'Month',
-    year: 'Year',
-    finish: 'Create my account',
+    notValid: 'That number does not look right for the country chosen.',
+    agreeSingle: 'I agree to the terms and privacy policy. Nudge may use what I have told it, including who I would like to meet, to introduce me to people.',
+    agreeFriend: 'I agree to the terms and privacy policy.',
     tester: 'Tester code',
     testerHint: 'Nudge is in closed testing, so texts are switched off. Type the tester code the team gave you, then tap the button again.',
     codeShown: 'Texts are switched off during testing, so your code is filled in for you.',
   },
 
+
   about: {
-    consent: 'I agree to the terms and the privacy policy. Nudge may use what I tell it, including who I want to meet, to introduce me to people.',
-    saving: 'Saving',
-    title: 'First, the basics',
-    firstName: 'Your first name',
+    title: "Let's get you set up",
+    firstName: 'First name',
+    firstNameHint: 'The name your friends use, like Jono.',
     iAm: "I'm a",
     wants: "I'd like to meet",
     cta: 'Next',
     incomplete: 'Fill in all three to continue.',
   },
+
+  // Live app: an age range, not a date of birth.
+  age: {
+    title: 'Your age',
+    body: 'Your range shows on your profile. Nudge is for people aged 18 and over.',
+    cta: 'Next',
+  },
+
 
   friends: {
     title: 'Ask your friends',

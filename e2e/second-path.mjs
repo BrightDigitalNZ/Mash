@@ -17,9 +17,23 @@ const TESTER_CODE = process.env.TESTER_CODE ?? '';
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); };
 
+// Test machine only: this container's network proxy mishandles a browser that shares one
+// connection between the app's address and the server's. With NODE_NET=1, the browser's
+// calls to the server are made by the test machine instead, which goes through the proxy
+// cleanly. The app and the server are exactly the same; only the transport changes.
+async function viaNode(ctx) {
+  if (!process.env.NODE_NET) return;
+  await ctx.route(/nudge-api-one\.vercel\.app/, async (route) => {
+    for (let i = 0; i < 3; i++) {
+      try { const response = await route.fetch({ timeout: 30000 }); return route.fulfill({ response }); } catch { await new Promise((r) => setTimeout(r, 800)); }
+    }
+    return route.abort();
+  });
+}
+
 const browser = await chromium.launch();
 async function person(name) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const ctx = await browser.newContext({ locale: 'en-NZ', timezoneId: 'Pacific/Auckland', viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'] }); await viaNode(ctx);
   const page = await ctx.newPage();
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   const text = () => page.evaluate(() => document.body.innerText);
@@ -28,24 +42,28 @@ async function person(name) {
   const clip = () => page.evaluate(() => navigator.clipboard.readText());
   const shot = (n) => (shots ? page.screenshot({ path: `${shots}/${n}.png` }) : null);
   const waitFor = async (words, ms = 12000) => { const end = Date.now() + ms; while (Date.now() < end) { if ((await text()).includes(words)) return true; await page.waitForTimeout(400); } return false; };
-  const signIn = async (number, isNew = true) => {
+  // The mobile number screen. The account is made here, last, after the person has set
+  // up. The test server hands the code back, so it is already filled in.
+  const signIn = async (number, o = {}) => {
     await page.getByLabel('Mobile number').fill(number);
+    if (o.consent !== false && (await page.getByRole('checkbox').count())) await page.getByRole('checkbox').first().click();
     await tap('Text me a code', { wait: 900 });
     // Closed testing on the published app: the server asks for the tester code first.
     if (TESTER_CODE && (await text()).includes('Tester code')) { await page.getByLabel('Tester code').fill(TESTER_CODE); await tap('Text me a code', { wait: 1200 }); }
-    await tap('Continue', { exact: true, wait: 1200 });
-    if (isNew) { await page.getByLabel('Day').fill('02'); await page.getByLabel('Month').fill('11'); await page.getByLabel('Year').fill('1990'); await tap('Create my account', { wait: 1500 }); }
+    await tap('Continue', { exact: true, wait: 2000 });
   };
-  const basics = async (first, gender, wants) => {
-    await page.getByLabel('Your first name').fill(first);
+  // "Let's get you set up", then the age range.
+  const basics = async (first, gender, wants, range = '26–30') => {
+    await page.getByLabel('First name').fill(first);
     await tap(gender, { exact: true }); await tap(wants, { exact: true });
-    await page.getByRole('checkbox').first().click();
-    await tap('Next', { exact: true, wait: 2200 });
+    await tap('Next', { exact: true, wait: 800 });
+    await tap(`Age ${range}`, { exact: true }); await tap('Next', { exact: true, wait: 1200 });
   };
   const remove = async () => { try { await go('/me'); await tap('Help and legal'); await tap('Delete my account', { role: 'link' }); await tap('Delete everything', { wait: 3000 }); return true; } catch { return false; } };
   return { name, page, text, tap, go, clip, shot, waitFor, signIn, basics, errors, remove, path: () => new URL(page.url()).pathname };
 }
-const rnd = () => String(2000000 + Math.floor(Math.random() * 7000000));
+// A New Zealand mobile number, typed the way people type them.
+const rnd = () => '021 ' + String(1000000 + Math.floor(Math.random() * 8999999));
 // The whole link as shared, including a tester code if it carries one.
 const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+(&t=[a-z0-9-]+)?/.exec(s)?.[0];
 
@@ -55,12 +73,13 @@ const zoe = await person('Zoe'); const bel = await person('Bel'); const abe = aw
 await zoe.go('/'); await zoe.tap('I have a single friend');
 check('Zoe is told what each person will see before she starts', (await zoe.text()).includes('Your friend sees it first.') && (await zoe.text()).includes('Free for you. Always.'));
 await zoe.tap('Get started');
-check('Zoe is told what she is about to do before signing in', (await zoe.text()).includes('Write one line about your friend'));
-await zoe.tap('Continue', { exact: true }); await zoe.signIn(rnd());
+check('Zoe goes straight to writing her line', (await zoe.text()).includes('Your line about them'));
 await zoe.page.getByLabel('Your first name').fill('Zoe');
 await zoe.page.getByLabel('How you know your friend').fill('Sisters');
 await zoe.page.getByLabel('Your line about them').fill('She will out-walk and out-laugh you.');
-await zoe.tap('Next', { exact: true, wait: 2000 });
+await zoe.tap('Next', { exact: true, wait: 1200 });
+check('only then is Zoe asked for her number', zoe.path() === '/signup/phone', zoe.path());
+await zoe.signIn(rnd()); await zoe.page.waitForTimeout(2000);
 check('Zoe is asked to send it to her friend', (await zoe.text()).includes('Send it to your friend'));
 await zoe.tap('Send to my friend', { wait: 1500 });
 const joinLink = linkIn(await zoe.clip());
@@ -79,7 +98,7 @@ check('Bel sees what Zoe wrote about her, before signing in', (await bel.text())
 await bel.shot('10-bel-invite');
 await bel.tap('Accept and join');
 const belNumber = rnd();
-await bel.signIn(belNumber); await bel.basics('Bel', 'Woman', 'Men');
+await bel.basics('Bel', 'Woman', 'Men', '31–35'); await bel.signIn(belNumber);
 check('Bel lands on what her friend wrote', bel.path() === '/signup/replies' && (await bel.waitFor('She will out-walk')), bel.path());
 await bel.tap('Keep what Zoe wrote', { wait: 900 }); await bel.tap('Continue', { exact: true, wait: 1200 });
 check('Bel has no introductions yet and is told what to do', bel.path() === '/intros' && (await bel.text()).includes('Time to nudge more friends'));
@@ -101,21 +120,21 @@ check('Bel\'s own profile shows her job and her friend\'s line', (await bel.wait
 const dee = await person('Dee'); const eli = await person('Eli');
 await dee.go(passLink);
 check('Dee is told Zoe passed it on, and nothing about Bel yet', (await dee.text()).includes('Zoe thinks you might know someone') && !(await dee.text()).includes('Bel'));
-await dee.tap('Continue', { exact: true }); await dee.signIn(rnd());
-await dee.page.getByLabel('Your first name').fill('Dee'); await dee.tap('Continue', { exact: true, wait: 2200 });
+await dee.page.getByLabel('Your first name').fill('Dee'); await dee.tap('Continue', { exact: true, wait: 1200 });
+await dee.signIn(rnd()); await dee.page.waitForTimeout(2500);
 check('after signing in, Dee learns who it is for and reads what Zoe wrote', (await dee.text()).includes('Who should Bel meet?') && (await dee.text()).includes('She will out-walk and out-laugh you.'));
 await dee.shot('14-dee-picks');
 await dee.tap('Invite someone', { wait: 1800 }); const meetEli = linkIn(await dee.clip());
 await dee.tap('Done', { exact: true }); await dee.go('/intros'); await dee.page.waitForTimeout(1200);
 check('Dee sees nothing of Bel herself', !(await dee.text()).includes('Bel'));
-await eli.go(meetEli); await eli.tap('Create my profile'); await eli.signIn(rnd()); await eli.basics('Eli', 'Man', 'Women');
-check('Eli sees Bel, introduced by Dee, a friend of Zoe', (await eli.waitFor('Bel, 3')) && (await eli.text()).includes('Introduced by Dee, a friend of Zoe'));
+await eli.go(meetEli); await eli.tap('Create my profile'); await eli.basics('Eli', 'Man', 'Women'); await eli.signIn(rnd());
+check('Eli sees Bel, introduced by Dee, a friend of Zoe', (await eli.waitFor('Bel, 31–35')) && (await eli.text()).includes('Introduced by Dee, a friend of Zoe'));
 await eli.shot('15-eli-chain');
 
 // --- Abe and Cal each follow their link and say hi ---------------------------------------------
 for (const [who, link, first] of [[abe, meetAbe, 'Abe'], [cal, meetCal, 'Cal']]) {
-  await who.go(link); await who.tap('Create my profile'); await who.signIn(rnd()); await who.basics(first, 'Man', 'Women');
-  check(`${first} sees Bel with her photo`, (await who.waitFor('Bel, 3')) && (await who.page.evaluate(() => [...document.querySelectorAll('img')].some((i) => i.src.includes('/photos/') && i.naturalWidth > 0))));
+  await who.go(link); await who.tap('Create my profile'); await who.basics(first, 'Man', 'Women', first === 'Abe' ? '36–40' : '26–30'); await who.signIn(rnd());
+  check(`${first} sees Bel with her photo`, (await who.waitFor('Bel, 31–35')) && (await who.page.evaluate(() => [...document.querySelectorAll('img')].some((i) => i.src.includes('/photos/') && i.naturalWidth > 0))));
   if (first === 'Abe') {
     await who.page.getByRole('button', { name: /^Bel, 3/ }).first().click(); await who.page.waitForTimeout(1200);
     check('Abe opens Bel\'s full profile', (await who.text()).includes('Vet nurse') && (await who.text()).includes('Introduced by Zoe'));
@@ -127,7 +146,7 @@ for (const [who, link, first] of [[abe, meetAbe, 'Abe'], [cal, meetCal, 'Cal']])
 // --- Bel: one free, one locked ---------------------------------------------------------------------
 await bel.go('/intros');
 check('Bel sees two introductions', await bel.waitFor('2 introductions from your friends'));
-check('the first is free and named', (await bel.text()).includes('Abe, 3'));
+check('the first is free and named', (await bel.text()).includes('Abe, 36–40'));
 await bel.tap('Next intro', { wait: 1000 });
 const lockedText = await bel.text();
 check('the second has no name and no face', !lockedText.includes('Cal') && lockedText.includes('Name and face unlock when you join'));
@@ -150,8 +169,9 @@ check('Abe still just sees that he said hi', (await abe.text()).includes('You sa
 // --- sign out and back in ---------------------------------------------------------------------------
 await bel.go('/me'); await bel.tap('Sign out', { wait: 2000 });
 check('Bel is signed out', bel.path() === '/' && (await bel.text()).includes("I'm single"));
-check('the welcome screen offers a way back in', await bel.page.getByRole('button', { name: 'Sign in', exact: true }).count() === 1);
-await bel.tap('Sign in', { exact: true }); await bel.signIn(belNumber, false);
+await bel.tap("I'm single");
+check('there is a way back in for members, after the first screen', (await bel.text()).includes('Already on Nudge? Sign in'));
+await bel.tap('Already on Nudge? Sign in', { role: 'link' }); await bel.signIn(belNumber, { consent: false });
 await bel.page.waitForTimeout(1500);
 check('Bel signs back in without being asked her date of birth again, and goes straight to her introductions', bel.path() === '/intros' && !(await bel.text()).includes('date of birth'), bel.path());
 await bel.go('/me'); check('her membership status is shown', (await bel.waitFor('Not a member yet')));

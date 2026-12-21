@@ -1,47 +1,52 @@
-// The one screen between the welcome screen and the first box to fill in: a headline, a
-// line under it, three numbered steps, one boxed note about money, and one button. Singles
-// and friends see the same layout with their own words.
-import { View } from 'react-native';
+// The one screen between the welcome screen and the first box to fill in. It leads with
+// what Nudge does for this person, in two or three plain lines. The worries come after,
+// smaller, under "Good to know", so they answer questions rather than raise them.
+import { Pressable, View } from 'react-native';
 
 import { Button, Screen, Stack, T, useTheme } from '@/components/ui';
-import { radius, spacing } from '@/theme';
+import { spacing } from '@/theme';
 
-type Props = { title: string; sub?: string; points: { title: string; body: string }[]; note?: { title: string; body: string }; numbered?: boolean; cta: string; onCta: () => void };
+type Props = {
+  title: string;
+  body: string;
+  smallTitle: string;
+  small: { title: string; body: string }[];
+  cta: string;
+  onCta: () => void;
+  // A quiet way back in for someone who already has an account.
+  signIn?: string;
+  onSignIn?: () => void;
+};
 
-export function PitchScreen({ title, sub, points, note, numbered, cta, onCta }: Props) {
+export function PitchScreen({ title, body, smallTitle, small, cta, onCta, signIn, onSignIn }: Props) {
   const { c } = useTheme();
   return (
-    <Screen back footer={<Button label={cta} onPress={onCta} />}>
-      <Stack gap={8}>
+    <Screen
+      back
+      footer={
+        <>
+          <Button label={cta} onPress={onCta} />
+          {signIn && onSignIn ? (
+            <Pressable onPress={onSignIn} accessibilityRole="link" accessibilityLabel={signIn} hitSlop={10} style={{ alignSelf: 'center', paddingVertical: 6 }}>
+              <T v="caption" muted style={{ textDecorationLine: 'underline' }}>{signIn}</T>
+            </Pressable>
+          ) : null}
+        </>
+      }
+    >
+      <Stack gap={14} style={{ marginTop: spacing.sm }}>
         <T v="title">{title}</T>
-        {sub ? <T muted>{sub}</T> : null}
+        <T muted style={{ fontSize: 18, lineHeight: 27 }}>{body}</T>
       </Stack>
-      <Stack gap={14} style={{ marginTop: spacing.lg }}>
-        {points.map((p, i) =>
-          numbered ? (
-            <View key={p.title} style={{ flexDirection: 'row', gap: spacing.md }}>
-              <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
-                <T v="captionStrong" color={c.accentText}>{i + 1}</T>
-              </View>
-              <View style={{ flex: 1, gap: 2 }}>
-                <T v="bodyStrong" style={{ fontSize: 18, lineHeight: 24, marginTop: 4 }}>{p.title}</T>
-                <T v="caption" muted style={{ fontSize: 15, lineHeight: 21 }}>{p.body}</T>
-              </View>
-            </View>
-          ) : (
-            <View key={p.title} style={{ borderLeftWidth: 3, borderLeftColor: c.accent, paddingLeft: spacing.lg, gap: 4 }}>
-              <T v="heading">{p.title}</T>
-              <T muted>{p.body}</T>
-            </View>
-          ),
-        )}
-      </Stack>
-      {note ? (
-        <View style={{ marginTop: spacing.lg, borderWidth: 1.5, borderColor: c.accent, borderRadius: radius.lg, paddingVertical: 12, paddingHorizontal: spacing.lg, gap: 2 }}>
-          <T v="bodyStrong">{note.title}</T>
-          <T v="caption" muted>{note.body}</T>
-        </View>
-      ) : null}
+      <View style={{ marginTop: spacing.xxl, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: c.border, gap: spacing.md }}>
+        <T v="caption" faint>{smallTitle}</T>
+        {small.map((p) => (
+          <View key={p.title} style={{ gap: 2 }}>
+            <T v="caption" style={{ color: c.text }}>{p.title}</T>
+            <T v="caption" muted>{p.body}</T>
+          </View>
+        ))}
+      </View>
     </Screen>
   );
 }

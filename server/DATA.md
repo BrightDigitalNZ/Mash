@@ -6,7 +6,8 @@ Every piece of personal information the server keeps: what it is for, who can se
 |---|---|---|---|
 | Phone number | To sign in, and to stop one person making many accounts | Nobody but the person. Staff do not see it in the team page | With the account |
 | First name | Shown on the profile and next to a line they wrote | The person, anyone they are introduced to, friends they wrote about | With the account |
-| Date of birth | To confirm the person is an adult | Nobody. Only the age is shown | With the account |
+| Age range, such as 26 to 30 | To match people of suitable ages, and to confirm they are an adult: every range starts at 18 | Anyone they are introduced to | With the account |
+| Date of birth, accounts made before 21 December 2026 only | Was used to confirm the person is an adult. No longer asked for | Nobody | With the account |
 | City | So introductions are local | Anyone they are introduced to | With the account |
 | Gender, and who they want to meet | To avoid introducing people who cannot fit | Gender: anyone they are introduced to. Who they want to meet: no other member. Staff see both when checking a suggested pair | With the account |
 | Blurb, job, height, prompts, interests | The profile, all optional | Anyone entitled to their full profile | With the account |

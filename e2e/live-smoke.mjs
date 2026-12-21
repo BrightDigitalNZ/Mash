@@ -10,8 +10,22 @@ const CODE = process.env.TESTER_CODE ?? '';
 if (!CODE) { console.error('Set TESTER_CODE'); process.exit(2); }
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); };
+// Test machine only: this container's network proxy mishandles a browser that shares one
+// connection between the app's address and the server's. With NODE_NET=1, the browser's
+// calls to the server are made by the test machine instead, which goes through the proxy
+// cleanly. The app and the server are exactly the same; only the transport changes.
+async function viaNode(ctx) {
+  if (!process.env.NODE_NET) return;
+  await ctx.route(/nudge-api-one\.vercel\.app/, async (route) => {
+    for (let i = 0; i < 3; i++) {
+      try { const response = await route.fetch({ timeout: 30000 }); return route.fulfill({ response }); } catch { await new Promise((r) => setTimeout(r, 800)); }
+    }
+    return route.abort();
+  });
+}
+
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'] });
+const ctx = await browser.newContext({ locale: 'en-NZ', timezoneId: 'Pacific/Auckland', viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'] }); await viaNode(ctx);
 const page = await ctx.newPage();
 const errors = []; page.on('pageerror', (e) => errors.push(e.message));
 const text = () => page.evaluate(() => document.body.innerText);
@@ -21,18 +35,20 @@ const path = () => new URL(page.url()).pathname;
 await page.goto(APP + '/', { waitUntil: 'networkidle', timeout: 60000 }); await page.waitForTimeout(2500);
 check('the first screen loads and says what this is for', (await text()).includes('FIND LOVE THROUGH YOUR FRIENDS.'));
 await tap("I'm single"); await tap('Get started');
-await page.getByLabel('Mobile number').fill('21' + String(1000000 + Math.floor(Math.random() * 8000000)));
+check('the first thing asked is a first name', path() === '/signup/about', path());
+await page.getByLabel('First name').fill('Smoke'); await tap('Woman', { exact: true }); await tap('Men', { exact: true }); await tap('Next', { exact: true, wait: 1000 });
+await tap('Age 26–30', { exact: true }); await tap('Next', { exact: true, wait: 1500 });
+check('the mobile number comes after setting up', path() === '/signup/phone', path());
+await page.getByLabel('Mobile number').fill('021 ' + String(1000000 + Math.floor(Math.random() * 8000000)));
+await page.getByRole('checkbox').first().click();
 await tap('Text me a code', { wait: 2500 });
 check('without the tester code, sign-in asks for it', (await text()).includes('Tester code'));
 await page.getByLabel('Tester code').fill('wrong guess'); await tap('Text me a code', { wait: 2500 });
 check('a wrong tester code is refused', (await text()).includes('That tester code is not right.'));
 await page.getByLabel('Tester code').fill(CODE.split(' ').map((w) => w[0].toUpperCase() + w.slice(1)).join(', ') + '.'); await tap('Text me a code', { wait: 3000 });
 check('the right tester code moves on to the sign-in code', (await text()).includes('Enter the code'));
-await tap('Continue', { exact: true, wait: 2500 });
-await page.getByLabel('Day').fill('03'); await page.getByLabel('Month').fill('03'); await page.getByLabel('Year').fill('1991'); await tap('Create my account', { wait: 3500 });
-check('an account is created', path() === '/signup/about', path());
-await page.getByLabel('Your first name').fill('Smoke'); await tap('Woman', { exact: true }); await tap('Men', { exact: true }); await page.getByRole('checkbox').first().click(); await tap('Next', { exact: true, wait: 4000 });
-check('the ask screen opens', path() === '/signup/friends' && (await text()).includes('Ask them out loud first.'), path());
+await tap('Continue', { exact: true, wait: 4500 });
+check('the account is made and the ask screen opens', path() === '/signup/friends' && (await text()).includes('Ask them out loud first.'), path());
 await page.getByLabel("Your friend's first name").fill('Test'); await tap('Send Test their link', { wait: 3500 });
 const shared = await page.evaluate(() => navigator.clipboard.readText());
 const link = /https:\/\/\S+#c=[A-Za-z0-9_-]+/.exec(shared)?.[0] ?? '';
@@ -42,12 +58,15 @@ await page.goto(APP + '/me', { waitUntil: 'networkidle' }); await page.waitForTi
 await tap('Help and legal'); await tap('Delete my account', { role: 'link' }); await tap('Delete everything', { wait: 4000 });
 check('the test account is deleted', path() === '/' && (await text()).includes("I'm single"), path());
 // A tester's link carries the code, so the app never asks for it.
-{ const ctx2 = await browser.newContext({ viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true }); const p2 = await ctx2.newPage();
+{ const ctx2 = await browser.newContext({ locale: 'en-NZ', timezoneId: 'Pacific/Auckland', viewport: { width: 390, height: 664 }, isMobile: true, hasTouch: true }); await viaNode(ctx2); const p2 = await ctx2.newPage();
   const t2 = () => p2.evaluate(() => document.body.innerText);
   const tap2 = async (label, o = {}) => { const el = p2.getByRole('button', { name: label, exact: o.exact ?? false }).first(); await el.waitFor({ timeout: 15000 }); await el.click(); await p2.waitForTimeout(o.wait ?? 700); };
   await p2.goto(APP + '/#t=' + CODE.trim().replace(/ +/g, '-'), { waitUntil: 'networkidle', timeout: 60000 }); await p2.waitForTimeout(2500);
   await tap2("I'm single"); await tap2('Get started');
-  await p2.getByLabel('Mobile number').fill('21' + String(1000000 + Math.floor(Math.random() * 8000000)));
+  await p2.getByLabel('First name').fill('Smoke'); await tap2('Woman', { exact: true }); await tap2('Men', { exact: true }); await tap2('Next', { exact: true, wait: 1000 });
+  await tap2('Age 26–30', { exact: true }); await tap2('Next', { exact: true, wait: 1500 });
+  await p2.getByLabel('Mobile number').fill('021 ' + String(1000000 + Math.floor(Math.random() * 8000000)));
+  await p2.getByRole('checkbox').first().click();
   await tap2('Text me a code', { wait: 3500 });
   check('with a tester link, sign-in goes straight to the code without asking', (await t2()).includes('Enter the code') && !(await t2()).includes('Tester code'));
   await ctx2.close(); }

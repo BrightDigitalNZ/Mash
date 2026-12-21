@@ -47,10 +47,10 @@ auth.post('/verify', async (c) => {
   if (existing && existing.status === 'suspended') throw new Fail(403, 'account_suspended');
 
   let personId = existing?.id;
-  if (!existing) {
-    // A new account needs a date of birth, and it has to make the person 18 or over.
-    // The code stays valid so the app can ask for the date and try again.
-    if (!input.dateOfBirth) throw new Fail(400, 'date_of_birth_needed');
+  if (!existing && input.dateOfBirth) {
+    // A new account no longer needs a date of birth: people give an age range on their
+    // profile instead, and every range is 18 or over. An older app may still send one, and
+    // then it has to make the person 18 or over.
     if (!validDate(input.dateOfBirth) || ageOn(input.dateOfBirth) > 110) throw new Fail(400, 'date_of_birth_not_valid');
     if (ageOn(input.dateOfBirth) < 18) {
       await pool.query('delete from login_codes where phone = $1', [phone]);
@@ -60,7 +60,7 @@ auth.post('/verify', async (c) => {
   const token = randomCode();
   await tx(async (db) => {
     if (!personId) {
-      const made = await one<{ id: string }>('insert into people (phone, date_of_birth) values ($1, $2) returning id', [phone, input.dateOfBirth], db);
+      const made = await one<{ id: string }>('insert into people (phone, date_of_birth) values ($1, $2) returning id', [phone, input.dateOfBirth ?? null], db);
       personId = made!.id;
       await db.query(`insert into events (person_id, kind) values ($1, 'account_created')`, [personId]);
     }

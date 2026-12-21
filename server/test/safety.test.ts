@@ -319,3 +319,16 @@ test('giving the team passphrase after signing in makes someone part of the team
     config.staffKey = '';
   }
 });
+
+test('the team can delete an account for someone, with a reason, and it is logged', async () => {
+  const member = await join('Del', { gender: 'woman', wantsToMeet: 'men' });
+  const kane = await staff();
+  assert.equal((await call('POST', `/admin/people/${member.id}/delete`, { token: kane.token, body: {} })).status, 400);
+  assert.equal((await call('POST', `/admin/people/${member.id}/delete`, { token: member.token, body: { reason: 'test' } })).status, 404);
+  assert.equal((await call('POST', `/admin/people/${kane.id}/delete`, { token: kane.token, body: { reason: 'oops' } })).status, 409);
+  assert.deepEqual((await call('POST', `/admin/people/${member.id}/delete`, { token: kane.token, body: { reason: 'Deletion request by email' } })).json, { deleted: true });
+  assert.equal((await call('GET', '/me', { token: member.token })).status, 401);
+  assert.equal((await pool.query('select count(*)::int as n from people where id = $1', [member.id])).rows[0].n, 0);
+  const audit = (await call('GET', '/admin/audit', { token: kane.token })).json;
+  assert.ok(audit.some((a: any) => a.action === 'deleted account' && a.subject_id === member.id && a.reason === 'Deletion request by email'));
+});

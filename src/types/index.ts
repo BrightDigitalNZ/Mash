@@ -33,7 +33,8 @@ export type Extras = {
 export type Person = {
   id: string;
   firstName: string;
-  age: number;
+  // A number in the demo. In the live app, an age range such as "26–30".
+  age: number | string;
   city: string;
   gender: Gender;
   wantsToMeet: WantsToMeet;

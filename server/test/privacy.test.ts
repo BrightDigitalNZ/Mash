@@ -262,3 +262,38 @@ test('a request can be passed on: the second friend invites, and both names are 
   assert.equal(plain.via, 'Tom');
   assert.equal(plain.viaFriendOf, null);
 });
+
+test('an age range replaces the date of birth: not needed to sign up, shown as a range', async () => {
+  config.autoApprove = true;
+  // Signing up with only a phone number and a code.
+  const phone = '+64215559301';
+  const start = await call('POST', '/auth/start', { body: { phone } });
+  const made = await call('POST', '/auth/verify', { body: { phone, code: start.json.devCode } });
+  assert.equal(made.status, 200);
+  assert.equal(made.json.isNew, true);
+  const token = made.json.token;
+  await call('PATCH', '/me', { token, body: { firstName: 'Rua', city: 'Auckland', gender: 'woman', wantsToMeet: 'men', isSingle: true } });
+  // Without an age range the profile is not finished, so nobody can be shown it.
+  assert.equal((await call('GET', '/me', { token })).json.profileComplete, false);
+  // Only the listed ranges are accepted, and none starts under 18.
+  for (const bad of ['16-17', '17', '0-18', '30']) assert.equal((await call('PATCH', '/me', { token, body: { ageRange: bad } })).status, 400, bad);
+  assert.equal((await call('PATCH', '/me', { token, body: { ageRange: '26-30' } })).status, 200);
+  const me = (await call('GET', '/me', { token })).json;
+  assert.equal(me.profileComplete, true);
+  assert.equal(me.age, '26–30');
+  assert.equal(me.ageRange, '26-30');
+  await call('POST', '/me/consents', { token, body: { purpose: 'terms' } });
+  await call('POST', '/me/consents', { token, body: { purpose: 'matching' } });
+  // Someone she is introduced to sees the range, never a date.
+  const rua = { token, phone, id: (await pool.query('select id from people where phone = $1', [phone])).rows[0].id as string, name: 'Rua' };
+  const friend = await join('Ari', { single: false });
+  const pick = await join('Tama', { gender: 'man', wantsToMeet: 'women' });
+  const { endorsementId } = await lineFor(rua, friend);
+  await suggest(friend, endorsementId, pick);
+  const card = (await call('GET', '/intros', { token: pick.token })).json[0];
+  assert.equal(card.firstName, 'Rua');
+  assert.equal(card.age, '26–30');
+  assert.ok(!JSON.stringify(card).includes('dateOfBirth'));
+  // Her export holds no date of birth, because she never gave one.
+  assert.ok(!('dateOfBirth' in (await call('GET', '/me/export', { token })).json));
+});

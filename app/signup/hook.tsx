@@ -1,4 +1,4 @@
-// After "I'm single": what this is and three reasons to care, on one screen.
+// After "I'm single": what Nudge does for you, then a few things good to know.
 import { router } from 'expo-router';
 
 import { PitchScreen } from '@/components/PitchScreen';
@@ -7,5 +7,13 @@ import { LIVE } from '@/live/api';
 import { useStore } from '@/store';
 
 export default function Hook() {
-  return <PitchScreen {...copy.hook} onCta={() => router.push(LIVE && !useStore.getState().token ? '/signup/phone?next=/signup/about' : '/signup/about')} />;
+  const signedIn = !!useStore((s) => s.token);
+  return (
+    <PitchScreen
+      {...copy.hook}
+      onCta={() => router.push('/signup/about')}
+      signIn={LIVE && !signedIn ? copy.hook.signIn : undefined}
+      onSignIn={() => router.push('/signup/phone?mode=signin')}
+    />
+  );
 }

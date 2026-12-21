@@ -1,9 +1,9 @@
-// The three kinds of link a person can arrive by, in the live app. Each landing screen shows
-// only what the server is willing to say to someone who has not signed in, then sends them
-// to sign in and brings them back to finish.
+// The kinds of link a person can arrive by, in the live app. Each landing screen shows only
+// what the server is willing to say to someone who has not signed in. Signing in comes as
+// late as possible: a friend writes their line first and signs in only to send it.
 import * as Linking from 'expo-linking';
 import { router, type Href } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, View } from 'react-native';
 
 import { Button, Card, Chip, Fact, Field, Row, Screen, Stack, T, Tick, Wordmark, useTheme } from '@/components/ui';
@@ -53,7 +53,7 @@ function Ended() {
   );
 }
 const Loading = () => <Screen><View /></Screen>;
-const signInThen = (next: string) => router.push(`/signup/phone?next=${encodeURIComponent(next)}` as Href);
+const signInThen = (next: string, as: 'single' | 'friend') => router.push(`/signup/phone?as=${as}&next=${encodeURIComponent(next)}` as Href);
 
 // --- a friend writes a line, then invites people ---------------------------------------------
 export function IntroduceLive() {
@@ -87,45 +87,57 @@ export function IntroduceLive() {
 
   useEffect(() => { if (!me && you?.firstName) setMe(you.firstName); }, [you?.firstName]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Back from signing in with a line written beforehand: put it back and send it. The send
+  // functions are defined further down, so the latest ones are kept in refs.
+  const held = useStore((s) => s.pendingLine);
+  const ready = !code || (preview !== 'loading' && preview !== null);
+  const sendRef = useRef<((v: { me: string; how: string; line: string }) => void) | null>(null);
+  const passRef = useRef<(() => void) | null>(null);
+  const passWaiting = useRef(false);
+  useEffect(() => {
+    if (!token || !held || step !== 'line' || !ready) return;
+    useStore.getState().patch({ pendingLine: null });
+    setMe(held.me); setHow(held.how); setLine(held.line);
+    if (isPass) { passWaiting.current = true; return; }
+    if (held.line.length >= 10) sendRef.current?.(held);
+  }, [token, held, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (passWaiting.current && token && me.trim()) { passWaiting.current = false; passRef.current?.(); }
+  }, [me, token]);
+
   if (preview === 'loading') return <Loading />;
   if (code && preview && preview.state === 'ended' && step === 'line') return <Ended />;
   const name = asker || copy.links.yourFriend;
-
-  if (!token) {
-    return (
-      <Screen back footer={<Button label={copy.links.continue} onPress={() => signInThen('/introduce')} />}>
-        <Stack gap={16}>
-          <T v="title">{isPass ? copy.links.passTitle(passer) : asker ? copy.m1.titleFor(asker) : copy.m1.title}</T>
-          <T muted>{isPass ? copy.links.passJob : copy.links.job}</T>
-          <Stack gap={12}>{(isPass ? copy.links.passSteps(passer) : copy.links.friendSteps(name)).map((x) => <Tick key={x}>{x}</Tick>)}</Stack>
-          <T v="caption" muted>{copy.links.signInWhy}</T>
-        </Stack>
-      </Screen>
-    );
-  }
 
   const share = async (text: string) => {
     const r = await shareText(text);
     setNote(r === 'copied' ? copy.share.copied : r === 'unavailable' ? copy.share.unavailable : null);
     return r === 'shared' || r === 'copied';
   };
-  const submit = async () => {
+  // Not signed in yet: keep what was written on this phone, sign in, and come back to send it.
+  const holdAndSignIn = () => {
+    useStore.getState().patch({ pendingLine: { me: me.trim(), how: how.trim(), line: line.trim() } });
+    signInThen('/introduce', 'friend');
+  };
+  const submit = async (v = { me, how, line }) => {
+    if (!useStore.getState().token) { holdAndSignIn(); return; }
     setBusy(true); setNote(null);
     try {
-      if (me.trim() && me.trim() !== serverName) await account.saveName(me);
+      if (v.me.trim() && v.me.trim() !== serverName) await account.saveName(v.me);
       if (code) {
-        const out = await account.replyToAsk(code, how.trim(), line.trim());
+        const out = await account.replyToAsk(code, v.how.trim(), v.line.trim());
         useStore.getState().patch({ pendingLink: null });
         setEndorsementId(out.endorsementId);
         setStep('picks');
       } else {
-        const out = await account.startLine(how.trim(), line.trim());
+        const out = await account.startLine(v.how.trim(), v.line.trim());
         setEndorsementId(out.endorsementId);
         setJoinUrl(out.url);
         setStep('send');
       }
     } catch (e) { setNote(sayError(e)); } finally { setBusy(false); }
   };
+  sendRef.current = submit;
   const passOn = async () => {
     if (!endorsementId) return;
     setBusy(true); setNote(null);
@@ -203,6 +215,7 @@ export function IntroduceLive() {
   if (isPass) {
     const takeIt = async () => {
       if (!code) return;
+      if (!useStore.getState().token) { holdAndSignIn(); return; }
       setBusy(true); setNote(null);
       try {
         if (me.trim() && me.trim() !== serverName) await account.saveName(me);
@@ -213,6 +226,7 @@ export function IntroduceLive() {
         setStep('picks');
       } catch (e) { setNote(sayError(e)); } finally { setBusy(false); }
     };
+    passRef.current = takeIt;
     return (
       <Screen back footer={<Button label={copy.links.continue} disabled={me.trim().length === 0} loading={busy} onPress={takeIt} />}>
         <Stack gap={16}>
@@ -227,7 +241,7 @@ export function IntroduceLive() {
   }
   const ok = me.trim().length > 0 && how.trim().length > 0 && line.trim().length >= 10;
   return (
-    <Screen back footer={<Button label={copy.links.saveLine} disabled={!ok} loading={busy} onPress={submit} />}>
+    <Screen back footer={<Button label={copy.links.saveLine} disabled={!ok} loading={busy} onPress={() => submit()} />}>
       <Stack gap={16}>
         <T v="title">{asker ? copy.m1.titleFor(asker) : copy.m1.title}</T>
         <T muted>{copy.m1.job}</T>
@@ -255,10 +269,9 @@ function useCarryOn(code: string | null) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const go = async () => {
-    if (!token) { signInThen('/signup/about'); return; }
-    // No profile yet, or the permissions have not been given: the basics screen does both,
-    // then uses the link.
-    if (!me?.profileComplete || !me.consents.includes('matching')) { router.push('/signup/about'); return; }
+    // Not signed in, or signed in without a finished profile: set up first. The mobile
+    // number comes last, and the link is used straight after it.
+    if (!token || !me?.profileComplete || !me.consents.includes('matching')) { router.push('/signup/about'); return; }
     if (!code) return;
     setBusy(true); setErr(null);
     try {

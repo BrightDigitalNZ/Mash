@@ -4,6 +4,8 @@ import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Ionicons } from '@expo/vector-icons';
+
 import { HeroVideo } from '@/components/HeroVideo';
 import { PRICE_LABEL } from '../config';
 import { ChoiceButton, FadeToBackground, T, Tagline, Wordmark, useTheme } from '@/components/ui';
@@ -39,26 +41,24 @@ export default function Welcome() {
       <View style={styles.hero}>
         <HeroVideo muted={muted} playing={inFront} style={StyleSheet.absoluteFill} />
         <FadeToBackground height={150} />
-        <Pressable onPress={() => setMuted((m) => !m)} accessibilityRole="button" accessibilityLabel={muted ? copy.welcome.soundOn : copy.welcome.soundOff} hitSlop={8} style={({ pressed }) => [styles.pill, { right: 14, top: insets.top + 12, opacity: pressed ? 0.7 : 1 }]}>
-          <Text style={[type.captionStrong, { color: brand.boneBright, fontSize: 13, lineHeight: 17 }]}>{muted ? copy.welcome.soundOn : copy.welcome.soundOff}</Text>
+        {/* Sound on and off, as a speaker. The film starts muted. */}
+        <Pressable onPress={() => setMuted((m) => !m)} accessibilityRole="button" accessibilityLabel={muted ? copy.welcome.soundOn : copy.welcome.soundOff} hitSlop={10} style={({ pressed }) => [styles.round, { right: 14, top: insets.top + 12, opacity: pressed ? 0.7 : 1 }]}>
+          <Ionicons name={muted ? 'volume-mute' : 'volume-high'} size={20} color={brand.boneBright} />
         </Pressable>
-        {/* Only someone who is signed out sees this. It is the way back in for a member. */}
-        {LIVE && !token ? (
-          <Pressable onPress={() => router.push('/signup/phone')} accessibilityRole="button" accessibilityLabel={copy.welcome.signIn} hitSlop={8} style={({ pressed }) => [styles.pill, { left: 14, top: insets.top + 12, opacity: pressed ? 0.7 : 1 }]}>
-            <Text style={[type.captionStrong, { color: brand.boneBright, fontSize: 13, lineHeight: 17 }]}>{copy.welcome.signIn}</Text>
-          </Pressable>
-        ) : null}
       </View>
-      <View style={{ paddingHorizontal: spacing.xl, marginTop: -44, paddingBottom: Math.max(insets.bottom, spacing.md) }}>
+      <View style={{ paddingHorizontal: spacing.xl, marginTop: -44, paddingBottom: Math.max(insets.bottom, spacing.lg) + spacing.sm }}>
         <View style={{ alignItems: 'center', gap: 6 }}>
           <Wordmark size={48} />
           <Tagline />
         </View>
-        <View style={{ gap: spacing.md, marginTop: spacing.xxl }}>
+        <View style={{ marginTop: spacing.xxl }}>
           <ChoiceButton title={copy.welcome.single} sub={copy.welcome.singleSub} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/hook'); }} />
-          <ChoiceButton title={copy.welcome.friend} sub={copy.welcome.friendSub} variant="secondary" onPress={() => { setDoor('friend'); router.push('/friend'); }} />
+          {/* The price belongs to "I'm single", so it sits right under it. */}
+          <T v="caption" center faint style={{ fontSize: 13, lineHeight: 18, marginTop: spacing.sm }}>{copy.offer.line(PRICE_LABEL)}</T>
         </View>
-        <T v="caption" center faint style={{ fontSize: 13, lineHeight: 18, marginTop: spacing.lg, marginBottom: spacing.sm }}>{copy.offer.line(PRICE_LABEL)}</T>
+        <View style={{ marginTop: spacing.xl }}>
+          <ChoiceButton title={copy.welcome.friend} sub={copy.welcome.friendSub} variant="green" onPress={() => { setDoor('friend'); router.push('/friend'); }} />
+        </View>
       </View>
     </View>
   );
@@ -66,5 +66,5 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   hero: { flex: 1, minHeight: 90, overflow: 'hidden', backgroundColor: brand.black },
-  pill: { position: 'absolute', minHeight: 36, paddingHorizontal: 14, borderRadius: radius.pill, backgroundColor: 'rgba(15,16,14,0.62)', alignItems: 'center', justifyContent: 'center' },
+  round: { position: 'absolute', width: 40, height: 40, borderRadius: radius.pill, backgroundColor: 'rgba(15,16,14,0.62)', alignItems: 'center', justifyContent: 'center' },
 });

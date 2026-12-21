@@ -22,6 +22,8 @@ export type Draft = {
   // What the tester will and won't accept in the other person. Several answers per row.
   dealPrefs?: Record<string, string[]>;
   extras: Extras;
+  // Live: one of the server's ranges, such as "26-30".
+  ageRange?: string | null;
 };
 
 export type State = {
@@ -60,13 +62,15 @@ export type State = {
   lines: Record<string, { by: string; how: string; line: string }[]>;
   introMeta: Record<string, IntroMeta>;
   testerCode: string | null;                  // closed testing: the code from a tester's link, kept so it is never asked for
+  // A friend's line, written before signing in. Sent once they have signed in.
+  pendingLine: { me: string; how: string; line: string } | null;
   asks: Ask[];                                // links this person has sent
   askLabels: Record<string, string>;          // the friend each link went to. Kept on this phone only.
   pendingLink: { kind: 'ask' | 'join' | 'meet'; code: string } | null; // a link opened before signing in
   serverMe: ServerMe | null;
 };
 
-export type IntroMeta = { locked: boolean; why: string | null; age: number | null; city: string; askedFirst: boolean; matchId: string | null; myDecision: 'yes' | 'no' | null };
+export type IntroMeta = { locked: boolean; why: string | null; age: number | string | null; city: string; askedFirst: boolean; matchId: string | null; myDecision: 'yes' | 'no' | null };
 export type Ask = { id: string; kind: string; state: 'sent' | 'opened' | 'replied' | 'expired' | 'cancelled'; createdAt: string };
 export type ServerMe = { profileComplete: boolean; consents: string[]; photos: { id: string; status: string; url: string }[]; staff: boolean; paused: boolean; isSingle: boolean };
 
@@ -107,6 +111,7 @@ export const initialState: State = {
   lines: {},
   introMeta: {},
   testerCode: null,
+  pendingLine: null,
   asks: [],
   askLabels: {},
   pendingLink: null,

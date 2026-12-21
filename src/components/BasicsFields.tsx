@@ -17,7 +17,7 @@ export function BasicsFields() {
   const d = useDraft();
   return (
     <Stack gap={20}>
-      <Field label={copy.about.firstName} value={d.firstName} onChangeText={(t) => services.profile.updateDraft({ firstName: t })} autoCapitalize="words" autoCorrect={false} maxLength={20} />
+      <Field label={copy.about.firstName} value={d.firstName} onChangeText={(t) => services.profile.updateDraft({ firstName: t })} autoCapitalize="words" autoCorrect={false} autoComplete="given-name" maxLength={20} hint={copy.about.firstNameHint} />
       <Stack gap={8}>
         <T v="captionStrong" muted>{copy.about.iAm}</T>
         <Row wrap>{GENDERS.map((g) => <Chip key={g.v} label={g.l} selected={d.gender === g.v} onPress={() => services.profile.updateDraft({ gender: g.v })} />)}</Row>

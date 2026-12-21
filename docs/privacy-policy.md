@@ -16,7 +16,7 @@ We offer Nudge in New Zealand and Australia. The United Kingdom and United State
 
 From you:
 
-- Your first name, date of birth and city.
+- Your first name, age range and city.
 - Your gender and who you would like to meet.
 - Photos and short videos, if you add them.
 - Your yes and no decisions, your messages, any photos and voice messages you send in a chat, and any report you make.
@@ -97,7 +97,7 @@ You can also write to kanealexander@gmail.com. We answer within 20 working days 
 
 ## 11. Age
 
-Nudge is for adults aged 18 and over. We ask for your date of birth to check. If you believe someone under 18 is using Nudge, tell us at kanealexander@gmail.com and we will act on it.
+Nudge is for adults aged 18 and over. We ask for an age range, and every range starts at 18. We do not ask for your date of birth. If you believe someone under 18 is using Nudge, tell us at kanealexander@gmail.com and we will act on it.
 
 ## 12. Decisions made by software
 

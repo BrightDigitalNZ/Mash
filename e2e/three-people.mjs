@@ -17,9 +17,23 @@ const TESTER_CODE = process.env.TESTER_CODE ?? '';
 const results = [];
 const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  ' + detail : ''}`); };
 
+// Test machine only: this container's network proxy mishandles a browser that shares one
+// connection between the app's address and the server's. With NODE_NET=1, the browser's
+// calls to the server are made by the test machine instead, which goes through the proxy
+// cleanly. The app and the server are exactly the same; only the transport changes.
+async function viaNode(ctx) {
+  if (!process.env.NODE_NET) return;
+  await ctx.route(/nudge-api-one\.vercel\.app/, async (route) => {
+    for (let i = 0; i < 3; i++) {
+      try { const response = await route.fetch({ timeout: 30000 }); return route.fulfill({ response }); } catch { await new Promise((r) => setTimeout(r, 800)); }
+    }
+    return route.abort();
+  });
+}
+
 const browser = await chromium.launch();
 async function person(name) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 664 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const ctx = await browser.newContext({ locale: 'en-NZ', timezoneId: 'Pacific/Auckland', viewport: { width: 390, height: 664 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, permissions: ['clipboard-read', 'clipboard-write'] }); await viaNode(ctx);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -29,26 +43,28 @@ async function person(name) {
   const clip = () => page.evaluate(() => navigator.clipboard.readText());
   const shot = (n) => (shots ? page.screenshot({ path: `${shots}/${n}.png` }) : null);
   const waitFor = async (words, ms = 12000) => { const end = Date.now() + ms; while (Date.now() < end) { if ((await text()).includes(words)) return true; await page.waitForTimeout(400); } return false; };
-  // Sign in with a fresh number. The test server hands the code back, so it is already filled in.
-  const signIn = async (number) => {
+  // The mobile number screen. The account is made here, last, after the person has set
+  // up. The test server hands the code back, so it is already filled in.
+  const signIn = async (number, o = {}) => {
     await page.getByLabel('Mobile number').fill(number);
+    if (o.consent !== false && (await page.getByRole('checkbox').count())) await page.getByRole('checkbox').first().click();
     await tap('Text me a code', { wait: 900 });
     // Closed testing on the published app: the server asks for the tester code first.
     if (TESTER_CODE && (await text()).includes('Tester code')) { await page.getByLabel('Tester code').fill(TESTER_CODE); await tap('Text me a code', { wait: 1200 }); }
-    await tap('Continue', { exact: true, wait: 900 });
-    await page.getByLabel('Day').fill('14'); await page.getByLabel('Month').fill('05'); await page.getByLabel('Year').fill('1992');
-    await tap('Create my account', { wait: 1500 });
+    await tap('Continue', { exact: true, wait: 2000 });
   };
-  const basics = async (first, gender, wants) => {
-    await page.getByLabel('Your first name').fill(first);
+  // "Let's get you set up", then the age range.
+  const basics = async (first, gender, wants, range = '26–30') => {
+    await page.getByLabel('First name').fill(first);
     await tap(gender, { exact: true }); await tap(wants, { exact: true });
-    await page.getByRole('checkbox').first().click();
-    await tap('Next', { exact: true, wait: 2000 });
+    await tap('Next', { exact: true, wait: 800 });
+    await tap(`Age ${range}`, { exact: true }); await tap('Next', { exact: true, wait: 1200 });
   };
   const remove = async () => { try { await go('/me'); await tap('Help and legal'); await tap('Delete my account', { role: 'link' }); await tap('Delete everything', { wait: 3000 }); return true; } catch { return false; } };
   return { name, page, text, tap, go, clip, shot, waitFor, signIn, basics, errors, remove, path: () => new URL(page.url()).pathname };
 }
-const rnd = () => String(2000000 + Math.floor(Math.random() * 7000000));
+// A New Zealand mobile number, typed the way people type them.
+const rnd = () => '021 ' + String(1000000 + Math.floor(Math.random() * 8999999));
 // The whole link as shared, including a tester code if it carries one.
 const linkIn = (s) => /https?:\/\/\S+#c=[A-Za-z0-9_-]+(&t=[a-z0-9-]+)?/.exec(s)?.[0];
 
@@ -60,15 +76,19 @@ await mia.go('/'); await mia.page.waitForTimeout(1500); await mia.shot('00-welco
 check('the first screen says in one line what this is for', t.includes('FIND LOVE THROUGH YOUR FRIENDS.'));
 check('each button says who you are and what you get', t.includes("I'm single") && t.includes('Ask my friends to set me up') && t.includes('I have a single friend') && t.includes('Set them up with someone I know'));
 check('the price is on the first screen, on two lines', t.includes('Your first introduction is free.\nAfter that, $49 once. No subscription.'));
-check('both buttons are on screen without scrolling', fits); }
+check('both buttons are on screen without scrolling', fits);
+check('no sign-in on the first screen, and sound is a speaker button', !t.includes('Sign in') && (await mia.page.getByRole('button', { name: 'Turn sound on' }).count()) === 1); }
 check('no prototype banner in the live app', !(await mia.text()).includes('Prototype') && !(await mia.text()).includes('Give feedback any time'));
 await mia.tap("I'm single");
-check('before signing up, Mia is told who can see her, what a no means and what it costs', (await mia.text()).includes('Nobody can look you up.') && (await mia.text()).includes('A "no" stays private.') && (await mia.text()).includes('you get your $49 back'));
+{ const t = await mia.text();
+check('the next screen leads with what Nudge does for her', t.includes('Let your friends do the matchmaking.') && t.indexOf('Let your friends') < t.indexOf('Good to know'));
+check('then, smaller, who can see her, what a no means and what it costs', t.includes('Nobody can look you up.') && t.includes('A no stays private.') && t.includes('Then $49 once')); }
 await mia.shot('00b-before-you-start'); await mia.tap('Get started');
-check('Mia is asked to sign in', mia.path() === '/signup/phone');
+check('the first thing asked is her name, not her number', mia.path() === '/signup/about' && (await mia.text()).includes("Let's get you set up"));
+await mia.basics('Mia', 'Woman', 'Men', '26–30');
+check('her number comes last, with the reason, and the country already filled in', mia.path() === '/signup/phone' && (await mia.text()).includes('So your friends know it is really you') && (await mia.page.getByRole('button', { name: /New Zealand, \+64/ }).count()) === 1, mia.path());
+await mia.shot('00c-phone');
 await mia.signIn(rnd());
-check('Mia lands on the basics after creating her account', mia.path() === '/signup/about');
-await mia.basics('Mia', 'Woman', 'Men');
 check('Mia reaches Ask your friends', mia.path() === '/signup/friends', mia.path());
 check('Mia is told to ask in person first, and given the words', (await mia.text()).includes('Ask them out loud first.') && (await mia.text()).includes('Can I send you a link?'));
 await mia.page.getByLabel("Your friend's first name").fill('Tom');
@@ -80,19 +100,18 @@ await mia.shot('01-mia-asked');
 
 // --- Tom opens the link, writes a line, invites Leo ----------------------------------------
 await tom.go(askLink);
-check('Tom sees who is asking before signing in', (await tom.text()).includes('Mia asked you for an intro'));
-await tom.tap('Continue', { exact: true });
-await tom.page.getByLabel('Mobile number').fill(rnd()); await tom.tap('Text me a code', { wait: 1500 });
-if (TESTER_CODE) check('Tom, who arrived by Mia\'s link, is not asked for a tester code', !(await tom.text()).includes('Tester code') && (await tom.text()).includes('Enter the code'));
-await tom.tap('Continue', { exact: true, wait: 900 }); await tom.page.getByLabel('Day').fill('14'); await tom.page.getByLabel('Month').fill('05'); await tom.page.getByLabel('Year').fill('1992'); await tom.tap('Create my account', { wait: 1500 });
-check('Tom comes back to the same request after signing in', tom.path() === '/introduce' && (await tom.text()).includes('Mia asked you for an intro'), tom.path());
+check('Tom can write his line straight away, before any sign-in', (await tom.text()).includes('Mia asked you for an intro') && (await tom.text()).includes('Your line about Mia'));
 check('Tom is shown what each person will see, and what a no means', (await tom.text()).includes('What each person sees') && (await tom.text()).includes('If anyone says no, Nudge tells nobody.'));
 await tom.page.getByLabel('Your first name').fill('Tom');
 await tom.page.getByLabel('How you know Mia').fill('Flatmates, 3 years');
 await tom.page.getByLabel('Your line about Mia').fill('Best cook I know. Terrible at karaoke.');
 await tom.shot('02-tom-line');
-await tom.tap('Next', { exact: true, wait: 2000 });
-check('Tom is asked who Mia should meet', (await tom.text()).includes('Who should Mia meet?'));
+await tom.tap('Next', { exact: true, wait: 1200 });
+check('only then is Tom asked for his number, to send it', tom.path() === '/signup/phone' && (await tom.text()).includes('I agree to the terms and privacy policy.'), tom.path());
+await tom.page.getByLabel('Mobile number').fill(rnd()); await tom.page.getByRole('checkbox').first().click(); await tom.tap('Text me a code', { wait: 1500 });
+if (TESTER_CODE) check('Tom, who arrived by Mia\'s link, is not asked for a tester code', !(await tom.text()).includes('Tester code') && (await tom.text()).includes('Enter the code'));
+await tom.tap('Continue', { exact: true, wait: 3000 });
+check('after signing in, his line is sent without retyping and he is asked who Mia should meet', tom.path() === '/introduce' && (await tom.waitFor('Who should Mia meet?')), tom.path());
 await tom.tap('Same sense of humour'); await tom.tap('Invite someone', { wait: 1800 });
 const meetLink = linkIn(await tom.clip());
 check('Tom gets a link for Leo', !!meetLink && meetLink !== askLink);
@@ -119,17 +138,17 @@ const teaser = await leo.text();
 check('Leo is told Tom has someone in mind, and not who', teaser.includes("Tom thinks you'd be great with someone") && !teaser.includes('Mia'));
 await leo.shot('04-leo-teaser');
 await leo.tap('Create my profile');
+await leo.basics('Leo', 'Man', 'Women', '31–35');
 await leo.signIn(rnd());
-await leo.basics('Leo', 'Man', 'Women');
 check('Leo lands on his introductions', leo.path() === '/intros', leo.path());
-check('Leo sees Mia, with the line she kept and who it came through', await leo.waitFor('Mia, 3') && (await leo.text()).includes('Best cook I know') && (await leo.text()).includes('Introduced by Tom'));
+check('Leo sees Mia, with the line she kept and who it came through', await leo.waitFor('Mia, 26–30') && (await leo.text()).includes('Best cook I know') && (await leo.text()).includes('Introduced by Tom'));
 await leo.shot('05-leo-sees-mia');
 await leo.tap('Say hi', { exact: true, wait: 1800 });
 check('Leo has said hi and waits', (await leo.text()).includes('You said hi'));
 
 // --- now Mia sees Leo --------------------------------------------------------------------------
 await mia.go('/intros');
-check('Mia now sees Leo', await mia.waitFor('Leo, 3'));
+check('Mia now sees Leo, with his age range', await mia.waitFor('Leo, 31–35'));
 await mia.shot('06-mia-sees-leo');
 await mia.tap('Say hi', { exact: true, wait: 2200 });
 check('both said hi: Mia gets the match screen', mia.path().startsWith('/match/') && (await mia.text()).includes('You both said hi'), mia.path());

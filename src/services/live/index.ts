@@ -13,7 +13,7 @@ const quiet = (p: Promise<unknown>) => { p.catch(() => {}); };
 
 type ServerIntro = {
   id: string; via: string | null; viaFriendOf?: string | null; why: string | null; myDecision: 'yes' | 'no' | null; matchId: string | null; askedFirst: boolean; locked: boolean;
-  age: number | null; city: string; firstName?: string; gender?: Person['gender']; blurb?: string; extras?: Extras; photos?: string[];
+  age: number | string | null; city: string; firstName?: string; gender?: Person['gender']; blurb?: string; extras?: Extras; photos?: string[];
   lines?: { by: string; howTheyKnow: string; line: string }[];
 };
 
@@ -60,7 +60,7 @@ export function sync(opts: { adoptDraft?: boolean } = {}): Promise<void> {
       patch({
         you, vouches, people, lines: cardLines, introMeta: meta, intros: introList, matches: matchList, vouchedFriends: friendList, membership, serverMe,
         asks: asks as Ask[], readReceipts: me.readReceipts,
-        draft: adopt && me.firstName ? { ...s.draft, firstName: me.firstName, city: me.city || s.draft.city, gender: me.gender, wantsToMeet: me.wantsToMeet, extras: me.extras ?? {}, dealPrefs: me.dealPrefs ?? {}, photos: me.photos.map((p: { url: string }) => p.url) } : s.draft,
+        draft: adopt && me.firstName ? { ...s.draft, firstName: me.firstName, city: me.city || s.draft.city, gender: me.gender, wantsToMeet: me.wantsToMeet, ageRange: me.ageRange ?? s.draft.ageRange ?? null, extras: me.extras ?? {}, dealPrefs: me.dealPrefs ?? {}, photos: me.photos.map((p: { url: string }) => p.url) } : s.draft,
       });
     } finally {
       syncing = null;
@@ -72,8 +72,8 @@ export function sync(opts: { adoptDraft?: boolean } = {}): Promise<void> {
 // --- the account: things only the live app does ---------------------------------------
 export const account = {
   start: (phone: string, accessKey?: string) => api<{ sent: boolean; devCode?: string }>('POST', '/auth/start', { phone, ...(accessKey ? { accessKey } : {}) }),
-  async verify(phone: string, code: string, dateOfBirth?: string) {
-    const out = await api<{ token: string; isNew: boolean }>('POST', '/auth/verify', { phone, code, dateOfBirth });
+  async verify(phone: string, code: string) {
+    const out = await api<{ token: string; isNew: boolean }>('POST', '/auth/verify', { phone, code });
     patch({ token: out.token });
     await sync({ adoptDraft: true });
     return out;
@@ -82,14 +82,17 @@ export const account = {
     await api('POST', '/auth/sign-out').catch(() => {});
     await clearPersistedState();
   },
-  // The two permissions the service cannot run without, recorded with the wording shown.
-  async giveConsents() {
+  // The permissions given on the sign-in screen, recorded with the wording shown. Everyone
+  // agrees to the terms. A single also agrees to being matched, which uses who they want to meet.
+  async giveConsents(single: boolean) {
+    await api('POST', '/me/consents', { purpose: 'terms' });
+    if (!single) return;
     await api('POST', '/me/consents', { purpose: 'matching' });
     await api('POST', '/me/consents', { purpose: 'sensitive_information' });
   },
   async saveBasics(isSingle: boolean) {
     const d = get().draft;
-    await api('PATCH', '/me', { firstName: d.firstName.trim(), city: d.city, ...(d.gender ? { gender: d.gender } : {}), ...(d.wantsToMeet ? { wantsToMeet: d.wantsToMeet } : {}), ...(isSingle ? { isSingle: true } : {}) });
+    await api('PATCH', '/me', { firstName: d.firstName.trim(), city: d.city, ...(d.gender ? { gender: d.gender } : {}), ...(d.wantsToMeet ? { wantsToMeet: d.wantsToMeet } : {}), ...(d.ageRange ? { ageRange: d.ageRange } : {}), ...(isSingle ? { isSingle: true } : {}) });
     await sync();
   },
   saveName: async (firstName: string) => { await api('PATCH', '/me', { firstName: firstName.trim() }); await sync(); },
@@ -112,6 +115,37 @@ export const account = {
   exportData: () => api('GET', '/me/export'),
   async deleteAccount() { await api('DELETE', '/me'); await clearPersistedState(); },
 };
+
+// Straight after signing in. Whatever was typed before the sign-in is saved now, the
+// permissions ticked on the sign-in screen are recorded, and a link that was waiting is used.
+// Returns where to go next.
+// Permissions are recorded only when they were ticked in this visit, so signing back in
+// never quietly gives one that was withdrawn.
+export async function finishSignIn(opts: { single: boolean; consented: boolean; next?: string }): Promise<string> {
+  const s = get();
+  const me = s.serverMe;
+  const d = s.draft;
+  if (opts.consented) await account.giveConsents(opts.single);
+  // A returning member keeps the profile they already have.
+  if (me?.profileComplete) {
+    const link = s.pendingLink;
+    if (link && (link.kind === 'join' || link.kind === 'meet')) {
+      const out = await account.accept(link.code);
+      return out.kind === 'meet' ? '/(tabs)/intros' : '/signup/replies';
+    }
+    return opts.next && opts.next !== '/signup/friends' ? opts.next : '/(tabs)/intros';
+  }
+  if (opts.single && d.firstName.trim() && d.gender && d.wantsToMeet && d.ageRange) {
+    await account.saveBasics(true);
+    const link = get().pendingLink;
+    if (link && (link.kind === 'join' || link.kind === 'meet')) {
+      const out = await account.accept(link.code);
+      return out.kind === 'meet' ? '/(tabs)/intros' : '/signup/replies';
+    }
+    return opts.next ?? '/signup/friends';
+  }
+  return opts.next ?? '/(tabs)/intros';
+}
 
 function introOf(matchId: string) {
   return get().matches.find((m) => m.id === matchId)?.introId;
@@ -150,7 +184,8 @@ export const liveServices: Services = {
         photos: existing?.photos ?? [], blurb: existing?.blurb ?? '', dealBreakers: {}, extras: existing?.extras ?? {}, shareableCardOn: existing?.shareableCardOn ?? true,
       };
       patch({ you });
-      quiet(api('PATCH', '/me', { firstName: you.firstName, city: you.city, gender: you.gender, wantsToMeet: you.wantsToMeet }).then(() => sync()));
+      // Before sign-in there is no account to save to: everything is saved straight after it.
+      if (get().token) quiet(api('PATCH', '/me', { firstName: you.firstName, city: you.city, gender: you.gender, wantsToMeet: you.wantsToMeet }).then(() => sync()));
       return you;
     },
     setBlurb(text) {

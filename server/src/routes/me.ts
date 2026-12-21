@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { config } from '../config.js';
 import { one, pool, q, tx } from '../db.js';
 import { type Env, body, signedIn, uuid } from '../http.js';
-import { type IntroRow, type PersonRow, access, age, blockedBetween, hasConsent, photoUrl, profileComplete } from '../rules.js';
+import { AGE_RANGES, type IntroRow, type PersonRow, access, age, blockedBetween, hasConsent, photoUrl, profileComplete } from '../rules.js';
 import { Fail, checkPhotoSignature, randomCode } from '../util.js';
 
 export const me = new Hono<Env>();
@@ -27,7 +27,7 @@ async function view(p: PersonRow) {
   const photos = await q<{ id: string; status: string }>('select id, status from photos where person_id = $1 order by position, created_at', [p.id]);
   const consents = await q<{ purpose: string }>('select distinct purpose from consents where person_id = $1 and withdrawn_at is null', [p.id]);
   return {
-    firstName: p.first_name, age: age(p), city: p.city, gender: p.gender, wantsToMeet: p.wants_to_meet, isSingle: p.is_single,
+    firstName: p.first_name, age: age(p), ageRange: p.age_range, city: p.city, gender: p.gender, wantsToMeet: p.wants_to_meet, isSingle: p.is_single,
     blurb: p.blurb, extras: p.extras, dealPrefs: p.deal_prefs, openToSuggestions: p.open_to_suggestions, readReceipts: p.read_receipts,
     membership: p.membership, paidAt: p.paid_at, paused: p.status === 'paused', staff: p.role === 'staff',
     profileComplete: profileComplete(p), photos: photos.map((x) => ({ ...x, url: photoUrl(x.id, p.id) })), consents: consents.map((x) => x.purpose),
@@ -40,25 +40,26 @@ me.get('/', async (c) => c.json(await view(c.get('me'))));
 me.patch('/', async (c) => {
   const p = c.get('me');
   const input = await body(c, z.object({
-    firstName: short(20).min(1), city: short(40), gender: z.enum(['woman', 'man', 'non-binary']), wantsToMeet: z.enum(['women', 'men', 'everyone']),
+    firstName: short(20).min(1), ageRange: z.enum(AGE_RANGES), city: short(40), gender: z.enum(['woman', 'man', 'non-binary']), wantsToMeet: z.enum(['women', 'men', 'everyone']),
     isSingle: z.boolean(), blurb: short(400), extras: extrasShape, dealPrefs: prefsShape, openToSuggestions: z.boolean(), readReceipts: z.boolean(), paused: z.boolean(),
   }).partial().strict());
   const row = await one<PersonRow>(
     `update people set first_name = coalesce($2, first_name), city = coalesce($3, city), gender = coalesce($4, gender),
-       wants_to_meet = coalesce($5, wants_to_meet), is_single = coalesce($6, is_single), blurb = coalesce($7, blurb),
+       wants_to_meet = coalesce($5, wants_to_meet), age_range = coalesce($13, age_range), is_single = coalesce($6, is_single), blurb = coalesce($7, blurb),
        extras = coalesce($8, extras), deal_prefs = coalesce($9, deal_prefs), open_to_suggestions = coalesce($10, open_to_suggestions),
        read_receipts = coalesce($11, read_receipts), status = case when $12::boolean is null then status when $12 then 'paused' else 'active' end,
        updated_at = now()
      where id = $1 returning *`,
     [p.id, input.firstName ?? null, input.city ?? null, input.gender ?? null, input.wantsToMeet ?? null, input.isSingle ?? null, input.blurb ?? null,
       input.extras ? JSON.stringify(input.extras) : null, input.dealPrefs ? JSON.stringify(input.dealPrefs) : null,
-      input.openToSuggestions ?? null, input.readReceipts ?? null, input.paused ?? null],
+      input.openToSuggestions ?? null, input.readReceipts ?? null, input.paused ?? null, input.ageRange ?? null],
   );
   return c.json(await view(row!));
 });
 
 // --- permissions -------------------------------------------------------------------
-const PURPOSES = ['matching', 'sensitive_information', 'photos'] as const;
+// terms: agreeing to the terms and privacy policy, which everyone does, friends included.
+const PURPOSES = ['terms', 'matching', 'sensitive_information', 'photos'] as const;
 me.post('/consents', async (c) => {
   const { purpose } = await body(c, z.object({ purpose: z.enum(PURPOSES) }));
   const id = c.get('me').id;
@@ -116,7 +117,7 @@ me.get('/export', async (c) => {
   const p = c.get('me');
   return c.json({
     profile: await view(p),
-    phone: p.phone, dateOfBirth: p.date_of_birth, createdAt: p.created_at,
+    phone: p.phone, ...(p.date_of_birth ? { dateOfBirth: p.date_of_birth } : {}), createdAt: p.created_at,
     consents: await q('select purpose, wording_version, given_at, withdrawn_at from consents where person_id = $1 order by given_at', [p.id]),
     linesAboutYou: await q('select how_they_know, line, status, created_at from endorsements where about_person = $1', [p.id]),
     linesYouWrote: await q('select how_they_know, line, status, created_at from endorsements where by_person = $1', [p.id]),
