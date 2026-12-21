@@ -14,6 +14,9 @@ export default function Hook() {
       onCta={() => router.push('/signup/about')}
       signIn={LIVE && !signedIn ? copy.hook.signIn : undefined}
       onSignIn={() => router.push('/signup/phone?mode=signin')}
+      example={copy.hook.example}
+      tip={copy.hook.tip}
+      onExample={() => router.push('/how')}
     />
   );
 }

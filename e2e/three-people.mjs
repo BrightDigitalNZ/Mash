@@ -75,7 +75,7 @@ await mia.go('/'); await mia.page.waitForTimeout(1500); await mia.shot('00-welco
 { const t = await mia.text(); const fits = await mia.page.evaluate(() => [...document.querySelectorAll('[role=button]')].filter((b) => /single/.test(b.getAttribute('aria-label') || '')).every((b) => { const r = b.getBoundingClientRect(); return r.bottom <= window.innerHeight && r.top >= 0; }));
 check('the first screen says in one line what this is for', t.includes('FIND LOVE THROUGH YOUR FRIENDS.'));
 check('each button says who you are and what you get', t.includes("I'm single") && t.includes('Ask my friends to set me up*') && t.includes('I have a single friend') && t.includes('Set them up with someone I know'));
-check('the price is on the first screen, on two lines', t.includes('*Your first introduction is free.\nAfter that, $49 once. No subscription.'));
+check('the price is on the first screen, on two lines', t.includes('*Your first introduction is free.\nThen $49 once, the launch price. No subscription.'));
 check('both buttons are on screen without scrolling', fits);
 check('no sign-in on the first screen, and sound is a speaker button', !t.includes('Sign in') && (await mia.page.getByRole('button', { name: 'Turn sound on' }).count()) === 1); }
 check('no prototype banner in the live app', !(await mia.text()).includes('Prototype') && !(await mia.text()).includes('Give feedback any time'));
@@ -93,7 +93,7 @@ check('Mia reaches Ask your friends', mia.path() === '/signup/friends', mia.path
 check('Mia is told to ask in person first, and given the words', (await mia.text()).includes('Ask them out loud first.') && (await mia.text()).includes('Can I send you a link?'));
 await mia.page.getByLabel("Your friend's first name").fill('Tom');
 await mia.tap('Send Tom their link', { wait: 1500 });
-check('Mia\'s list names the friend each link went to', (await mia.text()).includes('Tom') && (await mia.text()).includes('Sent'));
+check('Mia\'s list names the friend each link went to', (await mia.text()).includes('Tom') && (await mia.text()).includes('Link ready'));
 const askLink = linkIn(await mia.clip());
 check('Mia gets a private link carrying only a code', !!askLink && !/Mia|woman|men/i.test(askLink.split('#')[1]), askLink ? askLink.replace(/c=.{6}.*/, 'c=…') : 'no link');
 await mia.shot('01-mia-asked');
@@ -112,7 +112,7 @@ await tom.page.getByLabel('Mobile number').fill(rnd()); await tom.page.getByRole
 if (TESTER_CODE) check('Tom, who arrived by Mia\'s link, is not asked for a tester code', !(await tom.text()).includes('Tester code') && (await tom.text()).includes('Enter the code'));
 await tom.tap('Continue', { exact: true, wait: 3000 });
 check('after signing in, his line is sent without retyping and he is asked who Mia should meet', tom.path() === '/introduce' && (await tom.waitFor('Who should Mia meet?')), tom.path());
-await tom.tap('Same sense of humour'); await tom.tap('Invite someone', { wait: 1800 });
+await tom.tap('Same sense of humour'); await tom.tap('Share an invitation', { wait: 1800 });
 const meetLink = linkIn(await tom.clip());
 check('Tom gets a link for Leo', !!meetLink && meetLink !== askLink);
 check('the message to Leo says nothing private about Mia beyond her first name', !/cook|karaoke/i.test(await tom.clip()));

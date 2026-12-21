@@ -76,7 +76,7 @@ export type ServerMe = { profileComplete: boolean; consents: string[]; photos: {
 
 export const emptyDraft: Draft = {
   firstName: '',
-  city: 'Sydney',
+  city: '',
   gender: null,
   wantsToMeet: null,
   photos: [],

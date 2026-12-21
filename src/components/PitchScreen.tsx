@@ -16,9 +16,12 @@ type Props = {
   // A quiet way back in for someone who already has an account.
   signIn?: string;
   onSignIn?: () => void;
+  tip?: string;
+  example?: string;
+  onExample?: () => void;
 };
 
-export function PitchScreen({ title, body, smallTitle, small, cta, onCta, signIn, onSignIn }: Props) {
+export function PitchScreen({ title, body, smallTitle, small, cta, onCta, signIn, onSignIn, tip, example, onExample }: Props) {
   const { c } = useTheme();
   return (
     <Screen
@@ -37,6 +40,12 @@ export function PitchScreen({ title, body, smallTitle, small, cta, onCta, signIn
       <Stack gap={14} style={{ marginTop: spacing.sm }}>
         <T v="title">{title}</T>
         <T muted style={{ fontSize: 18, lineHeight: 27 }}>{body}</T>
+        {example && onExample ? (
+          <Pressable onPress={onExample} accessibilityRole="link" accessibilityLabel={example} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
+            <T color={c.accent}>{example}</T>
+          </Pressable>
+        ) : null}
+        {tip ? <T v="caption" muted>{tip}</T> : null}
       </Stack>
       <View style={{ marginTop: spacing.xxl, paddingTop: spacing.lg, borderTopWidth: 1, borderTopColor: c.border, gap: spacing.md }}>
         <T v="caption" faint>{smallTitle}</T>

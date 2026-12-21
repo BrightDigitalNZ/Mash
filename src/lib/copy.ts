@@ -33,7 +33,7 @@ export const copy = {
   offer: {
     // Two lines on purpose, so no word is left alone on a third.
     // Under both buttons. The asterisk links it to "I'm single".
-    line: (price: string) => `*Your first introduction is free.\nAfter that, ${price} once. No subscription.`,
+    line: (price: string) => `*Your first introduction is free.\nThen ${price} once, the launch price. No subscription.`,
     refund: (price: string) => `If nobody says yes back, you get your ${price} back. You need to have asked two friends.`,
   },
 
@@ -43,6 +43,8 @@ export const copy = {
   hook: {
     title: 'Let your friends do the matchmaking.',
     body: 'Ask a few friends. Each one writes a line about you and introduces you to someone they know. You only ever meet people your friends picked.',
+    // shown in small print under the body
+
     smallTitle: 'Good to know',
     small: [
       { title: 'Nobody can look you up.', body: 'Only people a friend picks for you ever see you.' },
@@ -51,6 +53,8 @@ export const copy = {
     ],
     cta: 'Get started',
     signIn: 'Already on Nudge? Sign in',
+    tip: "Tip: ask a friend in person first. You'll send them a link after.",
+    example: 'See an example',
   },
 
   // The same screen for someone setting up a friend.
@@ -59,6 +63,7 @@ export const copy = {
     body: "Write one line about why they're great, then invite someone you know who'd suit them. That's it.",
     smallTitle: 'Good to know',
     small: [
+      { title: 'Check with them first.', body: 'Make sure your friend would like to be set up before you start.' },
       { title: 'Your friend sees it first.', body: 'Your line goes nowhere until they read it and keep it.' },
       { title: 'Everyone is asked first.', body: 'Your friend only meets the people who say yes.' },
       { title: 'Free for you. Always.', body: 'Only the person looking for someone pays.' },
@@ -110,6 +115,20 @@ export const copy = {
     wants: "I'd like to meet",
     cta: 'Next',
     incomplete: 'Fill in all three to continue.',
+  },
+
+  // "See an example": one introduction from start to finish, with made-up people.
+  how: {
+    title: 'How an introduction works',
+    steps: [
+      { title: 'You ask Priya.', body: 'In person first, then you send her a private link.' },
+      { title: 'Priya writes a line about you.', body: 'You read it first and decide whether to keep it.' },
+      { title: 'Priya thinks of Alex.', body: 'Alex makes a profile and sees you first. If Alex says yes, Alex shows up in your introductions.' },
+      { title: 'You say yes too.', body: 'A chat opens. If either of you says no, nobody is told.' },
+    ],
+    card: 'This is what an introduction looks like:',
+    free: 'Your first introduction is free: you see who it is, decide, and chat if you both say yes.',
+    cta: 'Got it',
   },
 
   // Live app: an age range, not a date of birth.
@@ -186,12 +205,16 @@ export const copy = {
     seeLines: 'See what your friends wrote',
     listTitle: () => 'Asked so far',
     item: (n: number) => `Friend ${n}`,
-    sent: 'Sent',
+    // Only what Nudge can know. Sharing can be cancelled, so a new link is "ready", not "sent".
+    sent: 'Link ready',
     opened: 'Opened',
     replied: 'Replied',
     expired: 'Expired',
     cancelled: 'Cancelled',
     cancel: 'Cancel',
+    shareAgain: 'Share again',
+    quiet: "Friends get busy. If someone hasn't opened their link, it's fine to ask someone else.",
+    yourLink: (name: string) => `Your message to ${name}`,
   },
 
   replies: {
@@ -205,6 +228,7 @@ export const copy = {
     hidden: 'Hidden',
     intros: (n: number) => (n === 1 ? 'Also introduced you to 1 person' : `Also introduced you to ${n} people`),
     introsPending: 'Has people in mind for you',
+    passedOn: (name: string) => `${name} passed your request to a friend who knows more single people. You'll see the name of anyone they introduce.`,
     cta: 'Continue',
     needTwo: 'Keep at least two to continue',
     sim: 'Demo replies. In the real app these arrive as your friends write them.',
@@ -353,12 +377,24 @@ export const copy = {
     saveLine: 'Next',
     sendTitle: 'Send it to your friend',
     sendBody: "They get a link from you. Your line stays hidden until they've read it and kept it.",
-    sendToFriend: 'Send to my friend',
+    sendToFriend: 'Share invitation',
+    copyLink: 'Copy link',
+    copied: 'Copied',
+    yourMessage: 'What you are sharing',
+    checkFirst: "Check your friend would like to be set up before you write anything.",
+    previewShow: 'See what they will get',
+    previewHide: 'Hide preview',
+    previewTitle: 'What they will get',
+    previewSteps: (name: string) => [
+      'Your message and a private link.',
+      `The link says you think they'd be great with someone. It doesn't say who.`,
+      `They make a profile first. Then they see ${name === 'your friend' ? 'your friend' : name} and decide, privately.`,
+    ],
     toSingle: (line: string) => `Hey! I've introduced you on Nudge, a dating app where friends introduce friends. Here's what I said about you: "${line}" It only goes on your profile if you OK it. Have a look:`,
     picksBody: (name: string) => `Think of single people you know who'd click with ${name}. Each gets a private link from you. They're asked first, and ${name === 'your friend' ? 'your friend' : name} only meets the ones who say yes.`,
     whyLabel: 'Why these two? Tap one, then invite.',
-    inviteOne: 'Invite someone',
-    inviteAnother: 'Invite someone else',
+    inviteOne: 'Share an invitation',
+    inviteAnother: 'Share another invitation',
     invitedCount: (n: number) => (n === 1 ? '1 person invited' : `${n} people invited`),
     toPick: (name: string, why?: string) => `Hey! I think you and my friend${name ? ` ${name}` : ''} would be great together. ${why ? `${why} ` : ''}I've put you forward on Nudge, a dating app where friends introduce friends. It's free to look:`,
     doneSteps: (name: string, n: number) => [
@@ -413,8 +449,8 @@ export const copy = {
   m3: {
     title: "Friends you've introduced",
     empty: "You haven't introduced anyone yet.",
-    notJoined: 'Invitation sent',
-    status: { invited: 'Invited', joined: 'Joined', live: 'Live' } as const,
+    notJoined: 'Not joined yet',
+    status: { invited: 'Link ready', joined: 'Joined', live: 'Live' } as const,
     picks: (n: number) => (n === 0 ? 'No picks yet' : n === 1 ? 'Introduced to 1 person' : `Introduced to ${n} people`),
     cta: 'Introduce another friend',
     first: 'Introduce a friend',
@@ -458,6 +494,10 @@ export const copy = {
     why: (reason: string) => `Why you two: ${reason.toLowerCase()}`,
     privacy: (friend: string) => `Passing is private. ${friend} never sees what you choose.`,
     empty: "That's everyone for now. Time to nudge more friends.",
+    waiting: 'Waiting on your friends',
+    waitingSub: 'Your introductions appear here once a friend has written a line and introduced you to someone.',
+    noneYet: 'No requests yet',
+    noneYetSub: 'Ask a friend to set you up. Your introductions appear here.',
     more: 'Meet more people: ask more friends',
     seeProfile: 'See full profile',
     locked: 'Your introductions start once your friends have introduced you.',

@@ -193,9 +193,11 @@ friends.post('/invitations/by-code/:code/accept', async (c) => {
 friends.get('/endorsements', async (c) => {
   const rows = await q(
     `select e.id, p.first_name as by, e.how_they_know, e.line, e.status, e.pinned, e.created_at,
-       (select count(*) from invitations i where i.endorsement_id = e.id and i.kind = 'meet') as suggested
+       (select count(*) from invitations i where i.endorsement_id = e.id and i.kind = 'meet') as suggested,
+       (select count(*) from invitations i where i.endorsement_id = e.id and i.kind = 'pass') as passed
      from endorsements e join people p on p.id = e.by_person where e.about_person = $1 order by e.created_at`, [c.get('me').id]);
-  return c.json(rows.map((r) => ({ id: r.id, by: r.by, howTheyKnow: r.how_they_know, line: r.line, status: r.status, pinned: r.pinned, hasPeopleInMind: Number(r.suggested) > 0 })));
+  // The single is told when a friend passes their request on. Not to whom.
+  return c.json(rows.map((r) => ({ id: r.id, by: r.by, howTheyKnow: r.how_they_know, line: r.line, status: r.status, pinned: r.pinned, hasPeopleInMind: Number(r.suggested) > 0, passedOn: Number(r.passed) > 0 })));
 });
 friends.patch('/endorsements/:id', async (c) => {
   const input = await body(c, z.object({ status: z.enum(['approved', 'declined']).optional(), pinned: z.boolean().optional() }));

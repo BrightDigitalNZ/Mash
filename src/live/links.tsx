@@ -4,11 +4,12 @@
 import * as Linking from 'expo-linking';
 import { router, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import { Button, Card, Chip, Fact, Field, Row, Screen, Stack, T, Tick, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { sayError, withTester } from '@/live/api';
+import { LinkBox } from '@/live/LinkBox';
 import { shareText } from '@/lib/share';
 import { usePendingLink, useServerMe, useToken, useYou } from '@/services';
 import { account, sync } from '@/services/live';
@@ -77,6 +78,8 @@ export function IntroduceLive() {
   const [passedOn, setPassedOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [shared, setShared] = useState<{ message: string; url: string } | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
   const serverName = useStore((s) => s.serverMe) ? you?.firstName ?? '' : '';
   // The name of the person who asked. Kept once known, because the link is spent after the reply.
   const [asker, setAsker] = useState('');
@@ -143,7 +146,9 @@ export function IntroduceLive() {
     setBusy(true); setNote(null);
     try {
       const { url } = await account.passOn(endorsementId);
-      if (await share(`${copy.links.passText(asker)} ${withTester(url)}`)) setPassedOn(true);
+      setShared({ message: copy.links.passText(asker), url: withTester(url) });
+      setPassedOn(true);
+      await share(`${copy.links.passText(asker)} ${withTester(url)}`);
     } catch (e) { setNote(sayError(e)); } finally { setBusy(false); }
   };
   const invite = async () => {
@@ -152,7 +157,10 @@ export function IntroduceLive() {
     try {
       const sentence = copy.m1.whys.find((w) => w.label === why)?.sentence;
       const { url } = await account.inviteToMeet(endorsementId, why ?? undefined);
-      if (await share(`${copy.links.toPick(asker, sentence)} ${withTester(url)}`)) { setInvited((n) => n + 1); setWhy(null); }
+      const message = copy.links.toPick(asker, sentence);
+      setShared({ message, url: withTester(url) });
+      setInvited((n) => n + 1); setWhy(null);
+      await share(`${message} ${withTester(url)}`);
     } catch (e) { setNote(sayError(e)); } finally { setBusy(false); }
   };
 
@@ -169,12 +177,12 @@ export function IntroduceLive() {
   }
   if (step === 'send') {
     return (
-      <Screen footer={<Button label={sentToFriend ? copy.m1.picksNext : copy.links.sendToFriend} loading={busy} onPress={async () => { if (sentToFriend) { setStep('picks'); return; } if (joinUrl && (await share(`${copy.links.toSingle(line.trim())} ${withTester(joinUrl)}`))) setSentToFriend(true); }} />}>
+      <Screen footer={<Button label={sentToFriend ? copy.m1.picksNext : copy.links.sendToFriend} loading={busy} onPress={async () => { if (sentToFriend) { setStep('picks'); return; } if (joinUrl) { setSentToFriend(true); await share(`${copy.links.toSingle(line.trim())} ${withTester(joinUrl)}`); } }} />}>
         <Stack gap={16}>
           <T v="title">{copy.links.sendTitle}</T>
           <T muted>{copy.links.sendBody}</T>
           <Card><T v="quote">“{line.trim()}”</T></Card>
-          {sentToFriend ? <T v="captionStrong" color={c.success}>{copy.m1.sent} ✓</T> : null}
+          {sentToFriend && joinUrl ? <LinkBox label={copy.links.yourMessage} message={copy.links.toSingle(line.trim())} url={withTester(joinUrl)} /> : null}
           {note ? <T v="caption" color={c.accent}>{note}</T> : null}
         </Stack>
       </Screen>
@@ -198,7 +206,18 @@ export function IntroduceLive() {
             <T v="captionStrong" muted>{copy.links.whyLabel}</T>
             <Row wrap>{copy.m1.whys.map((w) => <Chip key={w.label} label={w.label} selected={why === w.label} onPress={() => setWhy(why === w.label ? null : w.label)} />)}</Row>
           </Stack>
-          {invited ? <T v="captionStrong" color={c.success}>{copy.links.invitedCount(invited)} ✓</T> : null}
+          <Pressable onPress={() => setShowPreview(!showPreview)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'flex-start' }}>
+            <T v="caption" color={c.accent}>{showPreview ? copy.links.previewHide : copy.links.previewShow}</T>
+          </Pressable>
+          {showPreview ? (
+            <Card>
+              <T v="bodyStrong">{copy.links.previewTitle}</T>
+              <T v="caption" muted style={{ marginTop: 6 }}>{copy.links.toPick(asker, copy.m1.whys.find((w) => w.label === why)?.sentence)}</T>
+              <Stack gap={6} style={{ marginTop: 10 }}>{copy.links.previewSteps(name).map((x) => <Tick key={x}>{x}</Tick>)}</Stack>
+            </Card>
+          ) : null}
+          {invited ? <T v="caption" muted>{copy.links.invitedCount(invited)}</T> : null}
+          {shared ? <LinkBox label={copy.links.yourMessage} message={shared.message} url={shared.url} /> : null}
           <Card>
             <T v="bodyStrong">{copy.m1.passTitle}</T>
             <T v="caption" muted style={{ marginTop: 4 }}>{copy.links.passBody(name)}</T>
@@ -245,6 +264,7 @@ export function IntroduceLive() {
       <Stack gap={16}>
         <T v="title">{asker ? copy.m1.titleFor(asker) : copy.m1.title}</T>
         <T muted>{copy.m1.job}</T>
+        {!code ? <T v="caption" muted>{copy.links.checkFirst}</T> : null}
         {!serverName ? <Field label={copy.m1.yourName} value={me} onChangeText={setMe} autoCapitalize="words" autoCorrect={false} maxLength={20} /> : null}
         <Field label={copy.links.how(name)} value={how} onChangeText={setHow} placeholder="e.g. Uni friends, 8 years" maxLength={40} />
         <Field label={copy.m1.line(asker)} value={line} onChangeText={(t) => setLine(t.replace(/ {2,}/g, ' '))} placeholder="e.g. Kind, sharp, terrible at mini golf." multiline maxLength={150} hint={`${line.length} of 150`} />

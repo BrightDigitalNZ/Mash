@@ -49,6 +49,7 @@ export default function Replies() {
               </Row>
               <T v="label" color={c.accent} style={{ marginTop: 14 }}>{copy.replies.label(v.matchmakerFirstName).toUpperCase()}</T>
               <T v="quote" style={{ marginTop: 6 }}>“{v.line}”</T>
+              {LIVE && v.passedOn ? <T v="caption" muted style={{ marginTop: 8 }}>{copy.replies.passedOn(v.matchmakerFirstName)}</T> : null}
               {!isHidden && !LIVE ? <T v="captionStrong" color={c.accent} style={{ marginTop: 10 }}>{isKept && n > 0 ? copy.replies.intros(n) : copy.replies.introsPending}</T> : null}
               <Row style={{ marginTop: 14 }}>
                 {!isKept ? <Button label={copy.replies.keep} small onPress={() => services.vouch.approve(v.id)} accessibilityLabel={`Keep what ${v.matchmakerFirstName} wrote`} /> : null}

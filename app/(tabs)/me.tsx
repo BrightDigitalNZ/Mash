@@ -5,11 +5,11 @@ import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { Alert, Linking, Platform, Pressable, Switch, TextInput, View } from 'react-native';
 
-import { PRICE_LABEL, PROTOTYPE_URL, SURVEY_URL } from '../../config';
+import { LIVE_APP_URL, PRICE_LABEL, PROTOTYPE_URL, SURVEY_URL } from '../../config';
 import { Avatar, Button, Card, Overlay, Row, Screen, Sheet, Stack, T, Wordmark, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { shareText } from '@/lib/share';
-import { LIVE } from '@/live/api';
+import { LIVE, withTester } from '@/live/api';
 import { account } from '@/services/live';
 import { fonts, radius, spacing } from '@/theme';
 import { services, setScheme, useApprovedVouches, useMembership, useReadReceipts, useScheme, useToken, useYou } from '@/services';
@@ -38,7 +38,7 @@ export default function Me() {
     } catch { /* nothing to show */ }
   };
   const tell = async () => {
-    const r = await shareText(`${copy.me.tellText} ${PROTOTYPE_URL}`);
+    const r = await shareText(`${copy.me.tellText} ${LIVE ? withTester(LIVE_APP_URL + '/') : PROTOTYPE_URL}`);
     setToast(r === 'copied' ? copy.share.copied : r === 'unavailable' ? copy.share.unavailable : null);
   };
 
@@ -90,7 +90,7 @@ export default function Me() {
           <Line label={copy.me.settings} onPress={() => setOpen(open === 'settings' ? null : 'settings')} right={<T muted>{open === 'settings' ? '⌃' : '⌄'}</T>} button />
           {open === 'settings' ? (
             <View style={{ paddingLeft: spacing.md }}>
-              {you ? <Line label={copy.me.card} note={copy.me.cardNote} right={<Switch value={you.shareableCardOn} onValueChange={(v) => services.profile.setShareableCard(v)} accessibilityLabel={copy.me.card} trackColor={{ true: c.accent, false: c.border }} />} /> : null}
+              {you && !LIVE ? <Line label={copy.me.card} note={copy.me.cardNote} right={<Switch value={you.shareableCardOn} onValueChange={(v) => services.profile.setShareableCard(v)} accessibilityLabel={copy.me.card} trackColor={{ true: c.accent, false: c.border }} />} /> : null}
               <Line label={copy.me.receipts} note={copy.me.receiptsNote} right={<Switch value={receipts} onValueChange={(v) => services.chat.setReadReceipts(v)} accessibilityLabel={copy.me.receipts} trackColor={{ true: c.accent, false: c.border }} />} />
               <Line label={copy.me.theme} right={<Switch value={scheme === 'dark'} onValueChange={(v) => setScheme(v ? 'dark' : 'light')} accessibilityLabel={copy.me.theme} trackColor={{ true: c.accent, false: c.border }} />} />
             </View>

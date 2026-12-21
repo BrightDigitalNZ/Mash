@@ -17,7 +17,6 @@ const GENDERS: { v: Gender; l: string }[] = [{ v: 'woman', l: 'Woman' }, { v: 'm
 const WANTS: { v: WantsToMeet; l: string }[] = [{ v: 'women', l: 'Women' }, { v: 'men', l: 'Men' }, { v: 'everyone', l: 'Everyone' }];
 // Photos and short videos together.
 const MAX_PHOTOS = 12;
-const CITIES = ['Sydney', 'Melbourne', 'Brisbane', 'Auckland'];
 
 export default function EditProfile() {
   const { c } = useTheme();
@@ -35,10 +34,7 @@ export default function EditProfile() {
       <Stack gap={18}>
         <T v="title">{copy.profile.title}</T>
         <Field label={copy.profile.firstName} value={d.firstName} onChangeText={(t) => services.profile.updateDraft({ firstName: t })} autoCapitalize="words" autoCorrect={false} maxLength={20} />
-        <Stack gap={8}>
-          <T v="captionStrong" muted>{copy.profile.city}</T>
-          <Row wrap>{CITIES.map((x) => <Chip key={x} label={x} selected={d.city === x} onPress={() => services.profile.updateDraft({ city: x })} />)}</Row>
-        </Stack>
+        <Field label={copy.profile.city} value={d.city} onChangeText={(t) => services.profile.updateDraft({ city: t })} placeholder="e.g. Auckland" autoCapitalize="words" maxLength={40} />
         <Stack gap={8}>
           <T v="captionStrong" muted>{copy.profile.gender}</T>
           <Row wrap>{GENDERS.map((g) => <Chip key={g.v} label={g.l} selected={d.gender === g.v} onPress={() => services.profile.updateDraft({ gender: g.v })} />)}</Row>

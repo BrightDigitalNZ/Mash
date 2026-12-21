@@ -11,6 +11,8 @@ import { Pressable, TextInput, View } from 'react-native';
 import { Button, Field, Screen, Stack, T, useTheme } from '@/components/ui';
 import { copy } from '@/lib/copy';
 import { sayError, withTester } from '@/live/api';
+import { LinkBox } from '@/live/LinkBox';
+import { RequestList } from '@/live/RequestList';
 import { shareText } from '@/lib/share';
 import { useAsks, useVouches } from '@/services';
 import { account, sync } from '@/services/live';
@@ -27,6 +29,8 @@ export function AskFriendsLive() {
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  // The last link made, shown with its message so it can be copied if sharing was closed.
+  const [last, setLast] = useState<{ name: string; message: string; url: string } | null>(null);
 
   useEffect(() => { sync().catch(() => {}); }, []);
 
@@ -36,9 +40,23 @@ export function AskFriendsLive() {
     try {
       const { id, url } = await account.createAsk();
       useStore.getState().patch((s) => ({ askLabels: { ...(s.askLabels ?? {}), [id]: name } }));
-      const r = await shareText(`Hey ${name}! ${body.trim()} ${withTester(url)}`);
+      const message = `Hey ${name}! ${body.trim()}`;
+      setLast({ name, message, url: withTester(url) });
+      const r = await shareText(`${message} ${withTester(url)}`);
       setNote(r === 'copied' ? copy.asks.copied(name) : r === 'unavailable' ? copy.share.unavailable : null);
       setFriend('');
+    } catch (e) { setNote(sayError(e)); } finally { setBusy(false); }
+  };
+  const shareAgain = async (oldId: string, who: string) => {
+    setBusy(true); setNote(null);
+    try {
+      const { id, url } = await account.createAsk();
+      useStore.getState().patch((s) => ({ askLabels: { ...(s.askLabels ?? {}), [id]: who } }));
+      await account.cancelAsk(oldId).catch(() => {});
+      const message = `Hey ${who}! ${body.trim()}`;
+      setLast({ name: who, message, url: withTester(url) });
+      const r = await shareText(`${message} ${withTester(url)}`);
+      setNote(r === 'copied' ? copy.asks.copied(who) : null);
     } catch (e) { setNote(sayError(e)); } finally { setBusy(false); }
   };
   const label = (state: string) => (state === 'replied' ? copy.asks.replied : state === 'opened' ? copy.asks.opened : state === 'expired' ? copy.asks.expired : state === 'cancelled' ? copy.asks.cancelled : copy.asks.sent);
@@ -78,21 +96,17 @@ export function AskFriendsLive() {
 
         {note ? <T v="caption" muted>{note}</T> : null}
 
-        {asks.length ? (
-          <View>
-            <T v="caption" muted>{copy.asks.listTitle()}</T>
-            {asks.map((a, n) => (
-              <View key={a.id} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 48, borderBottomWidth: 1, borderBottomColor: c.border }}>
-                <T>{labels[a.id] || copy.asks.item(asks.length - n)}</T>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-                  <T v="caption" muted>{label(a.state)}</T>
-                  {a.state === 'sent' || a.state === 'opened' ? <Quiet label={copy.asks.cancel} onPress={() => account.cancelAsk(a.id).catch(() => {})} accessibilityLabel={`${copy.asks.cancel} ${labels[a.id] || copy.asks.item(asks.length - n)}`} /> : null}
-                </View>
-              </View>
-            ))}
-            <T v="caption" muted style={{ marginTop: 12 }}>{live < 2 ? copy.asks.askSecond : copy.asks.waitNote}</T>
-          </View>
-        ) : null}
+        {last ? <LinkBox label={copy.asks.yourLink(last.name)} message={last.message} url={last.url} /> : null}
+
+        <RequestList
+          right={(id, state, who) => (state === 'sent' || state === 'opened' ? (
+            <View style={{ flexDirection: 'row', gap: 14 }}>
+              <Quiet label={copy.asks.shareAgain} onPress={() => shareAgain(id, who)} accessibilityLabel={`${copy.asks.shareAgain}: ${who}`} />
+              <Quiet label={copy.asks.cancel} onPress={() => account.cancelAsk(id).catch(() => {})} accessibilityLabel={`${copy.asks.cancel} ${who}`} />
+            </View>
+          ) : null)}
+        />
+        {asks.length && live < 2 ? <T v="caption" muted>{copy.asks.askSecond}</T> : null}
       </Stack>
     </Screen>
   );

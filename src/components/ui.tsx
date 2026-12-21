@@ -59,6 +59,8 @@ export function Tagline({ color }: { color?: string }) {
 
 // Breathing room above the logo on screens that have no back button.
 const TOP_GAP = 20;
+// Room above the back arrow, so it never sits tight against the top of the screen.
+const TOP_GAP_BACK = 14;
 
 type ScreenProps = {
   children: ReactNode;
@@ -85,7 +87,7 @@ export function Screen({ children, footer, scroll = true, back, step, padded = t
     <View style={[{ flexGrow: 1, paddingHorizontal: pad, paddingBottom: spacing.xl }, contentStyle]}>{children}</View>
   );
   return (
-    <View style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top + (back || step || topRight ? 0 : TOP_GAP) }}>
+    <View style={{ flex: 1, backgroundColor: c.background, paddingTop: insets.top + (back || step || topRight ? TOP_GAP_BACK : TOP_GAP) }}>
       {(back || step || topRight) && (
         <View style={styles.header}>
           <View style={{ width: TAP_TARGET }}>{back ? <BackChevron onPress={typeof back === 'function' ? back : undefined} /> : null}</View>
@@ -427,7 +429,7 @@ export function useColors(): Colors {
 }
 
 const styles = StyleSheet.create({
-  header: { height: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
+  header: { height: 56, marginBottom: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
   chev: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   card: { borderRadius: radius.lg, padding: spacing.lg },
   button: { minHeight: 54, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },

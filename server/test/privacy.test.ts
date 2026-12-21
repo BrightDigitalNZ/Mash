@@ -235,6 +235,10 @@ test('a request can be passed on: the second friend invites, and both names are 
   assert.match(pass.json.url, /\/introduce#c=/);
   // Before signing in, Sam learns who passed it and nothing about Pia.
   assert.deepEqual((await call('GET', `/invitations/by-code/${pass.json.code}`)).json, { state: 'open', kind: 'pass', from: 'Tom' });
+  // Pia is told her request was passed on, and not to whom.
+  const piaLines = (await call('GET', '/endorsements', { token: single.token })).json;
+  assert.equal(piaLines[0].passedOn, true);
+  assert.ok(!JSON.stringify(piaLines).includes('Sam'));
   const taken = await call('POST', `/invitations/by-code/${pass.json.code}/accept`, { token: sam.token });
   assert.deepEqual(taken.json, { kind: 'pass', endorsementId, firstName: 'Pia', line: 'Kind, sharp, terrible at mini golf.' });
   // The link is spent.

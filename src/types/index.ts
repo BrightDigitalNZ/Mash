@@ -56,6 +56,8 @@ export type Vouch = {
   line: string; // max 150 characters
   status: VouchStatus;
   pinned: boolean;
+  // Live: the friend passed the request on to someone who knows more single people.
+  passedOn?: boolean;
 };
 
 export type IntroStatus = 'new' | 'saidHi' | 'declined' | 'matched';

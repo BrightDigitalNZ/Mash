@@ -36,6 +36,8 @@ export const SURVEY_URL = 'https://crux-survey.vercel.app';
 // Public URL of the deployed web build, with no trailing slash. Used in the share
 // sheet text. Empty until deployed.
 export const PROTOTYPE_URL = 'https://crux-prototype-eta.vercel.app';
+// The live app, for links people share from it.
+export const LIVE_APP_URL = 'https://nudge-intros.vercel.app';
 
 
 // Demo timings, in milliseconds.

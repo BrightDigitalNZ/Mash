@@ -42,7 +42,7 @@ export function sync(opts: { adoptDraft?: boolean } = {}): Promise<void> {
         id: 'you', firstName: me.firstName, age: me.age ?? 0, city: me.city, gender: me.gender ?? 'woman', wantsToMeet: me.wantsToMeet ?? 'everyone',
         photos: me.photos.map((p: { url: string }) => p.url), blurb: me.blurb, dealBreakers: {}, extras: me.extras ?? {}, shareableCardOn: me.openToSuggestions,
       } : null;
-      const vouches: Vouch[] = lines.map((l: any) => ({ id: l.id, aboutPersonId: 'you', matchmakerFirstName: l.by, howTheyKnow: l.howTheyKnow, line: l.line, status: l.status, pinned: l.pinned }));
+      const vouches: Vouch[] = lines.map((l: any) => ({ id: l.id, aboutPersonId: 'you', matchmakerFirstName: l.by, howTheyKnow: l.howTheyKnow, line: l.line, status: l.status, pinned: l.pinned, passedOn: !!l.passedOn }));
       const people: Record<string, Person> = {};
       const cardLines: Record<string, { by: string; how: string; line: string }[]> = {};
       const meta: Record<string, IntroMeta> = {};

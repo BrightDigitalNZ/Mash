@@ -64,12 +64,12 @@ export default function FullProfile() {
           </View>
         ))}
       </ScrollView>
-      <Stack gap={14} style={{ padding: spacing.xl }}>
+      <Stack gap={22} style={{ paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.xxl }}>
         <Row style={{ justifyContent: 'space-between' }}>
           <T v="title">{person.firstName}, {person.age}</T>
           {!isYou && person.mutualFriends ? <T v="captionStrong" muted>{copy.profileView.mutual(person.mutualFriends)}</T> : null}
         </Row>
-        <T v="caption" muted>{person.city}</T>
+        {person.city ? <T v="caption" muted>{person.city}</T> : null}
         {intro?.chain ? <Pill label={intro.chain} small /> : null}
         {vouches.map((v) => <VouchCard key={v.id} name={v.matchmakerFirstName} how={v.howTheyKnow} line={v.line} />)}
         {person.blurb ? <Card><T>{person.blurb}</T></Card> : null}

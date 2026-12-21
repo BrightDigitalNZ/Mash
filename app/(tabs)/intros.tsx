@@ -13,7 +13,8 @@ import { Button, RoundButton, Row, Screen, Stack, T, Wordmark, useTheme } from '
 import { sync } from '@/services/live';
 import { copy } from '@/lib/copy';
 import { LIVE } from '@/live/api';
-import { services, useDraft, useIntros, useIsLive, useIsLocked, useMembership, useYou } from '@/services';
+import { RequestList } from '@/live/RequestList';
+import { services, useAsks, useDraft, useIntros, useIsLive, useIsLocked, useMembership, useYou } from '@/services';
 import { spacing } from '@/theme';
 
 // The buttons under the card always take the same room, whichever card is showing, so the
@@ -28,6 +29,7 @@ export default function Intros() {
   const you = useYou();
   const draft = useDraft();
   const live = useIsLive();
+  const asks = useAsks().filter((a) => a.kind === 'ask');
   const intros = useIntros();
   const paid = useMembership().status === 'paid';
   const [index, setIndex] = useState(0);
@@ -85,7 +87,7 @@ export default function Intros() {
             </Pressable>
           ) : null}
         </Row>
-        <T v="heading" style={{ marginTop: 10 }}>{!open.length ? copy.intros.empty : lockedCount === open.length ? copy.intros.paywallHeading(open.length) : copy.intros.heading(open.length)}</T>
+        <T v="heading" style={{ marginTop: 10 }}>{!open.length ? (LIVE ? (asks.length ? copy.intros.waiting : copy.intros.noneYet) : copy.intros.empty) : lockedCount === open.length ? copy.intros.paywallHeading(open.length) : copy.intros.heading(open.length)}</T>
         {open.length && !short ? <T v="caption" muted style={{ marginTop: 4 }}>{paid || (LIVE && lockedCount === 0) ? copy.intros.sub : lockedCount === open.length ? copy.intros.paywallSub : copy.intros.freeSub}</T> : null}
       </View>
       {open.length ? (
@@ -108,8 +110,10 @@ export default function Intros() {
           </View>
         </>
       ) : (
-        <View style={{ paddingHorizontal: spacing.xl, marginTop: spacing.xl }}>
-          <Button label={copy.intros.more} variant="secondary" onPress={() => router.push('/signup/friends')} />
+        <View style={{ paddingHorizontal: spacing.xl, marginTop: spacing.lg, gap: spacing.lg }}>
+          {LIVE ? <T muted>{asks.length ? copy.intros.waitingSub : copy.intros.noneYetSub}</T> : null}
+          {LIVE ? <RequestList /> : null}
+          <Button label={LIVE && !asks.length ? copy.asks.title : copy.intros.more} variant="secondary" onPress={() => router.push('/signup/friends')} />
         </View>
       )}
     </Screen>

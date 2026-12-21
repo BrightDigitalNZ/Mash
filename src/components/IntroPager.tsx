@@ -150,9 +150,9 @@ function LockedCard({ item, height, compact }: { item: PagerItem; height: number
   // Live: the server has sent no name, no photo and nobody's words about this person.
   const line = LIVE ? meta?.why ?? copy.intros.lockedLine : services.vouch.pinnedFor(person.id)[0]?.line ?? '';
   return (
-    <View accessible accessibilityLabel={`${person.age}, ${person.city}. ${line} ${copy.intros.paywallPill(item.viaMatchmaker)}. ${copy.intros.paywallChip}.`}>
+    <View accessible accessibilityLabel={`${[person.age, person.city].filter(Boolean).join(', ')}. ${line} ${copy.intros.paywallPill(item.viaMatchmaker)}. ${copy.intros.paywallChip}.`}>
       <CardShell photoId={person.photos[0]} blur chip={copy.intros.paywallChip} height={height}>
-        <T v="captionStrong" muted>{person.age}, {person.city}</T>
+        <T v="captionStrong" muted>{[person.age, person.city].filter(Boolean).join(', ')}</T>
         <T v="quote" numberOfLines={compact ? 1 : 2}>“{line}”</T>
         <Pill label={copy.intros.paywallPill(item.viaMatchmaker)} small />
       </CardShell>
