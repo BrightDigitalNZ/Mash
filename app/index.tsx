@@ -51,14 +51,12 @@ export default function Welcome() {
           <Wordmark size={48} />
           <Tagline />
         </View>
-        <View style={{ marginTop: spacing.xxl }}>
+        <View style={{ marginTop: spacing.xxl, gap: spacing.md }}>
           <ChoiceButton title={copy.welcome.single} sub={copy.welcome.singleSub} onPress={() => { setDoor('single'); router.push(you ? '/(tabs)/intros' : '/signup/hook'); }} />
-          {/* The price belongs to "I'm single", so it sits right under it. */}
-          <T v="caption" center faint style={{ fontSize: 13, lineHeight: 18, marginTop: spacing.sm }}>{copy.offer.line(PRICE_LABEL)}</T>
-        </View>
-        <View style={{ marginTop: spacing.xl }}>
           <ChoiceButton title={copy.welcome.friend} sub={copy.welcome.friendSub} variant="green" onPress={() => { setDoor('friend'); router.push('/friend'); }} />
         </View>
+        {/* The asterisk ties the price to "I'm single". */}
+        <T v="caption" center faint style={{ fontSize: 13, lineHeight: 18, marginTop: spacing.md }}>{copy.offer.line(PRICE_LABEL)}</T>
       </View>
     </View>
   );

@@ -21,7 +21,8 @@ export const copy = {
   // what tapping it gets you.
   welcome: {
     single: "I'm single",
-    singleSub: 'Ask my friends to set me up',
+    // The asterisk ties this button to the price line under both buttons.
+    singleSub: 'Ask my friends to set me up*',
     friend: 'I have a single friend',
     friendSub: 'Set them up with someone I know',
     soundOn: 'Turn sound on',
@@ -31,8 +32,8 @@ export const copy = {
   // Said the same way wherever money comes up.
   offer: {
     // Two lines on purpose, so no word is left alone on a third.
-    // Sits directly under "I'm single", because it is about that button.
-    line: (price: string) => `Your first introduction is free.\nAfter that, ${price} once. No subscription.`,
+    // Under both buttons. The asterisk links it to "I'm single".
+    line: (price: string) => `*Your first introduction is free.\nAfter that, ${price} once. No subscription.`,
     refund: (price: string) => `If nobody says yes back, you get your ${price} back. You need to have asked two friends.`,
   },
 
