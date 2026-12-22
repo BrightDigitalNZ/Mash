@@ -1,6 +1,7 @@
 // The one screen between the welcome screen and the first box to fill in. It leads with
 // what Nudge does for this person, in two or three plain lines. The worries come after,
 // smaller, under "Good to know", so they answer questions rather than raise them.
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 
 import { Button, Screen, Stack, T, useTheme } from '@/components/ui';
@@ -9,6 +10,8 @@ import { spacing } from '@/theme';
 type Props = {
   title: string;
   body: string;
+  // Short benefit lines under the body, each with a tick.
+  points?: string[];
   smallTitle: string;
   small: { title: string; body: string }[];
   cta: string;
@@ -21,7 +24,7 @@ type Props = {
   onExample?: () => void;
 };
 
-export function PitchScreen({ title, body, smallTitle, small, cta, onCta, signIn, onSignIn, tip, example, onExample }: Props) {
+export function PitchScreen({ title, body, points, smallTitle, small, cta, onCta, signIn, onSignIn, tip, example, onExample }: Props) {
   const { c } = useTheme();
   return (
     <Screen
@@ -40,6 +43,16 @@ export function PitchScreen({ title, body, smallTitle, small, cta, onCta, signIn
       <Stack gap={14} style={{ marginTop: spacing.sm }}>
         <T v="title">{title}</T>
         <T muted style={{ fontSize: 18, lineHeight: 27 }}>{body}</T>
+        {points?.length ? (
+          <View style={{ gap: 10, marginTop: 4 }}>
+            {points.map((p) => (
+              <View key={p} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                <Ionicons name="checkmark-circle" size={22} color={c.accent} />
+                <T style={{ fontSize: 17, color: c.text }}>{p}</T>
+              </View>
+            ))}
+          </View>
+        ) : null}
         {example && onExample ? (
           <Pressable onPress={onExample} accessibilityRole="link" accessibilityLabel={example} hitSlop={8} style={{ alignSelf: 'flex-start' }}>
             <T color={c.accent}>{example}</T>

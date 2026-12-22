@@ -41,20 +41,20 @@ export const copy = {
   // worries in small print below. Reassurance first would raise the worries before the
   // person even knows what this is.
   hook: {
-    title: 'Let your friends do the matchmaking.',
-    body: 'Ask a few friends. Each one writes a line about you and introduces you to someone they know. You only ever meet people your friends picked.',
-    // shown in small print under the body
-
+    // From the 22 December 2026 team review: this page must say what Nudge is and what problem
+    // it solves before it says how it works. Problem in the title, what it is in one line, then
+    // three short "no more" points. The how lives behind "See an example".
+    title: 'Tired of swiping? Let your friends set you up.',
+    body: 'Nudge is a dating app where your friends do the introducing. You only meet people a friend knows and thinks you would like.',
+    points: ['No swiping through strangers.', 'Nobody can look you up.', 'A no stays private.'],
     smallTitle: 'Good to know',
     small: [
-      { title: 'Nobody can look you up.', body: 'Only people a friend picks for you ever see you.' },
-      { title: 'A no stays private.', body: 'Nudge never tells anyone who said no.' },
       { title: 'Your first introduction is free.', body: 'Then $49 once to meet your match, guaranteed. No subscription.' },
     ],
     cta: 'Get started',
     signIn: 'Already on Nudge? Sign in',
     tip: "Tip: ask a friend in person first. You'll send them a link after.",
-    example: 'See an example',
+    example: 'See how it works',
   },
 
   // The same screen for someone setting up a friend.

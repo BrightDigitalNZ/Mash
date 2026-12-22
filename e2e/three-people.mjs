@@ -81,7 +81,7 @@ check('no sign-in on the first screen, and sound is a speaker button', !t.includ
 check('no prototype banner in the live app', !(await mia.text()).includes('Prototype') && !(await mia.text()).includes('Give feedback any time'));
 await mia.tap("I'm single");
 { const t = await mia.text();
-check('the next screen leads with what Nudge does for her', t.includes('Let your friends do the matchmaking.') && t.indexOf('Let your friends') < t.indexOf('Good to know'));
+check('the next screen leads with what Nudge does for her', t.includes('Tired of swiping? Let your friends set you up.') && t.indexOf('Tired of swiping') < t.indexOf('Good to know'));
 check('then, smaller, who can see her, what a no means and what it costs', t.includes('Nobody can look you up.') && t.includes('A no stays private.') && t.includes('Then $49 once')); }
 await mia.shot('00b-before-you-start'); await mia.tap('Get started');
 check('the first thing asked is her name, not her number', mia.path() === '/signup/about' && (await mia.text()).includes("Let's get you set up"));
